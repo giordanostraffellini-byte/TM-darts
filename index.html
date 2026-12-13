@@ -1458,9 +1458,15 @@
       <!-- CATEGORIA 3: VS BOT X01 -->
       <div id="catBotPanel" class="card hidden" style="margin-bottom: 12px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <div class="label" style="margin-bottom: 0;">Partita X01 Double Out</div>
+          <div class="label" style="margin-bottom: 0;">Vs Bot — scegli il gioco</div>
           <button type="button" class="pill-btn" style="flex: 0; padding: 4px 9px; font-size: 0.72rem; color: #93c5fd; border-color: rgba(59,130,246,0.5);" onclick="openExerciseGuideByMode(event, 'x01_bot')">ℹ️ Guida</button>
         </div>
+        <div class="x01-setup-grid cols-2">
+          <button type="button" class="x01-tile big active" id="botGameX01" onclick="selectBotGame('x01')">🎯 X01<small>301 / 501 / 701 Double Out</small></button>
+          <button type="button" class="x01-tile big" id="botGameCricket" onclick="selectBotGame('cricket')">🏏 Cricket<small>20–15 + Bull · 3 segni</small></button>
+        </div>
+        <div id="x01SetupOptions">
+        <div class="label">Punteggio X01</div>
         <div class="x01-setup-grid cols-3">
           <button type="button" class="x01-tile big" id="x01Score301" onclick="selectX01Score(301)">301<small>Partita rapida</small></button>
           <button type="button" class="x01-tile big active" id="x01Score501" onclick="selectX01Score(501)">501<small>Classica</small></button>
@@ -1476,7 +1482,8 @@
           <button type="button" class="x01-tile" id="x01BestOf9" onclick="selectX01BestOf(9)">9<small>Best of</small></button>
         </div>
 
-        <div class="label">Chi parte all'inizio (Leg 1)?</div>
+        </div>
+        <div class="label">Chi parte all'inizio?</div>
         <div class="x01-setup-grid cols-2">
           <button type="button" class="x01-tile active" id="x01StarterUser" onclick="selectX01Starter('user')">🎯 Inizia Utente</button>
           <button type="button" class="x01-tile" id="x01StarterBot" onclick="selectX01Starter('bot')">🤖 Inizia Bot</button>
@@ -1815,6 +1822,12 @@
         <div id="x01LegBanner" class="toast-banner hidden" style="margin-top: 0; margin-bottom: 8px; padding: 6px 10px; font-size: 0.76rem;"></div>
         <div id="x01CheckoutHint" class="x01-checkout-banner hidden"></div>
         <div id="x01VisitHistory" class="x01-history"></div>
+      </div>
+
+      <div id="cricketWrap" class="hidden">
+        <div id="cricketBoard"></div>
+        <div id="cricketStatus" style="text-align:center; font-weight:800; margin:8px 0; font-size:0.85rem;"></div>
+        <div id="padCricket"></div>
       </div>
 
       <!-- TASTIERINO 1: VALUTAZIONE DELLO SCAMBIO (30 frecce) -->
@@ -2734,7 +2747,7 @@
       if (cat === 'valutazione') {
         selectMode('valutazione_scambio');
       } else if (cat === 'bot') {
-        selectMode('x01_bot');
+        selectMode(botGame === 'cricket' ? 'cricket_bot' : 'x01_bot');
       } else if (cat === 'custom') {
         // Prima si sceglie il sottomenu (Power Scoring / Chiusure), poi si aprono gli esercizi
         document.getElementById('subCatPower').classList.remove('active');
@@ -3263,7 +3276,8 @@
         halve_it: 'HALVE-IT PRO (9 ROUND)',
         shanghai: 'SHANGHAI 10–20',
         route_trainer: `🧭 ROUTE TRAINER (${routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`,
-        x01_bot: botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel}` : `${x01StartScore} SOLO`
+        x01_bot: botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel}` : `${x01StartScore} SOLO`,
+        cricket_bot: `🏏 CRICKET VS BOT LIV.${botLevel}`
       };
       document.getElementById('headerBadge').textContent = badgeTitles[selectedMode] || 'ALLENAMENTO';
 
@@ -3275,9 +3289,17 @@
       allPads.forEach(id => document.getElementById(id).classList.add('hidden'));
 
       const isX01 = selectedMode === 'x01_bot';
-      document.getElementById('standardBanner').classList.toggle('hidden', isX01);
-      document.getElementById('standardStatsBar').classList.toggle('hidden', isX01);
+      const isCricket = selectedMode === 'cricket_bot';
+      document.getElementById('standardBanner').classList.toggle('hidden', isX01 || isCricket);
+      document.getElementById('standardStatsBar').classList.toggle('hidden', isX01 || isCricket);
       document.getElementById('x01ScoreboardWrap').classList.toggle('hidden', !isX01);
+      document.getElementById('cricketWrap').classList.toggle('hidden', !isCricket);
+      if (isCricket) {
+        cricketTimers.forEach(clearTimeout); cricketTimers = [];
+        cricket = cricketNewState();
+        renderCricket();
+        if (botLevel > 0 && cricket.turn === 'bot') cricketBotVisit();
+      }
 
       if (selectedMode === 'valutazione_scambio') document.getElementById('padValutazioneScambio').classList.remove('hidden');
       else if (selectedMode === 'fisso') document.getElementById('padFisso').classList.remove('hidden');
@@ -4763,6 +4785,8 @@
             <button type="button" class="hit-btn btn-fuori" onclick="recordRouteTrainer('bust')">BUST</button>`;
           wrap.innerHTML = html;
         }
+      } else if (selectedMode === 'cricket_bot') {
+        renderCricket();
       } else if (selectedMode === 'x01_bot') {
         document.getElementById('x01UserRem').textContent = x01UserRem;
         document.getElementById('x01BotRem').textContent = x01BotRem;
@@ -4860,6 +4884,144 @@
           : ` · triplo più frequente <strong>dopo Sopra</strong>`;
       }
       return `${label}: dopo Sopra <strong>${seq.sopraTriplo}/${seq.sopraTotal}${pctSopra !== null ? ' (' + pctSopra + '%)' : ''}</strong> · dopo Sotto <strong>${seq.sottoTriplo}/${seq.sottoTotal}${pctSotto !== null ? ' (' + pctSotto + '%)' : ''}</strong>${verdict}`;
+    }
+
+    // ===== CRICKET VS BOT =====
+    const CRICKET_NUMBERS = [20, 19, 18, 17, 16, 15, 25];
+    let botGame = 'x01';
+    let cricket = null;
+    let cricketTimers = [];
+
+    window.selectBotGame = function(game) {
+      botGame = game;
+      document.getElementById('botGameX01').classList.toggle('active', game === 'x01');
+      document.getElementById('botGameCricket').classList.toggle('active', game === 'cricket');
+      document.getElementById('x01SetupOptions').classList.toggle('hidden', game !== 'x01');
+      selectMode(game === 'cricket' ? 'cricket_bot' : 'x01_bot');
+    };
+
+    function cricketNewState() {
+      const marks = () => Object.fromEntries(CRICKET_NUMBERS.map(n => [n, 0]));
+      return { userMarks: marks(), botMarks: marks(), userPts: 0, botPts: 0,
+               turn: x01FirstStarter, dartInVisit: 0, over: false, history: [], userDarts: 0, userMarksTotal: 0 };
+    }
+    function cricketApply(state, who, number, mult) {
+      if (!number) return;
+      const mine = who === 'user' ? state.userMarks : state.botMarks;
+      const theirs = who === 'user' ? state.botMarks : state.userMarks;
+      let remaining = mult;
+      const toClose = Math.max(0, 3 - mine[number]);
+      const closing = Math.min(remaining, toClose);
+      mine[number] += closing;
+      remaining -= closing;
+      if (remaining > 0 && theirs[number] < 3) {
+        if (who === 'user') state.userPts += remaining * number; else state.botPts += remaining * number;
+      }
+      if (who === 'user') state.userMarksTotal += mult;
+    }
+    function cricketWinner(state) {
+      const userClosed = CRICKET_NUMBERS.every(n => state.userMarks[n] >= 3);
+      const botClosed = CRICKET_NUMBERS.every(n => state.botMarks[n] >= 3);
+      if (userClosed && state.userPts >= state.botPts) return 'user';
+      if (botClosed && state.botPts >= state.userPts) return 'bot';
+      return null;
+    }
+    function cricketMarkSymbol(m) { return m >= 3 ? '⊗' : m === 2 ? '✕' : m === 1 ? '╱' : '·'; }
+    function renderCricket() {
+      if (!cricket) return;
+      const rows = CRICKET_NUMBERS.map(n => `
+        <div style="display:grid; grid-template-columns:1fr 64px 1fr; align-items:center; text-align:center; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.07);">
+          <div style="font-size:1.25rem; font-weight:900; color:${cricket.userMarks[n] >= 3 ? 'var(--green)' : 'var(--text)'};">${cricketMarkSymbol(cricket.userMarks[n])}</div>
+          <div style="font-weight:900; font-size:1.05rem;">${n === 25 ? 'BULL' : n}</div>
+          <div style="font-size:1.25rem; font-weight:900; color:${cricket.botMarks[n] >= 3 ? '#f87171' : 'var(--text)'};">${cricketMarkSymbol(cricket.botMarks[n])}</div>
+        </div>`).join('');
+      document.getElementById('cricketBoard').innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 64px 1fr; text-align:center; font-weight:900; padding:6px 0;">
+          <div style="color:var(--green);">🎯 TU<br><span style="font-size:1.6rem;">${cricket.userPts}</span> pt</div>
+          <div style="align-self:center; color:var(--muted); font-size:0.72rem;">CRICKET</div>
+          <div style="color:#f87171;">🤖 BOT LIV.${botLevel}<br><span style="font-size:1.6rem;">${cricket.botPts}</span> pt</div>
+        </div>${rows}`;
+      const status = document.getElementById('cricketStatus');
+      if (cricket.over) status.textContent = cricket.winner === 'user' ? '🏆 Hai vinto il Cricket!' : '🤖 Il Bot vince il Cricket';
+      else status.textContent = cricket.turn === 'user'
+        ? `🎯 Tocca a te — freccia ${cricket.dartInVisit + 1} di 3`
+        : '🤖 Tira il Bot...';
+      const pad = document.getElementById('padCricket');
+      if (cricket.over) {
+        pad.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="backToMenu()">🏠 Torna al Menu Principale</button>`;
+      } else if (cricket.turn === 'user') {
+        pad.innerHTML = `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">` +
+          CRICKET_NUMBERS.map(n => [1, 2, 3].map(m =>
+            `<button type="button" class="hit-btn ${m === 3 ? 'btn-triplo' : m === 2 ? 'btn-sopra' : 'btn-sotto'}" style="padding:10px 2px; font-size:0.82rem;" onclick="recordCricket(${n}, ${m})">${m === 3 ? 'T' : m === 2 ? 'D' : 'S'}${n === 25 ? 'Bull' : n}</button>`
+          ).join('')).join('') +
+          `<button type="button" class="hit-btn btn-fuori" style="grid-column:span 4; padding:10px;" onclick="recordCricket(null, 0)">FUORI / ALTRO NUMERO (0 segni)</button></div>`;
+      } else {
+        pad.innerHTML = `<div style="text-align:center; color:var(--muted); font-weight:800; padding:12px;">🤖 Visita del Bot in corso...</div>`;
+      }
+    }
+    function cricketEndIfWon() {
+      const w = cricketWinner(cricket);
+      if (!w) return false;
+      cricket.over = true; cricket.winner = w;
+      saveSessionToArchive({
+        id: Date.now(), date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        timestamp: Date.now(), mode: 'cricket_bot',
+        title: `🏏 CRICKET VS BOT LIV.${botLevel}`,
+        summary: `${w === 'user' ? 'Vinto' : 'Perso'} ${cricket.userPts}-${cricket.botPts} pt · MPR ${cricket.userDarts ? (cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2) : '—'}`,
+        metrics: { cricketWin: w === 'user', userPts: cricket.userPts, botPts: cricket.botPts,
+                   mpr: cricket.userDarts ? parseFloat((cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2)) : null }
+      });
+      renderCricket();
+      return true;
+    }
+    window.recordCricket = function(number, mult) {
+      if (!cricket || cricket.over || cricket.turn !== 'user') return;
+      cricket.history.push(JSON.stringify(cricket));
+      cricketApply(cricket, 'user', number, mult);
+      cricket.userDarts++;
+      cricket.dartInVisit++;
+      if (cricketEndIfWon()) return;
+      if (cricket.dartInVisit >= 3) {
+        cricket.dartInVisit = 0;
+        if (botLevel > 0) { cricket.turn = 'bot'; renderCricket(); cricketBotVisit(); return; }
+      }
+      renderCricket();
+    };
+    function cricketBotDart() {
+      // Bersaglio: numero piu' alto da chiudere, o da sfruttare per punti
+      const need = CRICKET_NUMBERS.filter(n => cricket.botMarks[n] < 3);
+      const scoring = CRICKET_NUMBERS.filter(n => cricket.botMarks[n] >= 3 && cricket.userMarks[n] < 3);
+      let target;
+      if (need.length && (cricket.botPts >= cricket.userPts || !scoring.length)) target = need[0];
+      else if (scoring.length) target = scoring[0];
+      else target = need[0] || 20;
+      const skill = { 5: 0.38, 6: 0.46, 7: 0.54, 8: 0.62, 9: 0.70, 10: 0.78 }[botLevel] || 0.46;
+      const r = Math.random();
+      if (r > skill + 0.25) return { number: null, mult: 0 };
+      if (r > skill) return { number: target, mult: 1 };
+      const m = Math.random();
+      return { number: target, mult: m < 0.45 ? 3 : m < 0.65 ? 2 : 1 };
+    }
+    function cricketBotVisit() {
+      let thrown = 0;
+      const step = () => {
+        if (!cricket || cricket.over) return;
+        const d = cricketBotDart();
+        cricketApply(cricket, 'bot', d.number, d.mult);
+        thrown++;
+        document.getElementById('cricketStatus').textContent =
+          `🤖 Bot: ${d.number ? (d.mult === 3 ? 'T' : d.mult === 2 ? 'D' : 'S') + (d.number === 25 ? 'Bull' : d.number) : 'Fuori'} (freccia ${thrown} di 3)`;
+        renderCricketBoardOnly();
+        if (cricketEndIfWon()) return;
+        if (thrown < 3) { cricketTimers.push(setTimeout(step, 650)); }
+        else { cricket.turn = 'user'; cricket.dartInVisit = 0; cricketTimers.push(setTimeout(renderCricket, 500)); }
+      };
+      cricketTimers.push(setTimeout(step, 650));
+    }
+    function renderCricketBoardOnly() {
+      const turn = cricket.turn;
+      renderCricket();
+      cricket.turn = turn;
     }
 
     window.selectVsStrategy = function(strategy, btn) {
