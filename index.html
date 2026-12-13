@@ -1129,6 +1129,72 @@
     }
     #adviceBox strong { font-size: 1.02em; }
     .stats-bar, #standardStatsBar { font-size: 0.85rem; }
+  
+    /* ===== GRAFICA DEFINITIVA PASSO 1: GIOCO + RIEPILOGO (2026-12-13) ===== */
+    .target-banner {
+      text-align: center;
+      padding: 14px 10px 10px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(16,185,129,0.16), rgba(59,130,246,0.10) 55%, rgba(239,68,68,0.12));
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 22px rgba(0,0,0,0.35);
+      margin-bottom: 10px;
+    }
+    .target-sub {
+      font-size: 0.78rem; font-weight: 900; letter-spacing: 0.08em;
+      color: #cbd5e1; text-transform: uppercase;
+    }
+    .target-big {
+      font-size: clamp(3.2rem, 16vw, 5.2rem);
+      font-weight: 1000; line-height: 1.02; color: #ffffff;
+      text-shadow: 0 4px 18px rgba(16,185,129,0.45);
+    }
+    .stats-strip {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 0.82rem; font-weight: 800; color: #e2e8f0;
+      padding: 8px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);
+      margin-bottom: 10px;
+    }
+    #summaryScreen .card, #adviceBox {
+      border-radius: 18px;
+    }
+    #adviceBox {
+      background: linear-gradient(160deg, rgba(16,185,129,0.14), rgba(255,255,255,0.04));
+      border: 1px solid rgba(16,185,129,0.40);
+      padding: 14px 16px;
+    }
+    .summary-big-score {
+      font-size: clamp(2.2rem, 11vw, 3.4rem);
+      font-weight: 1000; line-height: 1.05; color: #ffffff; text-align: center;
+    }
+    .muted, .label { color: #cbd5e1; }
+  
+    /* ===== GRAFICA PASSO 1B: IMPATTO VISIVO FORTE ===== */
+    #gameScreen {
+      background:
+        radial-gradient(120% 60% at 50% 0%, rgba(16,185,129,0.22), transparent 60%),
+        radial-gradient(120% 60% at 50% 100%, rgba(239,68,68,0.16), transparent 60%),
+        var(--card);
+    }
+    .target-banner {
+      padding: 20px 10px 16px;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(#0b1220, #0b1220) padding-box,
+        linear-gradient(90deg, #10b981, #f8fafc, #ef4444) border-box;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.55);
+    }
+    .target-sub { font-size: 0.9rem; color: #f8fafc; }
+    .target-big {
+      font-size: clamp(4.6rem, 24vw, 7.5rem);
+      background: linear-gradient(180deg, #ffffff, #a7f3d0 55%, #10b981);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 16px rgba(16,185,129,0.55));
+    }
+    .hit-btn { min-height: 78px; font-size: 1.08rem; border-radius: 18px; }
+    .hit-btn span { font-size: 0.82rem; }
+    .stats-strip { font-size: 0.95rem; padding: 12px 14px; }
   </style>
 </head>
 <body>
@@ -3438,6 +3504,7 @@
     // REGISTRAZIONE LANCI
     // =========================================================================
     window.recordThrow = function(outcome) {
+      if (outcome === 'triplo') showX01Celebration('🎯 TRIPLO!', 650);
       let pts = 0;
 
       if (selectedMode === 'valutazione_scambio') {
@@ -3847,6 +3914,7 @@
       let pts = 0;
       if (result === 'closed') {
         pts = 3 + (dartsUsed < routeDartsAvail ? 1 : 0) + (routeKnown ? 1 : 0);
+        showX01Celebration('🏆 CHIUSA!', 800);
       }
       routeScore += pts;
       throwsLog.push({ target, route: getX01CheckoutHint(target), known: routeKnown, result, dartsUsed: dartsUsed || null, pts, snapshot });
@@ -3977,14 +4045,14 @@
       return null;
     }
 
-    function showX01Celebration(text) {
+    function showX01Celebration(text, duration) {
       const el = document.getElementById('x01Celebration');
       const txt = document.getElementById('x01CelebrationText');
       if (!el || !txt) return;
       txt.textContent = text;
       el.classList.remove('hidden');
       clearTimeout(window._x01CelebrationTimer);
-      window._x01CelebrationTimer = setTimeout(() => el.classList.add('hidden'), 1400);
+      window._x01CelebrationTimer = setTimeout(() => el.classList.add('hidden'), duration || 1400);
     }
 
     window.pressX01Digit = function(d) {
@@ -5001,13 +5069,16 @@
       return null;
     }
     function cricketMarkSymbol(m) { return m >= 3 ? '⊗' : m === 2 ? '✕' : m === 1 ? '╱' : '·'; }
+    function cricketDots(m, color) {
+      return [1,2,3].map(i => `<span style="display:inline-block; width:15px; height:15px; margin:0 2px; border-radius:50%; border:2px solid ${color}; background:${m >= i ? color : 'transparent'}; vertical-align:middle;"></span>`).join('');
+    }
     function renderCricket() {
       if (!cricket) return;
       const rows = CRICKET_NUMBERS.map(n => `
         <div style="display:grid; grid-template-columns:1fr 64px 1fr; align-items:center; text-align:center; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.07);">
-          <div style="font-size:1.25rem; font-weight:900; color:${cricket.userMarks[n] >= 3 ? 'var(--green)' : 'var(--text)'};">${cricketMarkSymbol(cricket.userMarks[n])}</div>
-          <div style="font-weight:900; font-size:1.05rem;">${n === 25 ? 'BULL' : n}</div>
-          <div style="font-size:1.25rem; font-weight:900; color:${cricket.botMarks[n] >= 3 ? '#f87171' : 'var(--text)'};">${cricketMarkSymbol(cricket.botMarks[n])}</div>
+          <div><div style="font-size:1.4rem; font-weight:900; color:${cricket.userMarks[n] >= 3 ? 'var(--green)' : 'var(--text)'};">${cricketMarkSymbol(cricket.userMarks[n])}</div><div style="font-size:0.72rem; font-weight:900; color:var(--green);">${cricket.userMarks[n] >= 3 ? 'CHIUSO' : ''}</div></div>
+          <div style="font-weight:1000; font-size:1.35rem; color:#fff;">${n === 25 ? 'BULL' : n}</div>
+          <div><div style="font-size:1.4rem; font-weight:900; color:${cricket.botMarks[n] >= 3 ? '#f87171' : 'var(--text)'};">${cricketMarkSymbol(cricket.botMarks[n])}</div><div style="font-size:0.72rem; font-weight:900; color:#f87171;">${cricket.botMarks[n] >= 3 ? 'CHIUSO' : ''}</div></div>
         </div>`).join('');
       document.getElementById('cricketBoard').innerHTML = `
         <div style="display:grid; grid-template-columns:1fr 64px 1fr; text-align:center; font-weight:900; padding:6px 0;">
@@ -5068,7 +5139,9 @@
     window.recordCricket = function(number, mult) {
       if (!cricket || cricket.over || cricket.turn !== 'user') return;
       cricket.history.push(JSON.stringify(cricket));
+      const wasClosed = number ? cricket.userMarks[number] >= 3 : true;
       cricketApply(cricket, 'user', number, mult);
+      if (number && !wasClosed && cricket.userMarks[number] >= 3) showX01Celebration(`🔒 ${number === 25 ? 'BULL' : number} CHIUSO!`, 800);
       cricket.userDarts++;
       cricket.dartInVisit++;
       if (cricketEndIfWon()) return;
@@ -6188,6 +6261,33 @@
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+    function coachTrendSvg() {
+      const series = [
+        { key: 'martello20', label: '🔨 Martello', color: '#10b981' },
+        { key: 'scambia_non_triplo', label: '🔄 Scambia', color: '#f59e0b' },
+        { key: 'rotazione', label: '🎡 Rotazione', color: '#3b82f6' }
+      ].map(sr => ({ ...sr, values: archiveSessions
+        .filter(x => x.mode === 'valutazione_scambio' && x.metrics?.strategy === sr.key && x.metrics?.avg3)
+        .slice(0, 10).reverse().map(x => x.metrics.avg3) }));
+      if (!series.some(sr => sr.values.length >= 2)) {
+        return '<div style="font-size:0.8rem; color:var(--muted); margin:8px 0;">📈 Grafico andamento: servono almeno 2 prove per strategia.</div>';
+      }
+      const W = 320, H = 110, PAD = 8;
+      const all = series.flatMap(sr => sr.values);
+      const min = Math.min(...all) - 5, max = Math.max(...all) + 5;
+      const x = (i, n) => PAD + i * (W - PAD * 2) / Math.max(n - 1, 1);
+      const y = (v) => H - PAD - (v - min) / Math.max(max - min, 1) * (H - PAD * 2);
+      const lines = series.filter(sr => sr.values.length >= 2).map(sr =>
+        `<polyline fill="none" stroke="${sr.color}" stroke-width="3" stroke-linejoin="round" points="${sr.values.map((v, i) => x(i, sr.values.length) + ',' + y(v)).join(' ')}"/>` +
+        sr.values.map((v, i) => `<circle cx="${x(i, sr.values.length)}" cy="${y(v)}" r="3.5" fill="${sr.color}"/>`).join('')
+      ).join('');
+      const legend = series.map(sr => `<span style="color:${sr.color}; font-weight:900;">● ${sr.label}${sr.values.length ? ' ' + sr.values[sr.values.length - 1].toFixed(0) : ''}</span>`).join(' &nbsp; ');
+      return `<div style="margin:10px 0;">
+        <div style="font-size:0.8rem; font-weight:900; margin-bottom:4px;">📈 Andamento ultime prove (media 3 frecce)</div>
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.10); border-radius:12px;">${lines}</svg>
+        <div style="font-size:0.78rem; margin-top:4px;">${legend}</div>
+      </div>`;
+    }
     function renderCoach() {
       const el = document.getElementById('coachCard');
       if (!el) return;
@@ -6205,6 +6305,7 @@
         ${bar('🏆 Partita', idx.match, '#3b82f6')}
         <div style="margin-top:10px; font-weight:900;">Prossimo allenamento consigliato: ${rec.title}</div>
         <div style="font-size:0.82rem; color:var(--muted); line-height:1.55; margin:4px 0 10px;">Perché: ${rec.why}</div>
+        ${coachTrendSvg()}
         <button type="button" class="btn-primary" style="width:100%;" onclick="${rec.action}">▶️ Vai a questo allenamento</button>`;
     }
 
