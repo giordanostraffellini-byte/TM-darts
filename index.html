@@ -5111,11 +5111,23 @@
       if (cricket.over) {
         pad.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="backToMenu()">🏠 Torna al Menu Principale</button>`;
       } else if (cricket.turn === 'user') {
-        pad.innerHTML = `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">` +
-          CRICKET_NUMBERS.map(n => [1, 2, 3].map(m =>
-            `<button type="button" class="hit-btn ${m === 3 ? 'btn-triplo' : m === 2 ? 'btn-sopra' : 'btn-sotto'}" style="padding:10px 2px; font-size:0.82rem;" onclick="recordCricket(${n}, ${m})">${m === 3 ? 'T' : m === 2 ? 'D' : 'S'}${n === 25 ? 'Bull' : n}</button>`
-          ).join('')).join('') +
-          `<button type="button" class="hit-btn btn-fuori" style="grid-column:span 4; padding:10px;" onclick="recordCricket(null, 0)">FUORI / ALTRO NUMERO (0 segni)</button></div>`;
+        if (!cricket.selected || cricket.userMarks[cricket.selected] >= 3 && cricket.botMarks[cricket.selected] >= 3) {
+          cricket.selected = CRICKET_NUMBERS.find(n => cricket.userMarks[n] < 3) || 20;
+        }
+        const sel = cricket.selected;
+        pad.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:10px;">
+            ${CRICKET_NUMBERS.map(n => `<button type="button" onclick="selectCricketNumber(${n})" style="padding:14px 0; border-radius:14px; font-weight:1000; font-size:1.05rem; cursor:pointer; border:2px solid ${n === sel ? '#10b981' : 'rgba(255,255,255,0.14)'}; background:${n === sel ? 'linear-gradient(160deg,#34d399,#059669)' : 'rgba(255,255,255,0.06)'}; color:${n === sel ? '#052e16' : '#f8fafc'}; box-shadow:0 4px 0 rgba(0,0,0,0.35);">${n === 25 ? 'BULL' : n}</button>`).join('')}
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+            <button type="button" class="hit-btn btn-sopra" onclick="recordCricket(${sel}, 1)">SINGOLO<span>${sel === 25 ? 'Bull' : sel} · 1 segno</span></button>
+            <button type="button" class="hit-btn btn-sotto" onclick="recordCricket(${sel}, 2)">DOPPIO<span>${sel === 25 ? 'DBull' : 'D' + sel} · 2 segni</span></button>
+            <button type="button" class="hit-btn btn-triplo" ${sel === 25 ? 'disabled' : ''} onclick="recordCricket(${sel}, 3)">TRIPLO<span>${sel === 25 ? 'non esiste' : 'T' + sel + ' · 3 segni'}</span></button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+            <button type="button" class="hit-btn btn-fuori" style="min-height:56px;" onclick="recordCricket(null, 0)">FUORI<span>0 segni</span></button>
+            <button type="button" class="btn-secondary" onclick="undoCricket()">↩️ Annulla ultima freccia</button>
+          </div>`;
       } else {
         pad.innerHTML = `<div style="text-align:center; color:var(--muted); font-weight:800; padding:12px;">🤖 Visita del Bot in corso...</div>`;
       }
@@ -5152,6 +5164,15 @@
       }
       return true;
     }
+    window.selectCricketNumber = function(n) { if (cricket) { cricket.selected = n; renderCricket(); } };
+    window.undoCricket = function() {
+      if (!cricket || !cricket.history.length || cricket.turn !== 'user') return;
+      cricketTimers.forEach(clearTimeout); cricketTimers = [];
+      const prev = JSON.parse(cricket.history.pop());
+      const hist = cricket.history;
+      cricket = prev; cricket.history = hist; cricket.over = false;
+      renderCricket();
+    };
     window.recordCricket = function(number, mult) {
       if (!cricket || cricket.over || cricket.turn !== 'user') return;
       cricket.history.push(JSON.stringify(cricket));
@@ -5298,7 +5319,7 @@
       quiz.options = options.sort(() => Math.random() - 0.5);
     }
     function quizStart() {
-      quiz = { manche: 1, score: 0, wins: 0, quizCorrect: 0, over: false };
+      quiz = { manche: 1, score: 0, wins: 0, quizCorrect: 0, over: false, history: [] };
       quizNewManche(); renderQuiz();
     }
     function renderQuiz() {
@@ -5317,7 +5338,8 @@
       if (quiz.phase === 'quiz') {
         info.innerHTML = `Resto <strong>${quiz.remaining}</strong> con <strong>${quiz.entry.darts} ${quiz.entry.darts === 1 ? 'freccia' : 'frecce'}</strong> in mano.<br>Cosa tiri? (max ${quiz.maxDarts} frecce per chiudere)`;
         opts.innerHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">` +
-          quiz.options.map(tok => `<button type="button" class="hit-btn ${tok.startsWith('T') ? 'btn-triplo' : 'btn-sopra'}" onclick="quizAnswer('${tok}')">${tok}<span>${quizTokenValue(tok)} pt se colpito</span></button>`).join('') + `</div>`;
+          quiz.options.map(tok => `<button type="button" class="hit-btn ${tok.startsWith('T') ? 'btn-triplo' : 'btn-sopra'}" onclick="quizAnswer('${tok}')">${tok}<span>${quizTokenValue(tok)} pt se colpito</span></button>`).join('') + `</div>
+          ${quiz.history.length ? '<button type="button" class="btn-secondary" style="width:100%; margin-top:8px;" onclick="undoQuiz()">↩️ Annulla ultima freccia</button>' : ''}`;
       } else {
         info.innerHTML = `${quiz.message ? quiz.message + '<br>' : ''}Resto <strong>${quiz.remaining}</strong> · frecce rimaste <strong>${left}</strong><br>Dichiara cosa hai colpito:`;
         const mult = quiz.mult || 'S';
@@ -5334,7 +5356,8 @@
             <button type="button" class="hit-btn btn-fuori" style="padding:12px 2px;" onclick="quizDeclare('DBULL')">DBULL 50</button>
             <button type="button" class="hit-btn btn-neutral" style="padding:12px 2px;" onclick="quizDeclare('FUORI')">FUORI 0</button>
           </div>
-          <div style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:8px;">Esempio resto 5: SINGOLO → 1, poi DOPPIO → 2 per chiudere.</div>`;
+          <div style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:8px;">Esempio resto 5: SINGOLO → 1, poi DOPPIO → 2 per chiudere.</div>
+          ${quiz.history.length ? '<button type="button" class="btn-secondary" style="width:100%; margin-top:8px;" onclick="undoQuiz()">↩️ Annulla ultima freccia</button>' : ''}`;
       }
     }
     function quizApplyHit(tok) {
@@ -5374,8 +5397,16 @@
       document.getElementById('targetDisplay').textContent = quiz.remaining;
     }
     window.quizNextManche = function() { quiz.manche++; quizNewManche(); renderQuiz(); };
+    window.undoQuiz = function() {
+      if (!quiz || !quiz.history.length) return;
+      const prev = JSON.parse(quiz.history.pop());
+      const hist = quiz.history;
+      quiz = prev; quiz.history = hist;
+      renderQuiz();
+    };
     window.quizAnswer = function(tok) {
       if (!quiz || quiz.phase !== 'quiz') return;
+      quiz.history.push(JSON.stringify({ ...quiz, history: [] }));
       const right = quiz.correct.includes(tok);
       if (right) { quiz.quizCorrect++; quiz.score += 5; quiz.message = `✅ Giusto: ${tok} (+5 pt).`; }
       else {
@@ -5392,6 +5423,7 @@
     };
     window.quizDeclare = function(tok) {
       if (!quiz || quiz.phase !== 'declare') return;
+      quiz.history.push(JSON.stringify({ ...quiz, history: [] }));
       quizApplyHit(tok);
     };
 
