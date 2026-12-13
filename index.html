@@ -1098,6 +1098,37 @@
     }
 
     .hidden { display: none !important; }
+  
+    /* ===== UNIFORMAZIONE GRAFICA PAD E RIEPILOGHI (2026-12-13) ===== */
+    .hit-btn {
+      min-height: 64px;
+      border-radius: 16px;
+      padding: 12px 8px;
+      justify-content: center;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.15s ease;
+    }
+    .hit-btn:active:not(:disabled) {
+      transform: translateY(3px) scale(0.99);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .hit-btn span { font-size: 0.74rem; margin-top: 2px; }
+    .btn-triplo { background: linear-gradient(160deg, #34d399, #059669); color: #052e16; }
+    .btn-sopra { background: linear-gradient(160deg, #60a5fa, #2563eb); color: #eff6ff; }
+    .btn-sotto { background: linear-gradient(160deg, #fbbf24, #d97706); color: #1c1917; }
+    .btn-fuori { background: linear-gradient(160deg, #f87171, #b91c1c); color: #fef2f2; }
+    .choice-btn, .pill-btn {
+      box-shadow: 0 4px 0 rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.18);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    .choice-btn:active, .pill-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.30); }
+    .pad-grid-4, .pad-grid-3 { gap: 10px; }
+    #adviceBox, .summary-advice {
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+    #adviceBox strong { font-size: 1.02em; }
+    .stats-bar, #standardStatsBar { font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -1587,6 +1618,17 @@
             <button type="button" class="pill-btn" onclick="clearDemoAnalyticsData()" style="font-size: 0.7rem; padding: 5px 8px;">Pulisci Prova</button>
           </div>
         </div>
+        <div class="card" style="margin-bottom:12px; border-color:rgba(16,185,129,0.45);">
+          <div class="label">💾 Backup dati</div>
+          <div id="backupStatus" style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn-primary" onclick="exportTmBackup()">⬇️ Esporta backup</button>
+            <button type="button" class="btn-secondary" onclick="document.getElementById('backupFileInput').click()">⬆️ Importa backup</button>
+          </div>
+          <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importTmBackup(event)" />
+          <div style="font-size:0.72rem; color:var(--muted); margin-top:8px;">Il backup contiene profilo e tutto l'archivio sessioni. Conservalo fuori dal telefono: se cambi dispositivo o svuoti la cache, lo reimporti e ritrovi tutto.</div>
+        </div>
+        <div id="coachCard" class="card" style="margin-bottom:12px; border-color:rgba(168,85,247,0.55);"></div>
         <div id="analyticsContent"></div>
       </div>
 
@@ -2749,6 +2791,7 @@
       document.getElementById('catBotPanel').classList.toggle('hidden', cat !== 'bot');
       document.getElementById('catRoutinePanel').classList.toggle('hidden', cat !== 'routine');
       document.getElementById('catAnalyticsPanel').classList.toggle('hidden', cat !== 'analytics');
+      if (cat === 'analytics') { renderBackupStatus(); renderCoach(); }
 
       const hideBottomOptions = (cat === 'routine' || cat === 'analytics' || cat === 'custom');
       document.getElementById('exerciseOptionsWrap').classList.toggle('hidden', hideBottomOptions);
@@ -5072,6 +5115,48 @@
       cricket.turn = turn;
     }
 
+    // ===== BACKUP DATI =====
+    function renderBackupStatus() {
+      const el = document.getElementById('backupStatus');
+      if (el) el.textContent = `${archiveSessions.length} sessioni in archivio · profilo ${playerProfile.name || 'non registrato'}`;
+    }
+    window.exportTmBackup = function() {
+      const data = { app: 'TM Darts', version: 1, exportedAt: new Date().toISOString(),
+                     profile: playerProfile, archive: archiveSessions };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `tm-darts-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+    window.importTmBackup = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || !Array.isArray(data.archive)) throw new Error('formato');
+          const mode = confirm(`Backup del ${data.exportedAt ? data.exportedAt.slice(0, 10) : '?'} con ${data.archive.length} sessioni.\n\nOK = unisci all'archivio attuale (${archiveSessions.length} sessioni, niente duplicati)\nAnnulla = non importare`);
+          if (!mode) return;
+          const existing = new Set(archiveSessions.map(x => x.id));
+          const added = data.archive.filter(x => !existing.has(x.id));
+          archiveSessions = [...added, ...archiveSessions].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          if (data.profile && data.profile.name && !playerProfile.name) playerProfile = data.profile;
+          localStorage.setItem('tm_darts_archive', JSON.stringify(archiveSessions));
+          localStorage.setItem('tm_darts_profile', JSON.stringify(playerProfile));
+          renderBackupStatus();
+          renderAnalyticsPanel();
+          alert(`Importazione completata: ${added.length} sessioni aggiunte, totale ${archiveSessions.length}.`);
+        } catch (e) {
+          alert('File di backup non valido: nessuna modifica ai dati.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
     window.selectVsStrategy = function(strategy, btn) {
       vsStrategy = strategy;
       btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
@@ -6044,6 +6129,84 @@
       { key: 'shanghai', label: 'Shanghai 10–20' },
       { key: 'route_trainer', label: 'Route Trainer Checkout' }
     ];
+
+    // ===== ALLENATORE A REGOLE =====
+    function coachIndices() {
+      const recent = archiveSessions.slice(0, 40);
+      const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+      const power = avg(recent.filter(x => ['valutazione_scambio','fisso','scambio','darts100','power_bottone_bull'].includes(x.mode) && x.metrics?.avg3).map(x => Math.min(x.metrics.avg3, 100)));
+      const closing = avg(recent.filter(x => ['doppia','doppia_ritmo','doppia_pausa','catch40','route_trainer','doubles420','bull_cigno'].includes(x.mode) && (x.metrics?.doublePct ?? x.metrics?.closedPct) != null).map(x => x.metrics.doublePct ?? x.metrics.closedPct));
+      const match = avg(recent.filter(x => (x.mode === 'x01_bot' && x.metrics?.avg3) || (x.mode === 'cricket_bot' && x.metrics?.mpr)).map(x => x.mode === 'cricket_bot' ? Math.min(x.metrics.mpr * 25, 100) : Math.min(x.metrics.avg3, 100)));
+      return { power, closing, match };
+    }
+    function coachRecommendation() {
+      const vs = archiveSessions.filter(x => x.mode === 'valutazione_scambio' && x.metrics?.strategy);
+      const counts = { martello20: 0, scambia_non_triplo: 0, rotazione: 0 };
+      vs.forEach(x => { if (counts[x.metrics.strategy] !== undefined) counts[x.metrics.strategy]++; });
+      const seq = vs.filter(x => x.metrics.strategy === 'martello20').reduce((a, x) => ({
+        sopraT: a.sopraT + (x.metrics.seqSopraTotal || 0), sopraTr: a.sopraTr + (x.metrics.seqSopraTriplo || 0),
+        sottoT: a.sottoT + (x.metrics.seqSottoTotal || 0), sottoTr: a.sottoTr + (x.metrics.seqSottoTriplo || 0)
+      }), { sopraT: 0, sopraTr: 0, sottoT: 0, sottoTr: 0 });
+      if (seq.sopraT >= 10 && seq.sottoT >= 10) {
+        const pSopra = seq.sopraTr / seq.sopraT * 100, pSotto = seq.sottoTr / seq.sottoT * 100;
+        if (Math.abs(pSotto - pSopra) >= 15) {
+          const weak = pSopra < pSotto ? 'Sopra' : 'Sotto';
+          return { title: '🔨 Martello 20 — correzione verticale',
+                   why: `Triplo dopo ${weak} al ${Math.round(Math.min(pSopra, pSotto))}% contro ${Math.round(Math.max(pSopra, pSotto))}% dopo l'altro: la sequenza debole va allenata restando sul 20.`,
+                   action: "coachGo('valutazione', 'valutazione_scambio', 'martello20')" };
+        }
+      }
+      const incomplete = Object.entries(counts).filter(([, c]) => c < 10).sort((a, b) => a[1] - b[1]);
+      if (incomplete.length && vs.length > 0) {
+        const [strat, c] = incomplete[0];
+        return { title: `${VS_STRATEGIES[strat].label} — completa le prove`,
+                 why: `Hai ${c}/10 prove di questa strategia: senza 10 prove per strategia il verdetto su cosa ti rende di più non è affidabile.`,
+                 action: `coachGo('valutazione', 'valutazione_scambio', '${strat}')` };
+      }
+      const idx = coachIndices();
+      if (idx.closing !== null && idx.closing < 30) {
+        return { title: '🧭 Route Trainer Checkout',
+                 why: `Indice Chiusure a ${Math.round(idx.closing)}/100: è l'area più debole, le chiusure decidono i leg.`,
+                 action: "coachGo('custom', 'route_trainer', null)" };
+      }
+      if (idx.match !== null && idx.power !== null && idx.match < idx.power - 10) {
+        return { title: '🏏 Cricket vs Bot',
+                 why: `Indice Partita ${Math.round(idx.match)}/100 sotto Power ${Math.round(idx.power)}/100: trasferisci il punteggio in partita.`,
+                 action: "coachGo('bot', 'cricket_bot', null)" };
+      }
+      return { title: '🏋️ Sessione completa — Routine Strategie',
+               why: 'Nessun segnale debole evidente: una sessione bilanciata mantiene tutte le aree e accumula dati confrontabili.',
+               action: "coachGo('routine', null, null)" };
+    }
+    window.coachGo = function(cat, mode, strategy) {
+      selectCategory(cat);
+      if (strategy) vsStrategy = strategy;
+      if (mode) selectMode(mode);
+      if (cat === 'custom' && mode === 'route_trainer') {
+        document.getElementById('customGroupChiusure')?.classList.remove('hidden');
+        document.getElementById('exerciseOptionsWrap')?.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    function renderCoach() {
+      const el = document.getElementById('coachCard');
+      if (!el) return;
+      const idx = coachIndices();
+      const bar = (label, v, color) => `
+        <div style="margin-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800;"><span>${label}</span><span>${v === null ? '—' : Math.round(v) + '/100'}</span></div>
+          <div style="height:9px; background:rgba(255,255,255,0.10); border-radius:99px; overflow:hidden;"><div style="height:100%; width:${v === null ? 0 : Math.round(v)}%; background:${color}; border-radius:99px;"></div></div>
+        </div>`;
+      const rec = coachRecommendation();
+      el.innerHTML = `
+        <div class="label">🧠 Allenatore — indici per area</div>
+        ${bar('⚡ Power', idx.power, '#10b981')}
+        ${bar('🎯 Chiusure', idx.closing, '#f59e0b')}
+        ${bar('🏆 Partita', idx.match, '#3b82f6')}
+        <div style="margin-top:10px; font-weight:900;">Prossimo allenamento consigliato: ${rec.title}</div>
+        <div style="font-size:0.82rem; color:var(--muted); line-height:1.55; margin:4px 0 10px;">Perché: ${rec.why}</div>
+        <button type="button" class="btn-primary" style="width:100%;" onclick="${rec.action}">▶️ Vai a questo allenamento</button>`;
+    }
 
     function inferSessionMetrics(session) {
       return session.metrics || {};
