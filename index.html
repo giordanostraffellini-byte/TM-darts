@@ -2519,6 +2519,7 @@
     let x01UserRem = 501;
     let x01BotRem = 501;
     let x01TurnOwner = 'user';
+    let x01InputLocked = false;
     let x01UserDarts = 0;
     let x01UserScored = 0;
     let x01First9Points = 0;
@@ -3355,6 +3356,7 @@
       x01BotLegsWon = 0;
       x01LegNumber = 1;
       x01TurnOwner = x01FirstStarter;
+      x01InputLocked = botLevel > 0 && x01TurnOwner === 'bot';
       x01UserDarts = 0;
       x01UserScored = 0;
       x01First9Points = 0;
@@ -4010,6 +4012,8 @@
       if (step1) step1.classList.remove('hidden');
       if (step2) step2.classList.add('hidden');
       if (box) box.classList.remove('hidden');
+      const kp = document.getElementById('padX01Keypad');
+      if (kp) { kp.style.opacity = '1'; kp.style.pointerEvents = 'auto'; }
     }
 
     window.answerX01HadDoubleDarts = function(hadDoubles) {
@@ -4070,6 +4074,7 @@
     }
 
     window.pressX01Digit = function(d) {
+      if (x01InputLocked) return;
       if (botLevel > 0 && x01TurnOwner === 'bot') return;
       if (pendingCheckoutVisitScore !== null) return;
       if (x01TypedBuffer.length >= 3) return;
@@ -4085,6 +4090,7 @@
     };
 
     window.quickX01Score = function(val) {
+      if (x01InputLocked) return;
       if (botLevel > 0 && x01TurnOwner === 'bot') return;
       if (pendingCheckoutVisitScore !== null) return;
       x01TypedBuffer = String(val);
@@ -4093,9 +4099,11 @@
     };
 
     window.submitX01Visit = function() {
+      if (x01InputLocked) return;
       if (botLevel > 0 && x01TurnOwner === 'bot') return;
       if (pendingCheckoutVisitScore !== null) return;
       const score = parseInt(x01TypedBuffer || '0', 10);
+      if (botLevel > 0) { x01InputLocked = true; updateGameUI(); }
       x01TypedBuffer = '';
       document.getElementById('x01TypedDisplay').textContent = '0';
 
@@ -4144,38 +4152,42 @@
     }
 
     function showX01LegModal(winner, isMatchOver) {
-      const playerName = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim().toUpperCase() : 'UTENTE';
-      const winHeadline = winner === 'user' ? `${playerName} WIN LEG` : 'BOT WIN LEG';
+      const playerName = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim() : 'Tu';
+      const winnerName = winner === 'user' ? playerName : `Bot Liv.${botLevel}`;
       const bodyEl = document.getElementById('x01LegModalBody');
       const modalEl = document.getElementById('x01LegModal');
-
+      const legsNeeded = Math.ceil(x01BestOfLegs / 2);
+      const dots = won => Array.from({ length: legsNeeded }, (_, i) =>
+        `<span style="display:inline-block; width:14px; height:14px; border-radius:50%; margin:0 3px; background:${i < won ? '#fbbf24' : 'rgba(255,255,255,0.18)'}; box-shadow:${i < won ? '0 0 10px rgba(251,191,36,0.8)' : 'none'};"></span>`).join('');
+      const scoreCards = `
+        <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:stretch; margin:16px 0;">
+          <div style="background:linear-gradient(160deg, rgba(16,185,129,0.28), rgba(16,185,129,0.06)); border:2px solid ${winner === 'user' ? '#10b981' : 'rgba(255,255,255,0.14)'}; border-radius:18px; padding:14px 6px;">
+            <div style="font-size:0.78rem; font-weight:900; color:#6ee7b7; text-transform:uppercase;">${playerName}</div>
+            <div style="font-size:3.4rem; font-weight:1000; line-height:1.05; color:#fff;">${x01UserLegsWon}</div>
+            <div>${dots(x01UserLegsWon)}</div>
+          </div>
+          <div style="align-self:center; font-size:1.1rem; font-weight:1000; color:var(--muted);">LEGS</div>
+          <div style="background:linear-gradient(160deg, rgba(239,68,68,0.28), rgba(239,68,68,0.06)); border:2px solid ${winner === 'bot' ? '#ef4444' : 'rgba(255,255,255,0.14)'}; border-radius:18px; padding:14px 6px;">
+            <div style="font-size:0.78rem; font-weight:900; color:#fca5a5; text-transform:uppercase;">Bot Liv.${botLevel}</div>
+            <div style="font-size:3.4rem; font-weight:1000; line-height:1.05; color:#fff;">${x01BotLegsWon}</div>
+            <div>${dots(x01BotLegsWon)}</div>
+          </div>
+        </div>`;
       if (isMatchOver) {
         bodyEl.innerHTML = `
-          <div style="font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 6px;">
-            LEG ${x01LegNumber} TERMINATO
-          </div>
-          <div class="leg-modal-hero" style="color: var(--green);">${winHeadline}</div>
-          <div style="font-size: 1rem; font-weight: 900; margin: 12px 0 16px;">
-            Punteggio Finale: ${x01UserLegsWon} - ${x01BotLegsWon}
-          </div>
-          <button type="button" class="btn-primary" onclick="closeX01LegModalAndFinish()">
-            VEDI RIEPILOGO PARTITA
-          </button>
-        `;
+          <div style="font-size:2.6rem; line-height:1;">🏆</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin:6px 0;">Set terminato · Best of ${x01BestOfLegs}</div>
+          <div style="font-size:1.7rem; font-weight:1000; color:${winner === 'user' ? '#34d399' : '#f87171'};">${winnerName} vince il set!</div>
+          ${scoreCards}
+          <button type="button" class="btn-primary" style="width:100%;" onclick="closeX01LegModalAndFinish()">VEDI RIEPILOGO PARTITA</button>`;
       } else {
         const nextLegNum = x01LegNumber + 1;
         bodyEl.innerHTML = `
-          <div style="font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 6px;">
-            LEG ${x01LegNumber} TERMINATO
-          </div>
-          <div class="leg-modal-hero" style="color: var(--green);">${winHeadline}</div>
-          <div style="font-size: 0.95rem; font-weight: 800; color: var(--amber); margin: 10px 0 16px;">
-            Parziale Legs: ${x01UserLegsWon} - ${x01BotLegsWon}
-          </div>
-          <button type="button" class="btn-primary" onclick="showX01NextStarterStep(${nextLegNum})">
-            CONTINUA ›
-          </button>
-        `;
+          <div style="font-size:2.6rem; line-height:1;">🏆</div>
+          <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; margin:6px 0;">Leg ${x01LegNumber} terminato · Best of ${x01BestOfLegs}</div>
+          <div style="font-size:1.7rem; font-weight:1000; color:${winner === 'user' ? '#34d399' : '#f87171'};">${winnerName} vince il leg!</div>
+          ${scoreCards}
+          <button type="button" class="btn-primary" style="width:100%;" onclick="showX01NextStarterStep(${nextLegNum})">CONTINUA AL LEG ${nextLegNum} ›</button>`;
       }
       modalEl.classList.remove('hidden');
     }
@@ -4204,6 +4216,7 @@
       x01UserRem = x01StartScore;
       x01BotRem = x01StartScore;
       x01TurnOwner = getX01StarterForLeg(nextLegNum);
+      x01InputLocked = botLevel > 0 && x01TurnOwner === 'bot';
       pendingCheckoutVisitScore = null;
       pendingCheckoutIsBust = false;
       pendingCheckoutIsWin = false;
@@ -4367,6 +4380,7 @@
     function triggerBotTurn() {
       if (botLevel === 0) {
         x01TurnOwner = 'user';
+        x01InputLocked = false;
         updateGameUI();
         return;
       }
@@ -4414,6 +4428,7 @@
         x01BotRem -= botScore;
         x01VisitHistory.push({ who: 'bot', score: botScore });
         x01TurnOwner = 'user';
+        x01InputLocked = false;
         visitEl.innerHTML = `Ultimo giro: ${darts.map(d => d.label).join(' · ')} = <strong>${botScore} pt</strong>`;
         updateGameUI();
       }, 450 + darts.length * 550 + 250));
@@ -4955,7 +4970,13 @@
         document.getElementById('x01UserAvg').textContent = uAvg;
         document.getElementById('x01UserF9').textContent = uF9;
         document.getElementById('x01UserDbl').textContent = `${uDbl}%`;
-        const isUserTurn = x01TurnOwner === 'user' || botLevel === 0;
+        const isUserTurn = (x01TurnOwner === 'user' || botLevel === 0) && !x01InputLocked;
+        const keypad = document.getElementById('padX01Keypad');
+        if (keypad) {
+          const askOpen = !document.getElementById('x01DoubleAskBox').classList.contains('hidden');
+          keypad.style.opacity = (isUserTurn || askOpen) ? '1' : '0.45';
+          keypad.style.pointerEvents = 'auto'; // blocco logico negli handler, mai fisico: la domanda doppia deve restare cliccabile
+        }
         document.getElementById('x01UserCard').classList.toggle('active-turn', isUserTurn);
         document.getElementById('x01BotCard').classList.toggle('active-turn', !isUserTurn);
         document.getElementById('x01UserTurn').textContent = isUserTurn ? '🎯 Tocca a te' : '';
