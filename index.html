@@ -148,16 +148,81 @@
       margin-bottom: 8px;
     }
 
-    /* Hero Image Box */
+    /* Ingresso 3D: foto protagonista, cornice tricolore in rilievo */
+    #loginScreen {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 70% at 50% -10%, rgba(16, 185, 129, 0.22), transparent 55%),
+        radial-gradient(120% 70% at 50% 115%, rgba(239, 68, 68, 0.20), transparent 55%),
+        linear-gradient(165deg, #16233a 0%, #0b1220 55%, #070c16 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -18px 32px rgba(0, 0, 0, 0.45);
+      perspective: 900px;
+    }
+    #loginScreen::before {
+      content: "TM";
+      position: absolute;
+      right: -18px;
+      bottom: -34px;
+      font-size: 11rem;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.14em;
+      background: linear-gradient(100deg, rgba(0, 200, 110, 0.16), rgba(255, 255, 255, 0.12) 50%, rgba(255, 80, 95, 0.16));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      pointer-events: none;
+    }
+    #loginScreen > * { position: relative; z-index: 1; }
+
     .hero-banner {
       position: relative;
       width: 100%;
-      border-radius: 16px;
+      border-radius: 20px;
       overflow: hidden;
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.35);
       background: #05070c;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      margin-bottom: 16px;
+      transform: rotateX(4deg) rotateY(-2deg);
+      transform-style: preserve-3d;
+      box-shadow:
+        0 30px 50px rgba(0, 0, 0, 0.7),
+        0 8px 0 rgba(0, 0, 0, 0.55),
+        0 0 0 4px rgba(5, 8, 15, 0.9),
+        0 0 34px rgba(0, 200, 110, 0.30),
+        0 0 34px rgba(255, 80, 95, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      animation: heroFloat 5s ease-in-out infinite;
+    }
+    @keyframes heroFloat {
+      0%, 100% { transform: rotateX(4deg) rotateY(-2deg) translateY(0); }
+      50% { transform: rotateX(2deg) rotateY(2deg) translateY(-6px); }
+    }
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      left: 10px; right: 10px; bottom: 8px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #009246 0%, #f1f2f1 50%, #ce2b37 100%);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20%;
+      background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.20) 50%, transparent 58%);
+      transform: translateX(-70%);
+      animation: heroShine 4.5s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes heroShine {
+      0%, 55% { transform: translateX(-70%); }
+      85%, 100% { transform: translateX(70%); }
     }
 
     .hero-banner img,
@@ -167,6 +232,39 @@
       max-height: 460px;
       object-fit: contain;
       display: block;
+    }
+
+    #loginScreen .input-field {
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.28)), #131e30;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: inset 0 3px 9px rgba(0,0,0,0.55), 0 4px 10px rgba(0,0,0,0.4);
+    }
+    #loginScreen .btn-primary {
+      background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(0,0,0,0.12)), linear-gradient(115deg, #009246 0%, #10b981 45%, #059669 100%);
+      border: 1.5px solid rgba(255,255,255,0.5);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 1.02rem;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.55), 0 5px 0 #065f46, inset 0 1px 0 rgba(255,255,255,0.6);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    #loginScreen .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 5px 12px rgba(0,0,0,0.55), 0 1px 0 #065f46, inset 0 2px 8px rgba(0,0,0,0.35);
+    }
+    #loginScreen .btn-secondary {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.25)), linear-gradient(115deg, rgba(206,43,55,0.35), #16233a 60%);
+      border: 1.5px solid rgba(255,255,255,0.26);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.5), 0 4px 0 rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    #loginScreen .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 1px 0 rgba(0,0,0,0.6), inset 0 2px 8px rgba(0,0,0,0.4);
     }
 
     /* Inputs & Buttons */
@@ -237,6 +335,12 @@
       margin-bottom: 12px;
     }
 
+    .vs-main-btn {
+      padding: 22px 14px !important;
+      font-size: 1.15rem !important;
+      border-radius: 16px !important;
+    }
+    .vs-main-btn .choice-tag { font-size: 0.82rem !important; }
     .cat-tab {
       background: var(--card-light);
       border: 1px solid var(--border);
@@ -747,7 +851,47 @@
       color: #fcd34d;
     }
 
-    /* X01 Scoreboard */
+    /* Vs Bot: setup a tasti in rilievo tricolori */
+    .x01-setup-grid { display: grid; gap: 9px; margin-bottom: 12px; }
+    .x01-setup-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .x01-setup-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .x01-setup-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .x01-setup-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .x01-tile {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.04) 42%, rgba(0,0,0,0.28) 100%),
+        linear-gradient(115deg, rgba(0,146,70,0.45) 0%, rgba(241,242,241,0.12) 50%, rgba(206,43,55,0.45) 100%),
+        linear-gradient(145deg, #243447, #0d1524);
+      border: 1.5px solid rgba(255,255,255,0.26);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 6px 15px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 7px 16px rgba(0,0,0,0.5), 0 3px 0 rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -8px 14px rgba(0,0,0,0.32);
+      transition: transform 0.13s ease, box-shadow 0.13s ease, border-color 0.13s ease;
+    }
+    .x01-tile small { display: block; font-size: 0.66rem; font-weight: 700; color: #cbd5e1; margin-top: 3px; }
+    .x01-tile::after {
+      content: ""; position: absolute; left: 8px; right: 8px; bottom: 5px; height: 4px; border-radius: 999px;
+      background: linear-gradient(90deg, #009246 0%, #f1f2f1 50%, #ce2b37 100%);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.55);
+    }
+    .x01-tile:active { transform: translateY(2px) scale(0.985); }
+    .x01-tile.active {
+      border-color: rgba(255,255,255,0.9);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.55), 0 0 0 2px rgba(255,255,255,0.35), 0 0 18px rgba(0,200,110,0.35), 0 0 18px rgba(255,80,95,0.28), inset 0 1px 0 rgba(255,255,255,0.55), inset 12px 0 22px rgba(0,180,95,0.35), inset -12px 0 22px rgba(230,50,65,0.35);
+    }
+    .x01-tile.big { font-size: 1.25rem; padding: 16px 6px 18px; }
+
+    /* X01 Scoreboard stile TV */
     .x01-board {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -756,49 +900,98 @@
     }
 
     .x01-player-card {
-      background: var(--card-light);
+      position: relative;
+      overflow: hidden;
       border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: 16px;
+      padding: 12px 10px 14px;
       text-align: center;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -10px 18px rgba(0,0,0,0.32);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      opacity: 0.82;
+    }
+    .x01-player-card.user {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.25)), linear-gradient(140deg, rgba(0,146,70,0.5), rgba(13,21,36,0.9) 65%);
+    }
+    .x01-player-card.bot {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.25)), linear-gradient(220deg, rgba(206,43,55,0.5), rgba(13,21,36,0.9) 65%);
+    }
+    .x01-player-card::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 5px; border-radius: 999px;
+      background: linear-gradient(90deg, #009246 0%, #f1f2f1 50%, #ce2b37 100%);
+    }
+    .x01-player-card.active-turn { opacity: 1; transform: translateY(-2px); }
+    .x01-player-card.user.active-turn { border-color: var(--green); box-shadow: 0 10px 22px rgba(0,0,0,0.55), 0 0 22px rgba(16,185,129,0.55), inset 0 1px 0 rgba(255,255,255,0.4); }
+    .x01-player-card.bot.active-turn { border-color: var(--red); box-shadow: 0 10px 22px rgba(0,0,0,0.55), 0 0 22px rgba(239,68,68,0.55), inset 0 1px 0 rgba(255,255,255,0.4); }
+    .x01-player-card.danger { animation: x01Danger 1s ease-in-out infinite; }
+    @keyframes x01Danger {
+      0%, 100% { box-shadow: 0 8px 18px rgba(0,0,0,0.5), 0 0 6px rgba(239,68,68,0.35); }
+      50% { box-shadow: 0 8px 18px rgba(0,0,0,0.5), 0 0 26px rgba(239,68,68,0.85); }
     }
 
-    .x01-player-card.active-turn {
-      border-color: var(--green);
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.2);
-    }
+    .x01-turn-label { font-size: 0.64rem; font-weight: 900; letter-spacing: 1.2px; min-height: 0.8rem; color: #fde68a; text-transform: uppercase; }
+    .x01-rem { font-size: 2.7rem; font-weight: 900; margin: 2px 0; line-height: 1.05; text-shadow: 0 3px 8px rgba(0,0,0,0.7); }
+    .x01-meta { font-size: 0.72rem; color: #d7e0ec; line-height: 1.45; }
+    .x01-legs-dots { display: flex; gap: 5px; justify-content: center; margin: 5px 0 2px; }
+    .x01-leg-dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.55); background: rgba(0,0,0,0.35); }
+    .x01-leg-dot.won-user { background: radial-gradient(circle at 35% 30%, #a7f3d0, #059669); border-color: #6ee7b7; box-shadow: 0 0 8px rgba(16,185,129,0.8); }
+    .x01-leg-dot.won-bot { background: radial-gradient(circle at 35% 30%, #fecaca, #dc2626); border-color: #fca5a5; box-shadow: 0 0 8px rgba(239,68,68,0.8); }
 
-    .x01-rem {
-      font-size: 2.1rem;
-      font-weight: 900;
-      margin: 4px 0;
+    .x01-checkout-banner {
+      text-align: center; font-size: 0.86rem; font-weight: 900; color: #1c1917;
+      background: linear-gradient(115deg, #f59e0b, #fde68a 50%, #f59e0b);
+      border-radius: 12px; padding: 9px 10px; margin-bottom: 8px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.7);
     }
+    .x01-history { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 8px; min-height: 1.4rem; }
+    .x01-history-chip { font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); background: rgba(5,8,15,0.55); color: #cbd5e1; }
+    .x01-history-chip.user { border-color: rgba(16,185,129,0.65); color: #6ee7b7; }
+    .x01-history-chip.bot { border-color: rgba(239,68,68,0.65); color: #fca5a5; }
+    .x01-history-chip.max { background: linear-gradient(115deg, #b45309, #fde68a, #b45309); color: #1c1917; border-color: #fde68a; }
 
-    .x01-meta {
-      font-size: 0.72rem;
-      color: var(--muted);
-      line-height: 1.4;
+    .x01-celebration {
+      position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+      background: rgba(3,6,12,0.55); border-radius: 16px; pointer-events: none;
     }
-
-    .keypad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
+    .x01-celebration span {
+      font-size: 2.6rem; font-weight: 900; font-style: italic; letter-spacing: 0.02em;
+      background: linear-gradient(100deg, #00c86e 0%, #ffffff 50%, #ff505f 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.8));
+      animation: x01Pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+      text-align: center; padding: 0 12px;
     }
+    @keyframes x01Pop { from { transform: scale(0.4) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(-2deg); opacity: 1; } }
 
+    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .key-btn {
-      background: var(--card-light);
-      border: 1px solid var(--border);
-      color: #fff;
-      border-radius: 11px;
-      padding: 12px 6px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      cursor: pointer;
+      background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(0,0,0,0.25)), linear-gradient(145deg, #2b3a52, #131e30);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      color: #fff; border-radius: 13px; padding: 14px 6px;
+      font-family: inherit; font-size: 1.12rem; font-weight: 900; cursor: pointer;
+      box-shadow: 0 6px 13px rgba(0,0,0,0.5), 0 3px 0 rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
+    .key-btn:active { transform: translateY(2px) scale(0.98); box-shadow: 0 2px 6px rgba(0,0,0,0.5), inset 0 2px 7px rgba(0,0,0,0.45); }
+    .key-btn.key-clear { color: #fca5a5; border-color: rgba(239,68,68,0.6); }
+    .key-btn.key-ok { background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(0,0,0,0.15)), linear-gradient(135deg, #10b981, #059669); color: #052e16; border-color: rgba(255,255,255,0.5); }
 
-    .key-btn:active {
-      background: #334155;
+    .x01-quick {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.25)), linear-gradient(145deg, #243447, #0d1524);
+      border: 1.5px solid rgba(255,255,255,0.22); color: #e2e8f0; border-radius: 11px;
+      padding: 10px 4px; font-family: inherit; font-size: 0.88rem; font-weight: 900; cursor: pointer;
+      box-shadow: 0 5px 11px rgba(0,0,0,0.5), 0 2px 0 rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.35);
+      transition: transform 0.1s ease;
+    }
+    .x01-quick:active { transform: translateY(2px) scale(0.97); }
+    .x01-quick.max { background: linear-gradient(115deg, #b45309, #fde68a 50%, #b45309); color: #1c1917; border-color: #fde68a; }
+
+    .x01-typed-display {
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.3)), #0b1120;
+      border: 1.5px solid rgba(16,185,129,0.55); border-radius: 13px;
+      padding: 9px 14px; margin-bottom: 9px;
+      box-shadow: inset 0 3px 9px rgba(0,0,0,0.65), 0 0 14px rgba(16,185,129,0.18);
     }
 
     /* Routine & Progress Strip */
@@ -1035,15 +1228,6 @@
         </div>
       </div>
 
-      <div class="advice-box" style="margin-top: 0; margin-bottom: 14px; border-left-color: var(--green);">
-        <div style="font-weight: 900; color: var(--green); font-size: 0.92rem; letter-spacing: 0.4px; margin-bottom: 4px;">
-          ALLENATI COME TURE!!!
-        </div>
-        <div style="font-size: 0.8rem; color: var(--muted);">
-          Inserisci i tuoi dati per salvare le sessioni e ricevere i report tecnici, oppure entra subito in modalità rapida.
-        </div>
-      </div>
-
       <div class="label">Profilo Giocatore</div>
       <input id="playerNameInput" class="input-field" type="text" placeholder="Nome o Nickname Giocatore" />
       <input id="playerEmailInput" class="input-field" type="email" placeholder="Email per invio report (opzionale)" />
@@ -1101,6 +1285,11 @@
             <span class="mm-title">Sessione</span>
             <span class="mm-sub">3 esercizi in sequenza</span>
           </button>
+          <button type="button" class="main-menu-btn wide" id="tabValutazione" onclick="selectCategory('valutazione')">
+            <span class="mm-icon">🔄</span>
+            <span class="mm-title">Valutazione dello Scambio</span>
+            <span class="mm-sub">30 frecce · Strategia 20 ↔ 19 → 18</span>
+          </button>
           <button type="button" class="main-menu-btn wide" id="tabAnalytics" onclick="selectCategory('analytics')">
             <span class="mm-icon">📈</span>
             <span class="mm-title">Analisi &amp; Confronto</span>
@@ -1128,14 +1317,6 @@
 
         <!-- Sottocategoria A: Power Scoring -->
         <div id="customGroupPower" class="mode-grid hidden">
-          <div class="mode-grid-top" style="grid-template-columns: 1fr;">
-            <div role="button" tabindex="0" class="choice-btn active" id="modeValutazioneScambio" onclick="selectMode('valutazione_scambio')">
-              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'valutazione_scambio')">i</span>
-              <span class="rec-pill">⭐ Inizio Ideale Consigliato</span>
-              <span>Valutazione dello Scambio</span>
-              <span class="choice-tag">30 frecce · Strategia 20 ↔ 19 → 18</span>
-            </div>
-          </div>
           <div class="mode-grid-top">
             <div role="button" tabindex="0" class="choice-btn" id="modeFisso" onclick="selectMode('fisso')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'fisso')">i</span>
@@ -1153,6 +1334,13 @@
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'punti1000')">i</span>
               <span>1000 Punti</span>
               <span class="choice-tag">Serie continua sul settore 20</span>
+            </div>
+          </div>
+          <div class="mode-grid-top" style="grid-template-columns: 1fr;">
+            <div role="button" tabindex="0" class="choice-btn" id="modePowerBottoneBull" onclick="selectMode('power_bottone_bull')">
+              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'power_bottone_bull')">i</span>
+              <span>🐂 Power Bottone Bull</span>
+              <span class="choice-tag">12 frecce · Obiettivo 360 · Fuori settore = Double Bull per rientrare</span>
             </div>
           </div>
         </div>
@@ -1188,6 +1376,13 @@
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'bull_cigno')">i</span>
               <span>🦢 Bull Cigno</span>
               <span class="choice-tag">Bull +25 · Double Bull +50 · Out = doppia random</span>
+            </div>
+          </div>
+          <div class="mode-grid-top" style="grid-template-columns: 1fr;">
+            <div role="button" tabindex="0" class="choice-btn" id="modeRouteTrainer" onclick="selectMode('route_trainer')">
+              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'route_trainer')">i</span>
+              <span>🧭 Route Trainer Checkout</span>
+              <span class="choice-tag">20 chiusure casuali · dichiara la route, poi tira</span>
             </div>
           </div>
         </div>
@@ -1233,7 +1428,24 @@
               <span class="choice-tag">Volume su settore fisso</span>
             </div>
           </div>
-          <div class="mode-grid-top" style="grid-template-columns: 1fr;">
+          <div class="mode-grid-top">
+            <div role="button" tabindex="0" class="choice-btn" id="modeDoubles420" onclick="selectMode('doubles420')">
+              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'doubles420')">i</span>
+              <span>420 Doubles Ladder</span>
+              <span class="choice-tag">Tutte le doppie D1 → Bull</span>
+            </div>
+            <div role="button" tabindex="0" class="choice-btn" id="modeHalveIt" onclick="selectMode('halve_it')">
+              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'halve_it')">i</span>
+              <span>Halve-It Pro</span>
+              <span class="choice-tag">Visita a vuoto = dimezzi</span>
+            </div>
+          </div>
+          <div class="mode-grid-top">
+            <div role="button" tabindex="0" class="choice-btn" id="modeShanghai" onclick="selectMode('shanghai')">
+              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'shanghai')">i</span>
+              <span>Shanghai 10–20</span>
+              <span class="choice-tag">S+D+T = bonus +100</span>
+            </div>
             <div role="button" tabindex="0" class="choice-btn" id="modeCheckout170" onclick="selectMode('checkout170')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'checkout170')">i</span>
               <span>Checkout 170</span>
@@ -1249,41 +1461,37 @@
           <div class="label" style="margin-bottom: 0;">Partita X01 Double Out</div>
           <button type="button" class="pill-btn" style="flex: 0; padding: 4px 9px; font-size: 0.72rem; color: #93c5fd; border-color: rgba(59,130,246,0.5);" onclick="openExerciseGuideByMode(event, 'x01_bot')">ℹ️ Guida</button>
         </div>
-        <div class="pill-row" style="margin-bottom: 12px;">
-          <button type="button" class="pill-btn" id="x01Score301" onclick="selectX01Score(301)">301</button>
-          <button type="button" class="pill-btn active" id="x01Score501" onclick="selectX01Score(501)">501</button>
-          <button type="button" class="pill-btn" id="x01Score701" onclick="selectX01Score(701)">701</button>
+        <div class="x01-setup-grid cols-3">
+          <button type="button" class="x01-tile big" id="x01Score301" onclick="selectX01Score(301)">301<small>Partita rapida</small></button>
+          <button type="button" class="x01-tile big active" id="x01Score501" onclick="selectX01Score(501)">501<small>Classica</small></button>
+          <button type="button" class="x01-tile big" id="x01Score701" onclick="selectX01Score(701)">701<small>Maratona</small></button>
         </div>
 
         <div class="label">Formato Partita (Best of / N° Legs)</div>
-        <div class="pill-row" style="margin-bottom: 12px;">
-          <button type="button" class="pill-btn" id="x01BestOf1" onclick="selectX01BestOf(1)">1 Leg</button>
-          <button type="button" class="pill-btn active" id="x01BestOf3" onclick="selectX01BestOf(3)">Best of 3</button>
-          <button type="button" class="pill-btn" id="x01BestOf5" onclick="selectX01BestOf(5)">Best of 5</button>
-          <button type="button" class="pill-btn" id="x01BestOf7" onclick="selectX01BestOf(7)">Best of 7</button>
-          <button type="button" class="pill-btn" id="x01BestOf9" onclick="selectX01BestOf(9)">Best of 9</button>
+        <div class="x01-setup-grid cols-5">
+          <button type="button" class="x01-tile" id="x01BestOf1" onclick="selectX01BestOf(1)">1<small>Leg secco</small></button>
+          <button type="button" class="x01-tile active" id="x01BestOf3" onclick="selectX01BestOf(3)">3<small>Best of</small></button>
+          <button type="button" class="x01-tile" id="x01BestOf5" onclick="selectX01BestOf(5)">5<small>Best of</small></button>
+          <button type="button" class="x01-tile" id="x01BestOf7" onclick="selectX01BestOf(7)">7<small>Best of</small></button>
+          <button type="button" class="x01-tile" id="x01BestOf9" onclick="selectX01BestOf(9)">9<small>Best of</small></button>
         </div>
 
         <div class="label">Chi parte all'inizio (Leg 1)?</div>
-        <div class="mode-grid-top" style="margin-bottom: 12px;">
-          <button type="button" class="cat-tab active" id="x01StarterUser" onclick="selectX01Starter('user')">
-            🎯 Inizia Utente
-          </button>
-          <button type="button" class="cat-tab" id="x01StarterBot" onclick="selectX01Starter('bot')">
-            🤖 Inizia PC (Bot)
-          </button>
+        <div class="x01-setup-grid cols-2">
+          <button type="button" class="x01-tile active" id="x01StarterUser" onclick="selectX01Starter('user')">🎯 Inizia Utente</button>
+          <button type="button" class="x01-tile" id="x01StarterBot" onclick="selectX01Starter('bot')">🤖 Inizia Bot</button>
         </div>
 
         <div class="label">Livello Avversario Bot</div>
-        <select id="botLevelSelect" class="vs-select" onchange="botLevel = parseInt(this.value, 10)" style="margin-bottom: 0;">
-          <option value="0">Solo (Allenamento senza Bot)</option>
-          <option value="5">Bot Livello 5 (Avg 45–55)</option>
-          <option value="6" selected>Bot Livello 6 (Avg 55–65)</option>
-          <option value="7">Bot Livello 7 (Avg 65–75)</option>
-          <option value="8">Bot Livello 8 (Avg 75–85)</option>
-          <option value="9">Bot Livello 9 (Avg 85–95)</option>
-          <option value="10">Bot Livello 10 Pro (Avg 95–105)</option>
-        </select>
+        <div class="x01-setup-grid cols-4" style="margin-bottom: 0;">
+          <button type="button" class="x01-tile" id="botLevel0" onclick="selectBotLevel(0)">Solo<small>Senza Bot</small></button>
+          <button type="button" class="x01-tile" id="botLevel5" onclick="selectBotLevel(5)">Liv. 5<small>Avg 45–55</small></button>
+          <button type="button" class="x01-tile active" id="botLevel6" onclick="selectBotLevel(6)">Liv. 6<small>Avg 55–65</small></button>
+          <button type="button" class="x01-tile" id="botLevel7" onclick="selectBotLevel(7)">Liv. 7<small>Avg 65–75</small></button>
+          <button type="button" class="x01-tile" id="botLevel8" onclick="selectBotLevel(8)">Liv. 8<small>Avg 75–85</small></button>
+          <button type="button" class="x01-tile" id="botLevel9" onclick="selectBotLevel(9)">Liv. 9<small>Avg 85–95</small></button>
+          <button type="button" class="x01-tile" id="botLevel10" onclick="selectBotLevel(10)" style="grid-column: span 2;">Liv. 10 PRO<small>Avg 95–105</small></button>
+        </div>
       </div>
 
       <!-- CATEGORIA 4: SESSIONE ALLENAMENTO (3 ESERCIZI) -->
@@ -1508,6 +1716,36 @@
           </div>
         </div>
 
+        <!-- Valutazione dello Scambio: 4 strategie -->
+        <div id="vsStrategyCard" class="card hidden" style="margin-bottom: 12px;">
+          <div class="label">Scegli la strategia:</div>
+          <div class="pill-row" style="margin-bottom: 8px;">
+            <button type="button" class="pill-btn active" onclick="selectVsStrategy('martello20', this)">🔨 Martello 20</button>
+            <button type="button" class="pill-btn" onclick="selectVsStrategy('scambia_non_triplo', this)">🔄 Scambia se non triplo</button>
+            <button type="button" class="pill-btn" onclick="selectVsStrategy('rotazione', this)">🎡 Rotazione 20-19-18</button>
+          </div>
+          <div id="vsStrategyProgress" style="font-size: 0.78rem; color: var(--muted); line-height: 1.55;"></div>
+        </div>
+
+        <!-- Opzioni Route Trainer -->
+        <div id="routeOptionsCard" class="card hidden" style="margin-bottom: 12px;">
+          <div class="label">Fascia chiusure (20 target casuali)</div>
+          <div class="pill-row" style="margin-bottom: 10px;">
+            <button type="button" class="pill-btn" onclick="selectRouteBand('41-60', this)">41–60</button>
+            <button type="button" class="pill-btn" onclick="selectRouteBand('61-80', this)">61–80</button>
+            <button type="button" class="pill-btn" onclick="selectRouteBand('81-100', this)">81–100</button>
+            <button type="button" class="pill-btn" onclick="selectRouteBand('101-130', this)">101–130</button>
+            <button type="button" class="pill-btn" onclick="selectRouteBand('131-170', this)">131–170</button>
+            <button type="button" class="pill-btn active" onclick="selectRouteBand('mista', this)">Mista</button>
+          </div>
+          <div class="label">Frecce disponibili</div>
+          <div class="pill-row">
+            <button type="button" class="pill-btn active" onclick="selectRouteDarts(3, this)">3 frecce</button>
+            <button type="button" class="pill-btn" onclick="selectRouteDarts(2, this)">2 frecce</button>
+            <button type="button" class="pill-btn" onclick="selectRouteDarts(1, this)">1 freccia</button>
+          </div>
+        </div>
+
         <button id="startMainExerciseBtn" type="button" class="btn-primary" onclick="startGame()">
           🚀 Avvia Esercizio
         </button>
@@ -1519,6 +1757,7 @@
     <!-- ========================================================= -->
     <section id="gameScreen" class="card hidden" style="position: relative;">
       <button type="button" class="arena-help-btn" onclick="openExerciseGuide()" title="Guida esercizio">?</button>
+      <div id="x01Celebration" class="x01-celebration hidden"><span id="x01CelebrationText"></span></div>
 
       <!-- Barra avanzamento Sessione 3 Esercizi -->
       <div id="routineProgressStrip" class="routine-progress-strip hidden" style="padding-right: 38px;">
@@ -1556,22 +1795,26 @@
           <span id="x01LegsScoreDisplay" style="color: #fff; font-size: 0.9rem;">LEGS: 0 - 0</span>
         </div>
         <div class="x01-board">
-          <div id="x01UserCard" class="x01-player-card active-turn">
-            <div style="font-size: 0.75rem; font-weight: 800; color: var(--green);" id="x01UserName">TU</div>
+          <div id="x01UserCard" class="x01-player-card user active-turn">
+            <div class="x01-turn-label" id="x01UserTurn">🎯 Tocca a te</div>
+            <div style="font-size: 0.8rem; font-weight: 900; color: #6ee7b7;" id="x01UserName">TU</div>
             <div class="x01-rem" id="x01UserRem">501</div>
+            <div class="x01-legs-dots" id="x01UserLegsDots"></div>
             <div class="x01-meta">
-              Avg: <strong id="x01UserAvg">0.0</strong> · F9: <strong id="x01UserF9">0.0</strong><br/>
-              Doppia: <strong id="x01UserDbl">0%</strong>
+              Avg: <strong id="x01UserAvg">0.0</strong> · F9: <strong id="x01UserF9">0.0</strong> · Doppia: <strong id="x01UserDbl">0%</strong>
             </div>
           </div>
-          <div id="x01BotCard" class="x01-player-card">
-            <div style="font-size: 0.75rem; font-weight: 800; color: var(--amber);" id="x01BotName">BOT LIV.6</div>
+          <div id="x01BotCard" class="x01-player-card bot">
+            <div class="x01-turn-label" id="x01BotTurn"></div>
+            <div style="font-size: 0.8rem; font-weight: 900; color: #fca5a5;" id="x01BotName">BOT LIV.6</div>
             <div class="x01-rem" id="x01BotRem">501</div>
+            <div class="x01-legs-dots" id="x01BotLegsDots"></div>
             <div class="x01-meta" id="x01BotLastVisit">In attesa...</div>
           </div>
         </div>
         <div id="x01LegBanner" class="toast-banner hidden" style="margin-top: 0; margin-bottom: 8px; padding: 6px 10px; font-size: 0.76rem;"></div>
-        <div id="x01CheckoutHint" style="text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--amber); margin-bottom: 8px;"></div>
+        <div id="x01CheckoutHint" class="x01-checkout-banner hidden"></div>
+        <div id="x01VisitHistory" class="x01-history"></div>
       </div>
 
       <!-- TASTIERINO 1: VALUTAZIONE DELLO SCAMBIO (30 frecce) -->
@@ -1620,6 +1863,7 @@
           FUORI SETTORE
           <span>Altro numero (0 pt)</span>
         </button>
+        <div id="vsFreeGrid" class="hidden" style="display: contents;"></div>
       </div>
 
       <!-- TASTIERINO 2: ALTO BASSO SUL SETTORE -->
@@ -1756,6 +2000,38 @@
         </div>
       </div>
 
+      <!-- TASTIERINO 6C: POWER BOTTONE BULL -->
+      <div id="padPowerBottoneBull" class="hidden">
+        <div id="pbbSectorPad" class="pad-grid-4">
+          <button type="button" class="hit-btn btn-sopra" onclick="recordPowerBottoneBull('singolo')">
+            SINGOLO 20
+            <span>+20 pt</span>
+          </button>
+          <button type="button" class="hit-btn btn-sotto" onclick="recordPowerBottoneBull('doppio')">
+            DOPPIO 20
+            <span>+40 pt</span>
+          </button>
+          <button type="button" class="hit-btn btn-triplo" onclick="recordPowerBottoneBull('triplo')">
+            TRIPLO 20
+            <span>+60 pt</span>
+          </button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordPowerBottoneBull('fuori')">
+            FUORI SETTORE
+            <span>Vai al Double Bull</span>
+          </button>
+        </div>
+        <div id="pbbBullPad" class="pad-grid-4 hidden">
+          <button type="button" class="hit-btn btn-triplo" onclick="recordPowerBottoneBull('double_bull')">
+            🐂 DOUBLE BULL
+            <span>Sblocca · torni al 20 · 0 pt</span>
+          </button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordPowerBottoneBull('out')">
+            OUT
+            <span>Resti sul Double Bull</span>
+          </button>
+        </div>
+      </div>
+
       <!-- TASTIERINO 7: AROUND THE CLOCK -->
       <div id="padAtc" class="pad-grid-4 hidden">
         <button type="button" class="hit-btn btn-triplo" onclick="recordThrow('hit')">
@@ -1812,11 +2088,35 @@
         <button type="button" class="hit-btn btn-fuori" onclick="recordDarts100(0)">FUORI (0 pt)</button>
       </div>
 
+      <!-- TASTIERINO: 420 DOUBLES LADDER -->
+      <div id="padDoubles420" class="pad-grid-4 hidden">
+        <button type="button" class="hit-btn btn-triplo" onclick="record420(true)">DOPPIA PRESA<span>Chiude il numero</span></button>
+        <button type="button" class="hit-btn btn-fuori" onclick="record420(false)">MANCATA<span>Max 3 frecce per doppia</span></button>
+      </div>
+
+      <!-- TASTIERINO: HALVE-IT (dinamico) -->
+      <div id="padHalveIt" class="hidden">
+        <div id="halveItButtons" class="pad-grid-4"></div>
+      </div>
+
+      <!-- TASTIERINO: SHANGHAI -->
+      <div id="padShanghai" class="pad-grid-3 hidden">
+        <button type="button" class="hit-btn btn-sopra" onclick="recordShanghai('S')">SINGOLO</button>
+        <button type="button" class="hit-btn btn-sotto" onclick="recordShanghai('D')">DOPPIO</button>
+        <button type="button" class="hit-btn btn-triplo" onclick="recordShanghai('T')">TRIPLO</button>
+        <button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordShanghai('M')">MANCATO (0 pt)</button>
+      </div>
+
+      <!-- TASTIERINO: ROUTE TRAINER (dinamico) -->
+      <div id="padRouteTrainer" class="hidden">
+        <div id="routeTrainerButtons" class="pad-grid-4"></div>
+      </div>
+
       <!-- TASTIERINO 13: X01 KEYPAD -->
       <div id="padX01Keypad" class="hidden">
-        <div style="display: flex; justify-content: space-between; align-items: center; background: var(--card-light); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px;">
-          <span style="font-size: 0.75rem; color: var(--muted); font-weight: 700;">PUNTEGGIO GIRO:</span>
-          <strong id="x01TypedDisplay" style="font-size: 1.35rem; color: var(--green);">0</strong>
+        <div class="x01-typed-display">
+          <span style="font-size: 0.75rem; color: var(--muted); font-weight: 800; letter-spacing: 0.6px;">PUNTEGGIO GIRO</span>
+          <strong id="x01TypedDisplay" style="font-size: 1.7rem; color: #6ee7b7; text-shadow: 0 0 12px rgba(16,185,129,0.6);">0</strong>
         </div>
 
         <div id="x01DoubleAskBox" class="vs-tactic-banner alert-context hidden" style="margin-bottom: 8px;">
@@ -1854,24 +2154,24 @@
           <button type="button" class="key-btn" onclick="pressX01Digit(7)">7</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(8)">8</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(9)">9</button>
-          <button type="button" class="key-btn" style="color: var(--red);" onclick="clearX01Typed()">CANC</button>
+          <button type="button" class="key-btn key-clear" onclick="clearX01Typed()">CANC</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(0)">0</button>
-          <button type="button" class="key-btn" style="background: var(--green); color: #052e16;" onclick="submitX01Visit()">OK ✓</button>
+          <button type="button" class="key-btn key-ok" onclick="submitX01Visit()">OK ✓</button>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 5px;">
-          <button type="button" class="pill-btn" onclick="quickX01Score(26)">26</button>
-          <button type="button" class="pill-btn" onclick="quickX01Score(45)">45</button>
-          <button type="button" class="pill-btn" onclick="quickX01Score(60)">60</button>
-          <button type="button" class="pill-btn" onclick="quickX01Score(85)">85</button>
-          <button type="button" class="pill-btn" onclick="quickX01Score(95)">95</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(26)">26</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(45)">45</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(60)">60</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(85)">85</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(95)">95</button>
         </div>
         <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;">
-          <button type="button" class="pill-btn" onclick="quickX01Score(100)">100</button>
-          <button type="button" class="pill-btn" onclick="quickX01Score(121)">121</button>
-          <button type="button" class="pill-btn" onclick="quickX01Score(125)">125</button>
-          <button type="button" class="pill-btn" onclick="quickX01Score(140)">140</button>
-          <button type="button" class="pill-btn" onclick="quickX01Score(180)">180</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(100)">100</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(121)">121</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(125)">125</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(140)">140</button>
+          <button type="button" class="x01-quick max" onclick="quickX01Score(180)">180</button>
         </div>
       </div>
 
@@ -2046,6 +2346,26 @@
     let jdcScore = 0;
     let checkoutAttemptsDone = 0;
     let checkoutHitsCount = 0;
+    // Quick wins: 420 / Halve-It / Shanghai
+    const D420_TARGETS = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25];
+    let d420Index = 0, d420Score = 420, d420DartInTarget = 0;
+    const HALVE_ROUNDS = [
+      { type: 'number', value: 20, label: '20' },
+      { type: 'any_double', label: 'QUALSIASI DOPPIA' },
+      { type: 'number', value: 19, label: '19' },
+      { type: 'any_treble', label: 'QUALSIASI TRIPLO' },
+      { type: 'number', value: 18, label: '18' },
+      { type: 'bull', label: 'BULL' },
+      { type: 'number', value: 17, label: '17' },
+      { type: 'number', value: 16, label: '16' },
+      { type: 'number', value: 15, label: '15' }
+    ];
+    let halveIndex = 0, halveScore = 40, halveDartInRound = 0, halveRoundPts = 0;
+    let shanghaiIndex = 0, shanghaiScore = 0, shanghaiDartInRound = 0, shanghaiRoundOutcomes = [];
+    // Route Trainer
+    let routeBand = 'mista';
+    let routeDartsAvail = 3;
+    let routeTargets = [], routeIndex = 0, routeScore = 0, routePhase = 'declare', routeKnown = false;
 
     // X01 Vs Bot
     let x01StartScore = 501;
@@ -2068,6 +2388,9 @@
     let pendingCheckoutVisitScore = null;
     let pendingCheckoutIsBust = false;
     let pendingCheckoutIsWin = false;
+    let x01VisitHistory = [];
+    let x01BotTimers = [];
+    let x01BotTurnToken = 0;
 
     // Valutazione dello Scambio & Stato Arena
     let throwsLog = [];
@@ -2075,11 +2398,22 @@
     let vsCurrentSector = 20;
     let vsPendingContext = null;
     let vsSwitchedThisDart = false;
+    const VS_STRATEGIES = {
+      martello20: { label: '🔨 Martello 20' },
+      scambia_non_triplo: { label: '🔄 Scambia se non triplo' },
+      rotazione: { label: '🎡 Rotazione 20-19-18' }
+    };
+    let vsStrategy = 'martello20';
     let scambioAlertTimeout = null;
     // Bull Cigno
     let bullCignoScore = 0;
     let bullCignoPhase = 'bull'; // 'bull' | 'double'
     let bullCignoDouble = null;
+    // Power Bottone Bull
+    let pbbScore = 0;
+    let pbbPhase = 'sector'; // 'sector' | 'bull'
+    const PBB_TOTAL_DARTS = 12;
+    const PBB_TARGET = 360;
     let activeRoutine = null;
     let lastReportText = '';
 
@@ -2153,6 +2487,12 @@
         execution: 'Scegli i giri da 3 frecce (base 10 giri = 30 frecce). Tira sul Bull: Bull vale +25 pt, Double Bull +50 pt. Se fai Out, l’app propone una doppia random da D20 a D1: se la centri (Doppia In) torni a tirare sul Bull, se la manchi (Doppia Out) il punteggio si dimezza e la doppia proposta resta la stessa finché non la centri; una nuova doppia viene randomizzata solo al successivo Out dal Bull. Ogni selezione conta come una freccia.',
         stats: 'Restituisce punteggio finale, Bull e Double Bull centrati, Out e dimezzamenti subiti.'
       },
+      power_bottone_bull: {
+        title: 'Power Bottone Bull',
+        objective: 'Power scoring sul settore 20 sotto pressione: ogni errore ti blocca e devi rientrare centrando il Double Bull.',
+        execution: 'Hai 12 frecce e obiettivo 360 punti. Tira sul settore 20: Singolo +20 pt, Doppio +40 pt, Triplo +60 pt, con punteggio aggiornato a ogni freccia. Se fai Fuori settore, la schermata passa a Double Bull / Out: il Double Bull non dà punti ma sblocca il ritorno al 20, mentre ogni Out consuma una freccia e resti sul Double Bull finché non lo centri o finiscono le frecce. Ogni selezione conta come una freccia delle 12.',
+        stats: 'Restituisce punteggio finale su 360, obiettivo raggiunto o mancato, tripli, fuori settore, Double Bull di rientro e Out.'
+      },
       atc: {
         title: 'Around the Clock',
         objective: 'Completare l’intero giro del bersaglio dall’1 al 20 più il Bull nel minor numero di frecce possibile.',
@@ -2194,6 +2534,30 @@
         objective: 'Allenare la chiusura massima del gioco (T20 + T20 + Bull) in 3 frecce.',
         execution: 'Ogni tentativo consiste in un giro da 3 frecce partendo da 170 punti. Registra se sei riuscito a chiudere o meno.',
         stats: 'Restituisce il numero di "Big Fish" (170) chiusi e la % di realizzazione.'
+      },
+      doubles420: {
+        title: '420 Doubles Ladder',
+        objective: 'Mappare tutte le doppie senza fine anticipata: parti da 420 e scendi il più possibile.',
+        execution: '3 frecce massimo per ogni doppia da D1 a D20, poi il Bull. La prima doppia presa chiude il numero e sottrae il suo valore (D20 = -40, Bull = -50); se manchi tutte e 3 le frecce passi oltre senza sottrarre. Registra anche con quale freccia colpisci, per la % di prima freccia.',
+        stats: 'Restituisce punteggio finale (basso è buono), doppie colpite su 21, % prima freccia e doppie chiave.'
+      },
+      halve_it: {
+        title: 'Halve-It Pro',
+        objective: 'Pressione all-round: una visita completamente a vuoto dimezza il punteggio totale.',
+        execution: 'Parti da 40 punti, 9 round da 3 frecce: 20, qualsiasi doppia, 19, qualsiasi triplo, 18, Bull, 17, 16, 15. Gli hit sul target sommano il loro valore; se in un round fai 0 punti, il totale viene dimezzato (arrotondato per difetto).',
+        stats: 'Restituisce punteggio finale, round dimezzati e punti per tipo di target.'
+      },
+      shanghai: {
+        title: 'Shanghai 10–20',
+        objective: 'Precisione sui numeri alti e controllo dei tre anelli dello stesso settore.',
+        execution: '3 frecce per ogni numero da 10 a 20: contano solo Singolo, Doppio e Triplo di quel numero. Se nella stessa visita fai Singolo + Doppio + Triplo è Shanghai: bonus +100 punti.',
+        stats: 'Restituisce punteggio totale, Shanghai realizzati e % di frecce nel settore.'
+      },
+      route_trainer: {
+        title: 'Route Trainer Checkout',
+        objective: 'Imparare le route di chiusura a memoria e chiudere in una visita sotto pressione.',
+        execution: '20 chiusure casuali nella fascia scelta, con 3, 2 o 1 freccia disponibile. Prima dichiara la route: se la sai a memoria tira senza aiuto (+1 pt), altrimenti mostra la route consigliata e poi tira. Chiusa = 3 pt, +1 pt bonus se ti avanza una freccia. Se non chiudi registra il tipo di errore: doppia mancata, treble/setup mancato o bust.',
+        stats: 'Restituisce punti, % chiusure, % route conosciute senza aiuto, errori per tipo e doppie finali affrontate.'
       },
       x01_bot: {
         title: 'Partita X01 Vs Bot',
@@ -2301,6 +2665,7 @@
     }
 
     window.backToMenu = function() {
+      cancelBotAnimation();
       stopP1000Timer();
       clearScambioAlert();
       activeRoutine = null;
@@ -2342,11 +2707,12 @@
         mdt: { el: 'tabMdt', cls: 'active-amber' },
         bot: { el: 'tabBot', cls: 'active-blue' },
         routine: { el: 'tabRoutine', cls: 'active-purple' },
+        valutazione: { el: 'tabValutazione', cls: 'active' },
         analytics: { el: 'tabAnalytics', cls: 'active' }
       };
       Object.values(tabs).forEach(t => {
         const el = document.getElementById(t.el);
-        if (el) el.className = 'main-menu-btn' + (t.el === 'tabAnalytics' ? ' wide' : '');
+        if (el) el.className = 'main-menu-btn' + ((t.el === 'tabAnalytics' || t.el === 'tabValutazione') ? ' wide' : '');
       });
       document.getElementById('mainMenuHint').classList.add('hidden');
       document.getElementById('mainMenuGrid').classList.add('hidden');
@@ -2365,7 +2731,9 @@
       const hideBottomOptions = (cat === 'routine' || cat === 'analytics' || cat === 'custom');
       document.getElementById('exerciseOptionsWrap').classList.toggle('hidden', hideBottomOptions);
 
-      if (cat === 'bot') {
+      if (cat === 'valutazione') {
+        selectMode('valutazione_scambio');
+      } else if (cat === 'bot') {
         selectMode('x01_bot');
       } else if (cat === 'custom') {
         // Prima si sceglie il sottomenu (Power Scoring / Chiusure), poi si aprono gli esercizi
@@ -2373,8 +2741,9 @@
         document.getElementById('subCatChiusure').classList.remove('active-amber');
         document.getElementById('customGroupPower').classList.add('hidden');
         document.getElementById('customGroupChiusure').classList.add('hidden');
+        document.getElementById('modeValutazioneScambio')?.classList.remove('active');
       } else if (cat === 'mdt') {
-        if (!['atc', 'bobs27', 'catch40', 'checkout121', 'jdc', 'darts100', 'checkout170'].includes(selectedMode)) {
+        if (!['atc', 'bobs27', 'catch40', 'checkout121', 'jdc', 'darts100', 'checkout170', 'doubles420', 'halve_it', 'shanghai'].includes(selectedMode)) {
           selectMode('atc');
         } else {
           selectMode(selectedMode);
@@ -2396,15 +2765,15 @@
         btnChiusure.classList.remove('active-amber');
         grpPower.classList.remove('hidden');
         grpChiusure.classList.add('hidden');
-        if (!['valutazione_scambio', 'fisso', 'scambio', 'punti1000'].includes(selectedMode)) {
-          selectMode('valutazione_scambio');
+        if (!['fisso', 'scambio', 'punti1000', 'power_bottone_bull'].includes(selectedMode)) {
+          selectMode('fisso');
         }
       } else {
         btnPower.classList.remove('active');
         btnChiusure.classList.add('active-amber');
         grpPower.classList.add('hidden');
         grpChiusure.classList.remove('hidden');
-        if (!['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno'].includes(selectedMode)) {
+        if (!['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno', 'route_trainer'].includes(selectedMode)) {
           selectMode('doppia');
         }
       }
@@ -2413,12 +2782,18 @@
     window.selectMode = function(mode) {
       selectedMode = mode;
 
-      if (['valutazione_scambio', 'fisso', 'scambio', 'punti1000'].includes(mode)) {
+      if (mode === 'valutazione_scambio') {
+        document.getElementById('subCatPower')?.classList.remove('active');
+        document.getElementById('subCatChiusure')?.classList.remove('active-amber');
+        document.getElementById('customGroupPower')?.classList.add('hidden');
+        document.getElementById('customGroupChiusure')?.classList.add('hidden');
+        document.getElementById('exerciseOptionsWrap')?.classList.remove('hidden');
+      } else if (['fisso', 'scambio', 'punti1000', 'power_bottone_bull'].includes(mode)) {
         document.getElementById('subCatPower')?.classList.add('active');
         document.getElementById('subCatChiusure')?.classList.remove('active-amber');
         document.getElementById('customGroupPower')?.classList.remove('hidden');
         document.getElementById('customGroupChiusure')?.classList.add('hidden');
-      } else if (['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno'].includes(mode)) {
+      } else if (['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno', 'route_trainer'].includes(mode)) {
         document.getElementById('subCatPower')?.classList.remove('active');
         document.getElementById('subCatChiusure')?.classList.add('active-amber');
         document.getElementById('customGroupPower')?.classList.add('hidden');
@@ -2435,13 +2810,18 @@
         doppia_pausa: 'modeDoppiaPausa',
         piu_dieci_meno_uno: 'modePiuDieciMenoUno',
         bull_cigno: 'modeBullCigno',
+        power_bottone_bull: 'modePowerBottoneBull',
         atc: 'modeAtc',
         bobs27: 'modeBobs27',
         catch40: 'modeCatch40',
         checkout121: 'modeCheckout121',
         jdc: 'modeJdc',
         darts100: 'modeDarts100',
-        checkout170: 'modeCheckout170'
+        checkout170: 'modeCheckout170',
+        doubles420: 'modeDoubles420',
+        halve_it: 'modeHalveIt',
+        shanghai: 'modeShanghai',
+        route_trainer: 'modeRouteTrainer'
       };
 
       Object.values(modeMap).forEach(id => {
@@ -2467,6 +2847,10 @@
       document.getElementById('darts100OptionsCard').classList.toggle('hidden', mode !== 'darts100');
       document.getElementById('catch40OptionsCard').classList.toggle('hidden', mode !== 'catch40');
       document.getElementById('p1000OptionsCard').classList.toggle('hidden', mode !== 'punti1000');
+      document.getElementById('routeOptionsCard').classList.toggle('hidden', mode !== 'route_trainer');
+      document.getElementById('vsStrategyCard').classList.toggle('hidden', mode !== 'valutazione_scambio');
+      if (mode === 'valutazione_scambio') renderVsStrategyProgress();
+
 
       if (mode === 'bull_cigno') {
         totalVolees = 10;
@@ -2607,6 +2991,14 @@
       x01FirstStarter = who;
       document.getElementById('x01StarterUser').classList.toggle('active', who === 'user');
       document.getElementById('x01StarterBot').classList.toggle('active', who === 'bot');
+    };
+
+    window.selectBotLevel = function(level) {
+      botLevel = level;
+      [0, 5, 6, 7, 8, 9, 10].forEach(val => {
+        const btn = document.getElementById(`botLevel${val}`);
+        if (btn) btn.classList.toggle('active', val === level);
+      });
     };
 
     function showTopEncourageToast(msg) {
@@ -2779,6 +3171,7 @@
     }
 
     window.startGame = function() {
+      cancelBotAnimation();
       stopP1000Timer();
       clearScambioAlert();
       throwsLog = [];
@@ -2786,7 +3179,7 @@
         ? 121
         : (selectedMode === 'fisso' ? selectedSingleSector : 20);
 
-      vsCurrentSector = 20;
+      vsCurrentSector = vsStrategy === 'scambia_non_triplo' ? null : vsGuidedSectorFor([]);
       vsPendingContext = null;
       vsSwitchedThisDart = false;
 
@@ -2807,6 +3200,7 @@
       pendingCheckoutVisitScore = null;
       pendingCheckoutIsBust = false;
       pendingCheckoutIsWin = false;
+      x01VisitHistory = [];
       resetX01DoubleAskUI();
       document.getElementById('x01LegBanner')?.classList.add('hidden');
       document.getElementById('x01LegModal')?.classList.add('hidden');
@@ -2821,7 +3215,13 @@
       bullCignoScore = 0;
       bullCignoPhase = 'bull';
       bullCignoDouble = null;
+      pbbScore = 0;
+      pbbPhase = 'sector';
       checkoutHitsCount = 0;
+      d420Index = 0; d420Score = 420; d420DartInTarget = 0;
+      halveIndex = 0; halveScore = 40; halveDartInRound = 0; halveRoundPts = 0;
+      shanghaiIndex = 0; shanghaiScore = 0; shanghaiDartInRound = 0; shanghaiRoundOutcomes = [];
+      routeTargets = generateRouteTargets(); routeIndex = 0; routeScore = 0; routePhase = 'declare'; routeKnown = false;
 
       // Reset 1000 punti a tempo
       p1000RemainingSeconds = p1000Minutes * 60;
@@ -2851,6 +3251,7 @@
         doppia_pausa: `DOPPIA CON PAUSA (${selectedDouble})`,
         piu_dieci_meno_uno: '+ 10 - 1',
         bull_cigno: `BULL CIGNO (${totalVolees} GIRI · ${totalVolees * 3} FR.)`,
+        power_bottone_bull: '🐂 POWER BOTTONE BULL (12 FR. · OBIETTIVO 360)',
         atc: `ATC (${atcVariant.toUpperCase()})`,
         bobs27: "BOB'S 27",
         catch40: 'CATCH 40',
@@ -2858,14 +3259,18 @@
         jdc: 'JDC CHALLENGE',
         darts100: `${darts100Total} FRECCE (${darts100Target})`,
         checkout170: 'CHECKOUT 170',
+        doubles420: '420 DOUBLES LADDER',
+        halve_it: 'HALVE-IT PRO (9 ROUND)',
+        shanghai: 'SHANGHAI 10–20',
+        route_trainer: `🧭 ROUTE TRAINER (${routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`,
         x01_bot: botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel}` : `${x01StartScore} SOLO`
       };
       document.getElementById('headerBadge').textContent = badgeTitles[selectedMode] || 'ALLENAMENTO';
 
       const allPads = [
         'padValutazioneScambio', 'padFisso', 'padScambio', 'pad1000Punti', 'padDoppiaPrimaFuori', 'padDoppia',
-        'padPiuDieciMenoUno', 'padBullCigno', 'padAtc', 'padBobs27', 'padCatch40', 'padCheckoutDrill',
-        'padJdc', 'padDarts100', 'padX01Keypad'
+        'padPiuDieciMenoUno', 'padBullCigno', 'padPowerBottoneBull', 'padAtc', 'padBobs27', 'padCatch40', 'padCheckoutDrill',
+        'padJdc', 'padDarts100', 'padDoubles420', 'padHalveIt', 'padShanghai', 'padRouteTrainer', 'padX01Keypad'
       ];
       allPads.forEach(id => document.getElementById(id).classList.add('hidden'));
 
@@ -2887,12 +3292,17 @@
       else if (['doppia_ritmo', 'doppia_pausa'].includes(selectedMode)) document.getElementById('padDoppia').classList.remove('hidden');
       else if (selectedMode === 'piu_dieci_meno_uno') document.getElementById('padPiuDieciMenoUno').classList.remove('hidden');
       else if (selectedMode === 'bull_cigno') document.getElementById('padBullCigno').classList.remove('hidden');
+      else if (selectedMode === 'power_bottone_bull') document.getElementById('padPowerBottoneBull').classList.remove('hidden');
       else if (selectedMode === 'atc') document.getElementById('padAtc').classList.remove('hidden');
       else if (selectedMode === 'bobs27') document.getElementById('padBobs27').classList.remove('hidden');
       else if (selectedMode === 'catch40') document.getElementById('padCatch40').classList.remove('hidden');
       else if (selectedMode === 'checkout121' || selectedMode === 'checkout170') document.getElementById('padCheckoutDrill').classList.remove('hidden');
       else if (selectedMode === 'jdc') document.getElementById('padJdc').classList.remove('hidden');
       else if (selectedMode === 'darts100') document.getElementById('padDarts100').classList.remove('hidden');
+      else if (selectedMode === 'doubles420') document.getElementById('padDoubles420').classList.remove('hidden');
+      else if (selectedMode === 'halve_it') document.getElementById('padHalveIt').classList.remove('hidden');
+      else if (selectedMode === 'shanghai') document.getElementById('padShanghai').classList.remove('hidden');
+      else if (selectedMode === 'route_trainer') document.getElementById('padRouteTrainer').classList.remove('hidden');
       else if (selectedMode === 'x01_bot') {
         document.getElementById('padX01Keypad').classList.remove('hidden');
         document.getElementById('x01BotName').textContent = botLevel > 0 ? `BOT LIV.${botLevel}` : 'SOLO';
@@ -2955,7 +3365,12 @@
         }
 
         const nextDartInVolee = throwsLog.length % 3;
-        if (nextDartInVolee === 0) {
+        if (true) {
+          vsCurrentSector = vsGuidedSectorFor(throwsLog);
+          vsPendingContext = null;
+          vsSwitchedThisDart = false;
+          document.getElementById('voleeFeedback').classList.add('hidden');
+        } else if (nextDartInVolee === 0) {
           vsCurrentSector = 20;
           vsPendingContext = null;
           vsSwitchedThisDart = false;
@@ -3212,6 +3627,140 @@
       updateGameUI();
     };
 
+    window.record420 = function(hit) {
+      const target = D420_TARGETS[d420Index];
+      const snapshot = { index: d420Index, score: d420Score, dart: d420DartInTarget };
+      d420DartInTarget++;
+      let pts = 0;
+      if (hit) {
+        pts = target === 25 ? 50 : target * 2;
+        d420Score -= pts;
+      }
+      throwsLog.push({ target, hit, dartNumber: d420DartInTarget, pts, snapshot });
+      if (hit || d420DartInTarget >= 3) {
+        d420Index++;
+        d420DartInTarget = 0;
+        if (d420Index >= D420_TARGETS.length) { finishGame(); return; }
+      }
+      updateGameUI();
+    };
+
+    window.recordHalveIt = function(pts) {
+      const round = HALVE_ROUNDS[halveIndex];
+      const snapshot = { index: halveIndex, score: halveScore, dart: halveDartInRound, roundPts: halveRoundPts };
+      halveScore += pts;
+      halveRoundPts += pts;
+      halveDartInRound++;
+      let halved = false;
+      if (halveDartInRound >= 3) {
+        if (halveRoundPts === 0) { halveScore = Math.floor(halveScore / 2); halved = true; }
+        throwsLog.push({ target: round.label, pts, roundEnd: true, roundPts: halveRoundPts, halved, snapshot });
+        halveIndex++;
+        halveDartInRound = 0;
+        halveRoundPts = 0;
+        if (halveIndex >= HALVE_ROUNDS.length) { finishGame(); return; }
+      } else {
+        throwsLog.push({ target: round.label, pts, snapshot });
+      }
+      updateGameUI();
+    };
+
+    window.recordShanghai = function(res) {
+      const num = 10 + shanghaiIndex;
+      const snapshot = { index: shanghaiIndex, score: shanghaiScore, dart: shanghaiDartInRound, outcomes: [...shanghaiRoundOutcomes] };
+      let pts = res === 'S' ? num : res === 'D' ? num * 2 : res === 'T' ? num * 3 : 0;
+      shanghaiScore += pts;
+      shanghaiRoundOutcomes.push(res);
+      shanghaiDartInRound++;
+      let shanghai = false;
+      if (shanghaiDartInRound >= 3) {
+        if (['S','D','T'].every(x => shanghaiRoundOutcomes.includes(x))) {
+          shanghai = true;
+          shanghaiScore += 100;
+          pts += 100;
+        }
+        throwsLog.push({ target: num, outcome: res, pts, shanghai, snapshot });
+        shanghaiIndex++;
+        shanghaiDartInRound = 0;
+        shanghaiRoundOutcomes = [];
+        if (shanghaiIndex >= 11) { finishGame(); return; }
+      } else {
+        throwsLog.push({ target: num, outcome: res, pts, snapshot });
+      }
+      updateGameUI();
+    };
+
+    window.selectRouteBand = function(band, btn) {
+      routeBand = band;
+      btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+    window.selectRouteDarts = function(n, btn) {
+      routeDartsAvail = n;
+      btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+    function routeCandidates(band) {
+      const ranges = { '41-60': [41, 60], '61-80': [61, 80], '81-100': [81, 100], '101-130': [101, 130], '131-170': [131, 170] };
+      const [lo, hi] = ranges[band];
+      const out = [];
+      for (let n = lo; n <= hi; n++) {
+        const route = getX01CheckoutHint(n);
+        if (!route) continue;
+        if (route.split('·').length <= routeDartsAvail) out.push(n);
+      }
+      return out;
+    }
+    function generateRouteTargets() {
+      const bands = ['41-60', '61-80', '81-100', '101-130', '131-170'];
+      const weights = [3, 3, 3, 2, 1];
+      const picked = [];
+      let guard = 0;
+      while (picked.length < 20 && guard++ < 500) {
+        let band = routeBand;
+        if (band === 'mista') {
+          let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+          band = bands[0];
+          for (let i = 0; i < bands.length; i++) { r -= weights[i]; if (r <= 0) { band = bands[i]; break; } }
+        }
+        const pool = routeCandidates(band).filter(n => !picked.includes(n));
+        if (pool.length === 0) {
+          if (routeBand !== 'mista') break;
+          continue;
+        }
+        picked.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+      if (picked.length < 20) {
+        const allPool = bands.flatMap(b => routeCandidates(b));
+        let g2 = 0;
+        while (picked.length < 20 && allPool.length > 0 && g2++ < 500) {
+          const cand = allPool[Math.floor(Math.random() * allPool.length)];
+          if (!picked.includes(cand) || allPool.length <= picked.length) picked.push(cand);
+        }
+      }
+      return picked;
+    }
+    window.routeDeclare = function(known) {
+      routeKnown = known;
+      routePhase = 'throw';
+      updateGameUI();
+    };
+    window.recordRouteTrainer = function(result, dartsUsed) {
+      const target = routeTargets[routeIndex];
+      const snapshot = { index: routeIndex, score: routeScore, phase: routePhase, known: routeKnown };
+      let pts = 0;
+      if (result === 'closed') {
+        pts = 3 + (dartsUsed < routeDartsAvail ? 1 : 0) + (routeKnown ? 1 : 0);
+      }
+      routeScore += pts;
+      throwsLog.push({ target, route: getX01CheckoutHint(target), known: routeKnown, result, dartsUsed: dartsUsed || null, pts, snapshot });
+      routeIndex++;
+      routePhase = 'declare';
+      routeKnown = false;
+      if (routeIndex >= routeTargets.length) { finishGame(); return; }
+      updateGameUI();
+    };
+
     window.recordCheckoutDrill = function(success) {
       const startTarget = selectedMode === 'checkout170' ? 170 : 121;
       if (checkoutAttemptsDone === 0 && throwsLog.length === 0) currentTarget = startTarget;
@@ -3294,7 +3843,56 @@
       document.getElementById('x01DoubleStep2')?.classList.remove('hidden');
     };
 
+    const X01_CHECKOUTS = {
+      170:'T20 · T20 · Bull',167:'T20 · T19 · Bull',164:'T20 · T18 · Bull',161:'T20 · T17 · Bull',
+      160:'T20 · T20 · D20',158:'T20 · T20 · D19',157:'T20 · T19 · D20',156:'T20 · T20 · D18',
+      155:'T20 · T19 · D19',154:'T20 · T18 · D20',153:'T20 · T19 · D18',152:'T20 · T20 · D16',
+      151:'T20 · T17 · D20',150:'T20 · T18 · D18',149:'T20 · T19 · D16',148:'T20 · T16 · D20',
+      147:'T20 · T17 · D18',146:'T20 · T18 · D16',145:'T20 · T15 · D20',144:'T20 · T20 · D12',
+      143:'T20 · T17 · D16',142:'T20 · T14 · D20',141:'T20 · T19 · D12',140:'T20 · T20 · D10',
+      139:'T19 · T14 · D20',138:'T20 · T18 · D12',137:'T20 · T19 · D10',136:'T20 · T20 · D8',
+      135:'T20 · T17 · D12',134:'T20 · T14 · D16',133:'T20 · T19 · D8',132:'T20 · T16 · D12',
+      131:'T20 · T13 · D16',130:'T20 · T20 · D5',129:'T19 · T16 · D12',128:'T18 · T14 · D16',
+      127:'T20 · T17 · D8',126:'T19 · T19 · D6',125:'T20 · T15 · D10',124:'T20 · T16 · D8',
+      123:'T19 · T16 · D9',122:'T18 · T18 · D7',121:'T20 · T11 · D14',120:'T20 · S20 · D20',
+      119:'T19 · T12 · D13',118:'T20 · S18 · D20',117:'T20 · S17 · D20',116:'T20 · S16 · D20',
+      115:'T20 · S15 · D20',114:'T20 · S14 · D20',113:'T20 · S13 · D20',112:'T20 · S12 · D20',
+      111:'T20 · S11 · D20',110:'T20 · S10 · D20',109:'T20 · S9 · D16',108:'T20 · S16 · D16',
+      107:'T19 · S10 · D20',106:'T20 · S6 · D20',105:'T20 · S13 · D16',104:'T18 · S18 · D16',
+      103:'T20 · S3 · D20',102:'T20 · S10 · D16',101:'T17 · S18 · D16',100:'T20 · D20',
+      99:'T19 · S10 · D16',98:'T20 · D19',97:'T19 · D20',96:'T20 · D18',95:'T19 · D19',
+      94:'T18 · D20',93:'T19 · D18',92:'T20 · D16',91:'T17 · D20',90:'T18 · D18',
+      89:'T19 · D16',88:'T16 · D20',87:'T17 · D18',86:'T18 · D16',85:'T15 · D20',
+      84:'T20 · D12',83:'T17 · D16',82:'T14 · D20',81:'T19 · D12',80:'T20 · D10',
+      79:'T19 · D11',78:'T18 · D12',77:'T19 · D10',76:'T20 · D8',75:'T17 · D12',
+      74:'T14 · D16',73:'T19 · D8',72:'T16 · D12',71:'T13 · D16',70:'T18 · D8',
+      69:'T19 · D6',68:'T20 · D4',67:'T17 · D8',66:'T10 · D18',65:'T19 · D4',
+      64:'T16 · D8',63:'T13 · D12',62:'T10 · D16',61:'T15 · D8',60:'S20 · D20',
+      59:'S19 · D20',58:'S18 · D20',57:'S17 · D20',56:'S16 · D20',55:'S15 · D20',
+      54:'S14 · D20',53:'S13 · D20',52:'S12 · D20',51:'S11 · D20',50:'Bull',
+      49:'S9 · D20',48:'S16 · D16',47:'S15 · D16',46:'S14 · D16',45:'S13 · D16',
+      44:'S12 · D16',43:'S11 · D16',42:'S10 · D16',41:'S9 · D16'
+    };
+    function getX01CheckoutHint(rem) {
+      if (rem > 170 || rem < 2) return null;
+      if (X01_CHECKOUTS[rem]) return X01_CHECKOUTS[rem];
+      if (rem <= 40 && rem % 2 === 0) return `D${rem / 2}`;
+      if (rem <= 39) return `S${rem - 32} · D16`;
+      return null;
+    }
+
+    function showX01Celebration(text) {
+      const el = document.getElementById('x01Celebration');
+      const txt = document.getElementById('x01CelebrationText');
+      if (!el || !txt) return;
+      txt.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(window._x01CelebrationTimer);
+      window._x01CelebrationTimer = setTimeout(() => el.classList.add('hidden'), 1400);
+    }
+
     window.pressX01Digit = function(d) {
+      if (botLevel > 0 && x01TurnOwner === 'bot') return;
       if (pendingCheckoutVisitScore !== null) return;
       if (x01TypedBuffer.length >= 3) return;
       x01TypedBuffer += String(d);
@@ -3309,6 +3907,7 @@
     };
 
     window.quickX01Score = function(val) {
+      if (botLevel > 0 && x01TurnOwner === 'bot') return;
       if (pendingCheckoutVisitScore !== null) return;
       x01TypedBuffer = String(val);
       document.getElementById('x01TypedDisplay').textContent = x01TypedBuffer;
@@ -3316,6 +3915,7 @@
     };
 
     window.submitX01Visit = function() {
+      if (botLevel > 0 && x01TurnOwner === 'bot') return;
       if (pendingCheckoutVisitScore !== null) return;
       const score = parseInt(x01TypedBuffer || '0', 10);
       x01TypedBuffer = '';
@@ -3336,6 +3936,7 @@
         x01UserDarts += 3;
         if (x01First9Darts < 9) x01First9Darts += 3;
         throwsLog.push({ type: 'user', score: 0, bust: true, dblDarts: 0 });
+        x01VisitHistory.push({ who: 'user', score: 0, bust: true });
         triggerBotTurn();
         return;
       }
@@ -3474,6 +4075,8 @@
         x01DoubleHits += 1;
         x01UserLegsWon++;
         throwsLog.push({ type: 'user', score: sc, checkout: true, leg: x01LegNumber, dblDarts: finalDblAttempts });
+        x01VisitHistory.push({ who: 'user', score: sc, checkout: true });
+        showX01Celebration('🏆 CHECKOUT!');
         updateGameUI();
 
         const legsNeeded = Math.ceil(x01BestOfLegs / 2);
@@ -3490,6 +4093,7 @@
         if (x01First9Darts < 9) x01First9Darts += 3;
         x01DoubleAttempts += dblDarts;
         throwsLog.push({ type: 'user', score: 0, bust: true, dblDarts });
+        x01VisitHistory.push({ who: 'user', score: 0, bust: true });
         x01TurnOwner = 'bot';
         triggerBotTurn();
         return;
@@ -3508,8 +4112,78 @@
       }
       x01DoubleAttempts += dblDarts;
       throwsLog.push({ type: 'user', score, dblDarts });
+      x01VisitHistory.push({ who: 'user', score });
+      if (score >= 100) showX01Celebration(`🎯 ${score}!`);
       x01TurnOwner = 'bot';
       triggerBotTurn();
+    }
+
+    function cancelBotAnimation() {
+      x01BotTurnToken++;
+      x01BotTimers.forEach(t => clearTimeout(t));
+      x01BotTimers = [];
+    }
+
+    // Freccette realmente ottenibili sul board, in ordine di probabilita' per un bot che mira al 20/19
+    const BOT_DARTS = [
+      { label: 'T20', pts: 60 }, { label: 'S20', pts: 20 }, { label: 'S5', pts: 5 }, { label: 'S1', pts: 1 },
+      { label: 'T19', pts: 57 }, { label: 'S19', pts: 19 }, { label: 'T18', pts: 54 }, { label: 'S18', pts: 18 },
+      { label: 'Bull', pts: 25 }, { label: 'D20', pts: 40 }, { label: 'T17', pts: 51 }, { label: 'S17', pts: 17 },
+      { label: 'D18', pts: 36 }, { label: 'D16', pts: 32 }, { label: 'T15', pts: 45 }, { label: 'S15', pts: 15 },
+      { label: 'D12', pts: 24 }, { label: 'D10', pts: 20 }, { label: 'D8', pts: 16 }, { label: 'D5', pts: 10 },
+      { label: 'D1', pts: 2 }, { label: 'Fuori', pts: 0 }
+    ];
+    const BOT_ALL_DARTS = (() => {
+      const list = [...BOT_DARTS];
+      for (let n = 20; n >= 1; n--) {
+        list.push({ label: `T${n}`, pts: n * 3 });
+        list.push({ label: `D${n}`, pts: n * 2 });
+        list.push({ label: `S${n}`, pts: n });
+      }
+      list.push({ label: 'DBull', pts: 50 });
+      const seen = new Set();
+      return list.filter(d => {
+        const k = d.label;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    })();
+
+    // Scompone il totale del giro in 3 frecce reali e credibili per chi mira a 20/19/18
+    function decomposeBotVisit(total, checkout) {
+      if (checkout) {
+        const hint = getX01CheckoutHint(total);
+        if (hint) {
+          return hint.split(' · ').map(tok => {
+            if (tok === 'Bull') return { label: 'DBull', pts: 50 };
+            const mult = tok[0] === 'T' ? 3 : (tok[0] === 'D' ? 2 : 1);
+            const num = parseInt(tok.slice(1), 10);
+            return { label: tok, pts: num * mult };
+          });
+        }
+      }
+      const pool = [
+        { label: 'T20', pts: 60 }, { label: 'S20', pts: 20 }, { label: 'S5', pts: 5 }, { label: 'S1', pts: 1 },
+        { label: 'T19', pts: 57 }, { label: 'S19', pts: 19 }, { label: 'S3', pts: 3 }, { label: 'S7', pts: 7 },
+        { label: 'T18', pts: 54 }, { label: 'S18', pts: 18 }, { label: 'S4', pts: 4 }, { label: 'S13', pts: 13 },
+        { label: 'T17', pts: 51 }, { label: 'S17', pts: 17 }, { label: 'Bull', pts: 25 }, { label: 'DBull', pts: 50 },
+        { label: 'Fuori', pts: 0 }
+      ];
+      const weight = d => ({ T20: 50, T19: 36, T18: 30, T17: 22, S20: 34, S19: 26, S18: 20, S17: 16,
+        S5: 28, S1: 28, S3: 18, S7: 14, S4: 12, S13: 10, Bull: 12, DBull: 10, Fuori: -6 }[d.label] || 0);
+      const combos = [];
+      for (const a of pool) for (const b of pool) for (const c of pool) {
+        if (a.pts + b.pts + c.pts === total) combos.push([a, b, c]);
+      }
+      if (!combos.length) {
+        // Totale non scomponibile con frecce credibili: giro classico da 26
+        return [{ label: 'S20', pts: 20 }, { label: 'S5', pts: 5 }, { label: 'S1', pts: 1 }];
+      }
+      combos.sort((x, y) =>
+        y.reduce((acc, d) => acc + weight(d), 0) - x.reduce((acc, d) => acc + weight(d), 0));
+      const top = combos.slice(0, Math.min(8, combos.length));
+      return top[Math.floor(Math.random() * top.length)];
     }
 
     function triggerBotTurn() {
@@ -3518,33 +4192,53 @@
         updateGameUI();
         return;
       }
+      cancelBotAnimation();
+      const token = x01BotTurnToken;
+      x01TurnOwner = 'bot';
+      updateGameUI();
+
       const targetAvg = 25 + botLevel * 7.5;
       let botScore = Math.round(targetAvg + (Math.random() * 28 - 14));
       botScore = Math.max(20, Math.min(140, botScore));
 
-      if (x01BotRem <= 100 && Math.random() < (botLevel * 0.045)) {
-        x01BotRem = 0;
-        x01BotLegsWon++;
-        document.getElementById('x01BotLastVisit').textContent = `Chiude il Leg ${x01LegNumber}!`;
-        throwsLog.push({ type: 'bot', score: 0, win: true, leg: x01LegNumber });
-        updateGameUI();
-
-        const legsNeeded = Math.ceil(x01BestOfLegs / 2);
-        if (x01BotLegsWon >= legsNeeded) {
-          showX01LegModal('bot', true);
-        } else {
-          showX01LegModal('bot', false);
-        }
-        return;
-      }
-
-      if (x01BotRem - botScore <= 1) {
+      const isCheckout = x01BotRem <= 100 && Math.random() < (botLevel * 0.045);
+      if (!isCheckout && x01BotRem - botScore <= 1) {
         botScore = Math.max(0, x01BotRem - 32);
       }
-      x01BotRem -= botScore;
-      x01TurnOwner = 'user';
-      document.getElementById('x01BotLastVisit').textContent = `Ultimo giro: ${botScore} pt`;
-      updateGameUI();
+      const visitTotal = isCheckout ? x01BotRem : botScore;
+      const darts = decomposeBotVisit(visitTotal, isCheckout);
+      const visitEl = document.getElementById('x01BotLastVisit');
+
+      // Le 3 frecce del Bot scorrono in circa 2 secondi, poi si applica la somma
+      let shown = [];
+      darts.forEach((dart, i) => {
+        x01BotTimers.push(setTimeout(() => {
+          if (token !== x01BotTurnToken) return;
+          shown.push(dart);
+          const partial = shown.reduce((a, d) => a + d.pts, 0);
+          visitEl.innerHTML = `🤖 ${shown.map(d => `${d.label} <strong>${d.pts}</strong>`).join(' · ')}${shown.length < darts.length ? ' · …' : ''}<br/>Parziale: <strong>${partial} pt</strong>`;
+        }, 450 + i * 550));
+      });
+
+      x01BotTimers.push(setTimeout(() => {
+        if (token !== x01BotTurnToken) return;
+        if (isCheckout) {
+          x01BotRem = 0;
+          x01BotLegsWon++;
+          visitEl.textContent = `Chiude il Leg ${x01LegNumber}! (${darts.map(d => d.label).join(' · ')})`;
+          throwsLog.push({ type: 'bot', score: 0, win: true, leg: x01LegNumber });
+          x01VisitHistory.push({ who: 'bot', score: visitTotal, checkout: true });
+          updateGameUI();
+          const legsNeeded = Math.ceil(x01BestOfLegs / 2);
+          showX01LegModal('bot', x01BotLegsWon >= legsNeeded);
+          return;
+        }
+        x01BotRem -= botScore;
+        x01VisitHistory.push({ who: 'bot', score: botScore });
+        x01TurnOwner = 'user';
+        visitEl.innerHTML = `Ultimo giro: ${darts.map(d => d.label).join(' · ')} = <strong>${botScore} pt</strong>`;
+        updateGameUI();
+      }, 450 + darts.length * 550 + 250));
     }
 
     // BULL CIGNO: Bull +25, Double Bull +50, Out -> doppia random per rientrare
@@ -3577,6 +4271,30 @@
       updateGameUI();
     };
 
+    // POWER BOTTONE BULL: 12 frecce, obiettivo 360, settore 20; fuori -> Double Bull per rientrare
+    window.recordPowerBottoneBull = function(outcome) {
+      if (selectedMode !== 'power_bottone_bull') return;
+      const snapshot = { score: pbbScore, phase: pbbPhase };
+      let pts = 0;
+      if (pbbPhase === 'sector') {
+        if (outcome === 'singolo') { pts = 20; pbbScore += 20; }
+        else if (outcome === 'doppio') { pts = 40; pbbScore += 40; }
+        else if (outcome === 'triplo') { pts = 60; pbbScore += 60; }
+        else if (outcome === 'fuori') { pbbPhase = 'bull'; }
+        else return;
+      } else {
+        if (outcome === 'double_bull') { pbbPhase = 'sector'; }
+        else if (outcome === 'out') { /* resta sul Double Bull, freccia consumata */ }
+        else return;
+      }
+      throwsLog.push({ target: snapshot.phase === 'sector' ? 20 : 'DBULL', outcome, pts, snapshot });
+      if (throwsLog.length >= PBB_TOTAL_DARTS) {
+        finishGame();
+        return;
+      }
+      updateGameUI();
+    };
+
     window.undoLastThrow = function() {
       if (throwsLog.length === 0) return;
       const popped = throwsLog.pop();
@@ -3585,11 +4303,39 @@
         bullCignoPhase = popped.snapshot.phase;
         bullCignoDouble = popped.snapshot.dbl;
       }
+      if (selectedMode === 'power_bottone_bull' && popped.snapshot) {
+        pbbScore = popped.snapshot.score;
+        pbbPhase = popped.snapshot.phase;
+      }
+      if (selectedMode === 'doubles420' && popped.snapshot) {
+        d420Index = popped.snapshot.index; d420Score = popped.snapshot.score; d420DartInTarget = popped.snapshot.dart;
+      }
+      if (selectedMode === 'halve_it' && popped.snapshot) {
+        halveIndex = popped.snapshot.index; halveScore = popped.snapshot.score;
+        halveDartInRound = popped.snapshot.dart; halveRoundPts = popped.snapshot.roundPts;
+      }
+      if (selectedMode === 'route_trainer' && popped.snapshot) {
+        routeIndex = popped.snapshot.index; routeScore = popped.snapshot.score;
+        routePhase = popped.snapshot.phase; routeKnown = popped.snapshot.known;
+      }
+      if (selectedMode === 'shanghai' && popped.snapshot) {
+        shanghaiIndex = popped.snapshot.index; shanghaiScore = popped.snapshot.score;
+        shanghaiDartInRound = popped.snapshot.dart; shanghaiRoundOutcomes = [...popped.snapshot.outcomes];
+      }
 
       if (selectedMode === 'scambio') {
         clearScambioAlert();
+      } else if (selectedMode === 'valutazione_scambio' && vsStrategy === 'scambia_non_triplo') {
+        vsCurrentSector = throwsLog.length === 0 || throwsLog.length % 3 === 0
+          ? null
+          : throwsLog[throwsLog.length - 1].nextSector;
+        vsPendingContext = null;
+        vsSwitchedThisDart = false;
       } else if (selectedMode === 'valutazione_scambio') {
-        if (throwsLog.length === 0) {
+        vsCurrentSector = vsGuidedSectorFor(throwsLog);
+        vsPendingContext = null;
+        vsSwitchedThisDart = false;
+        if (false) {
           vsCurrentSector = 20;
           vsPendingContext = null;
           vsSwitchedThisDart = false;
@@ -3708,6 +4454,13 @@
         document.getElementById('statVolee').textContent = `${effCurVolee} / ${totalVolees}`;
         document.getElementById('statPoints').textContent = bullCignoScore;
         document.getElementById('statAvg').textContent = `${dartsThrown} / ${totalVolees * 3}`;
+      } else if (selectedMode === 'power_bottone_bull') {
+        document.getElementById('lblStat1').textContent = 'Frecce Rimaste';
+        document.getElementById('lblStat2').textContent = 'Punteggio';
+        document.getElementById('lblStat3').textContent = 'Obiettivo';
+        document.getElementById('statVolee').textContent = `${PBB_TOTAL_DARTS - dartsThrown} / ${PBB_TOTAL_DARTS}`;
+        document.getElementById('statPoints').textContent = `${pbbScore} / ${PBB_TARGET}`;
+        document.getElementById('statAvg').textContent = pbbScore >= PBB_TARGET ? '🏆 360!' : `-${PBB_TARGET - pbbScore}`;
       } else if (selectedMode === 'atc') {
         document.getElementById('lblStat1').textContent = 'Frecce Tirate';
         document.getElementById('lblStat2').textContent = 'Colpiti';
@@ -3750,6 +4503,38 @@
         document.getElementById('statVolee').textContent = `${Math.min(dartsThrown + 1, darts100Total)} / ${darts100Total}`;
         document.getElementById('statPoints').textContent = totalPts;
         document.getElementById('statAvg').textContent = dartsThrown > 0 ? (totalPts / dartsThrown).toFixed(2) : '0.00';
+      } else if (selectedMode === 'doubles420') {
+        const hits420 = throwsLog.filter(t => t.hit).length;
+        const firstDart = throwsLog.filter(t => t.hit && t.dartNumber === 1).length;
+        document.getElementById('lblStat1').textContent = 'Doppia';
+        document.getElementById('lblStat2').textContent = 'Punteggio (basso = buono)';
+        document.getElementById('lblStat3').textContent = 'Prese · 1ª freccia';
+        document.getElementById('statVolee').textContent = `${Math.min(d420Index + 1, 21)} / 21`;
+        document.getElementById('statPoints').textContent = d420Score;
+        document.getElementById('statAvg').textContent = `${hits420} · ${firstDart}`;
+      } else if (selectedMode === 'halve_it') {
+        document.getElementById('lblStat1').textContent = 'Round';
+        document.getElementById('lblStat2').textContent = 'Punteggio';
+        document.getElementById('lblStat3').textContent = 'Punti Round';
+        document.getElementById('statVolee').textContent = `${Math.min(halveIndex + 1, 9)} / 9`;
+        document.getElementById('statPoints').textContent = halveScore;
+        document.getElementById('statAvg').textContent = halveRoundPts;
+      } else if (selectedMode === 'shanghai') {
+        const inSector = throwsLog.filter(t => t.outcome !== 'M').length;
+        document.getElementById('lblStat1').textContent = 'Numero';
+        document.getElementById('lblStat2').textContent = 'Punteggio';
+        document.getElementById('lblStat3').textContent = '% Settore';
+        document.getElementById('statVolee').textContent = `${Math.min(10 + shanghaiIndex, 20)} · ${Math.min(shanghaiIndex + 1, 11)}/11`;
+        document.getElementById('statPoints').textContent = shanghaiScore;
+        document.getElementById('statAvg').textContent = dartsThrown > 0 ? `${Math.round((inSector / dartsThrown) * 100)}%` : '0%';
+      } else if (selectedMode === 'route_trainer') {
+        const closed = throwsLog.filter(t => t.result === 'closed').length;
+        document.getElementById('lblStat1').textContent = 'Target';
+        document.getElementById('lblStat2').textContent = 'Punti';
+        document.getElementById('lblStat3').textContent = 'Chiuse';
+        document.getElementById('statVolee').textContent = `${Math.min(routeIndex + 1, routeTargets.length)} / ${routeTargets.length}`;
+        document.getElementById('statPoints').textContent = routeScore;
+        document.getElementById('statAvg').textContent = `${closed}/${throwsLog.length}`;
       }
 
       if (selectedMode === 'valutazione_scambio') {
@@ -3764,6 +4549,47 @@
 
         const startBar = document.getElementById('vsStartSectorBar');
         const switchBar = document.getElementById('vsSwitchBar');
+        startBar.classList.add('hidden');
+        switchBar.classList.add('hidden');
+        const freeGrid = document.getElementById('vsFreeGrid');
+        const classicBtns = document.querySelectorAll('#padValutazioneScambio > .hit-btn');
+        if (vsStrategy === 'scambia_non_triplo') {
+          classicBtns.forEach(b => b.classList.add('hidden'));
+          freeGrid.classList.remove('hidden');
+          const visitStart = throwsLog.length - (throwsLog.length % 3);
+          const lockedSectors = throwsLog.slice(visitStart).filter(t => t.outcome === 'singolo').map(t => t.target);
+          freeGrid.innerHTML = [20, 19, 18].map(n => {
+            const locked = lockedSectors.includes(n);
+            const dis = locked ? 'disabled style="opacity:0.35;"' : '';
+            const lockNote = locked ? ' · già uscito in questo giro' : '';
+            return `
+            <button type="button" class="hit-btn btn-triplo" ${dis} onclick="recordVsFree(${n}, 'triplo')">TRIPLO ${n}<span>T${n} (+${n * 3} pt) · resti sul ${n}${lockNote}</span></button>
+            <button type="button" class="hit-btn btn-sopra" ${dis} onclick="recordVsFree(${n}, 'singolo')">SINGOLO ${n}<span>S${n} (+${n} pt) · scendi sul ${Math.max(18, n - 1)}${lockNote}</span></button>`;
+          }).join('') + `
+            <button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordVsFree(null, 'fuori')">FUORI SETTORE<span>0 pt · ritiri lo stesso settore</span></button>`;
+          document.getElementById('targetSubtitle').textContent = vsCurrentSector
+            ? `🔄 SCAMBIA SE NON TRIPLO (${dartsThrown}/30 FR.) — SETTORE ATTUALE`
+            : `🔄 SCAMBIA SE NON TRIPLO (${dartsThrown}/30 FR.) — PARTI DA DOVE VUOI, SEGNA COSA COLPISCI`;
+          document.getElementById('targetDisplay').textContent = vsCurrentSector || '20 · 19 · 18';
+        } else if (vsStrategy === 'rotazione') {
+          classicBtns.forEach(b => b.classList.add('hidden'));
+          freeGrid.classList.remove('hidden');
+          freeGrid.innerHTML = [20, 19, 18].map(n => `
+            <button type="button" class="hit-btn btn-sopra" onclick="recordVsRotation(${n}, 'sopra')">${n} SOPRA<span>S${n} alto (+${n} pt)</span></button>
+            <button type="button" class="hit-btn btn-sotto" onclick="recordVsRotation(${n}, 'sotto')">${n} SOTTO<span>S${n} basso (+${n} pt)</span></button>
+            <button type="button" class="hit-btn btn-triplo" onclick="recordVsRotation(${n}, 'triplo')">${n} TRIPLO<span>T${n} (+${n * 3} pt)</span></button>
+          `).join('') + `
+            <button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordVsRotation(null, 'fuori')">OUT<span>Altro numero (0 pt)</span></button>`;
+          document.getElementById('targetSubtitle').textContent = `🎡 ROTAZIONE 20-19-18 (${dartsThrown}/30 FR.) — SELEZIONA IL SETTORE COLPITO`;
+          document.getElementById('targetDisplay').textContent = '20 · 19 · 18';
+        } else {
+          classicBtns.forEach(b => b.classList.remove('hidden'));
+          freeGrid.classList.add('hidden');
+          freeGrid.innerHTML = '';
+          document.getElementById('targetSubtitle').textContent = `${VS_STRATEGIES[vsStrategy].label.toUpperCase()} (${dartsThrown}/30 FR.) — TIRA SUL`;
+        }
+        if (false) {
+
 
         if (dartIdxInVisit === 0) {
           startBar.classList.remove('hidden');
@@ -3795,6 +4621,7 @@
           } else {
             switchBar.classList.add('hidden');
           }
+        }
         }
       } else if (selectedMode === 'fisso') {
         document.getElementById('targetSubtitle').textContent = `ALTO BASSO SUL SETTORE (${selectedSingleSector})`;
@@ -3852,6 +4679,16 @@
         }
         document.getElementById('bullCignoBullPad').classList.toggle('hidden', bullCignoPhase !== 'bull');
         document.getElementById('bullCignoDoublePad').classList.toggle('hidden', bullCignoPhase !== 'double');
+      } else if (selectedMode === 'power_bottone_bull') {
+        if (pbbPhase === 'sector') {
+          document.getElementById('targetSubtitle').textContent = `🐂 POWER BOTTONE BULL — SETTORE 20 · ${PBB_TOTAL_DARTS - dartsThrown} FRECCE RIMASTE`;
+          document.getElementById('targetDisplay').textContent = '20';
+        } else {
+          document.getElementById('targetSubtitle').textContent = `FUORI SETTORE! CENTRA IL DOUBLE BULL PER RIENTRARE · ${PBB_TOTAL_DARTS - dartsThrown} FRECCE RIMASTE`;
+          document.getElementById('targetDisplay').textContent = '🐂 DBULL';
+        }
+        document.getElementById('pbbSectorPad').classList.toggle('hidden', pbbPhase !== 'sector');
+        document.getElementById('pbbBullPad').classList.toggle('hidden', pbbPhase !== 'bull');
       } else if (selectedMode === 'atc') {
         document.getElementById('targetSubtitle').textContent = `AROUND THE CLOCK (${atcVariant.toUpperCase()})`;
         document.getElementById('targetDisplay').textContent = currentTarget;
@@ -3872,6 +4709,60 @@
       } else if (selectedMode === 'darts100') {
         document.getElementById('targetSubtitle').textContent = '100 FRECCE — SETTORE';
         document.getElementById('targetDisplay').textContent = darts100Target;
+      } else if (selectedMode === 'doubles420') {
+        const t420 = D420_TARGETS[d420Index] || 25;
+        document.getElementById('targetSubtitle').textContent = `420 — DOPPIA · FRECCIA ${d420DartInTarget + 1} DI 3`;
+        document.getElementById('targetDisplay').textContent = t420 === 25 ? 'BULL' : `D${t420}`;
+      } else if (selectedMode === 'halve_it') {
+        const round = HALVE_ROUNDS[halveIndex] || HALVE_ROUNDS[HALVE_ROUNDS.length - 1];
+        document.getElementById('targetSubtitle').textContent = `HALVE-IT — ROUND ${Math.min(halveIndex + 1, 9)}/9 · FRECCIA ${halveDartInRound + 1} DI 3${halveRoundPts === 0 ? ' · ⚠️ A VUOTO DIMEZZI' : ''}`;
+        document.getElementById('targetDisplay').textContent = round.label;
+        const btnWrap = document.getElementById('halveItButtons');
+        if (round.type === 'number') {
+          btnWrap.innerHTML = `
+            <button type="button" class="hit-btn btn-sopra" onclick="recordHalveIt(${round.value})">S${round.value} (+${round.value})</button>
+            <button type="button" class="hit-btn btn-sotto" onclick="recordHalveIt(${round.value * 2})">D${round.value} (+${round.value * 2})</button>
+            <button type="button" class="hit-btn btn-triplo" onclick="recordHalveIt(${round.value * 3})">T${round.value} (+${round.value * 3})</button>
+            <button type="button" class="hit-btn btn-fuori" onclick="recordHalveIt(0)">MANCATO (0)</button>`;
+        } else if (round.type === 'bull') {
+          btnWrap.innerHTML = `
+            <button type="button" class="hit-btn btn-sopra" onclick="recordHalveIt(25)">BULL (+25)</button>
+            <button type="button" class="hit-btn btn-triplo" onclick="recordHalveIt(50)">DOUBLE BULL (+50)</button>
+            <button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordHalveIt(0)">MANCATO (0)</button>`;
+        } else {
+          const mult = round.type === 'any_double' ? 2 : 3;
+          const letter = round.type === 'any_double' ? 'D' : 'T';
+          btnWrap.innerHTML = Array.from({ length: 20 }, (_, i) => i + 1).map(n =>
+            `<button type="button" class="hit-btn btn-sotto" style="padding:10px 4px;" onclick="recordHalveIt(${n * mult})">${letter}${n}<span>+${n * mult}</span></button>`
+          ).join('') + `<button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordHalveIt(0)">MANCATO (0)</button>`;
+        }
+      } else if (selectedMode === 'shanghai') {
+        document.getElementById('targetSubtitle').textContent = `SHANGHAI — NUMERO · FRECCIA ${shanghaiDartInRound + 1} DI 3${shanghaiRoundOutcomes.length ? ' · ' + shanghaiRoundOutcomes.join(' ') : ''}`;
+        document.getElementById('targetDisplay').textContent = Math.min(10 + shanghaiIndex, 20);
+      } else if (selectedMode === 'route_trainer') {
+        const target = routeTargets[routeIndex];
+        const route = target ? getX01CheckoutHint(target) : '';
+        document.getElementById('targetSubtitle').textContent = routePhase === 'declare'
+          ? `🧭 ROUTE TRAINER — DICHIARA LA ROUTE · ${routeDartsAvail} FRECCE`
+          : `ROUTE: ${route}${routeKnown ? ' · dichiarata senza aiuto (+1)' : ''}`;
+        document.getElementById('targetDisplay').textContent = target || '-';
+        const wrap = document.getElementById('routeTrainerButtons');
+        if (routePhase === 'declare') {
+          wrap.innerHTML = `
+            <button type="button" class="hit-btn btn-triplo" onclick="routeDeclare(true)">LA SO A MEMORIA<span>Tira senza aiuto · +1 pt</span></button>
+            <button type="button" class="hit-btn btn-sotto" onclick="routeDeclare(false)">MOSTRA LA ROUTE<span>Apprendimento</span></button>`;
+        } else {
+          let html = '';
+          const minDarts = route ? route.split('·').length : 1;
+          for (let d = minDarts; d <= routeDartsAvail; d++) {
+            html += `<button type="button" class="hit-btn btn-triplo" onclick="recordRouteTrainer('closed', ${d})">CHIUSA IN ${d} ${d === 1 ? 'FRECCIA' : 'FRECCE'}</button>`;
+          }
+          html += `
+            <button type="button" class="hit-btn btn-sopra" onclick="recordRouteTrainer('double_missed')">NON CHIUSA<span>Doppia mancata</span></button>
+            <button type="button" class="hit-btn btn-sotto" onclick="recordRouteTrainer('setup_missed')">NON CHIUSA<span>Treble / setup mancato</span></button>
+            <button type="button" class="hit-btn btn-fuori" onclick="recordRouteTrainer('bust')">BUST</button>`;
+          wrap.innerHTML = html;
+        }
       } else if (selectedMode === 'x01_bot') {
         document.getElementById('x01UserRem').textContent = x01UserRem;
         document.getElementById('x01BotRem').textContent = x01BotRem;
@@ -3882,7 +4773,30 @@
         document.getElementById('x01UserAvg').textContent = uAvg;
         document.getElementById('x01UserF9').textContent = uF9;
         document.getElementById('x01UserDbl').textContent = `${uDbl}%`;
-        document.getElementById('x01CheckoutHint').textContent = x01UserRem <= 170 ? `🔥 In zona chiusura (${x01UserRem})` : '';
+        const isUserTurn = x01TurnOwner === 'user' || botLevel === 0;
+        document.getElementById('x01UserCard').classList.toggle('active-turn', isUserTurn);
+        document.getElementById('x01BotCard').classList.toggle('active-turn', !isUserTurn);
+        document.getElementById('x01UserTurn').textContent = isUserTurn ? '🎯 Tocca a te' : '';
+        document.getElementById('x01BotTurn').textContent = !isUserTurn ? '🤖 Tira il Bot' : '';
+        document.getElementById('x01BotCard').classList.toggle('danger', botLevel > 0 && x01BotRem <= 170 && x01BotRem > 0);
+        const legsNeededDots = Math.ceil(x01BestOfLegs / 2);
+        const dotsHtml = (won, cls) => Array.from({ length: legsNeededDots }, (_, i) =>
+          `<span class="x01-leg-dot${i < won ? ' ' + cls : ''}"></span>`).join('');
+        document.getElementById('x01UserLegsDots').innerHTML = dotsHtml(x01UserLegsWon, 'won-user');
+        document.getElementById('x01BotLegsDots').innerHTML = dotsHtml(x01BotLegsWon, 'won-bot');
+        const hint = getX01CheckoutHint(x01UserRem);
+        const hintEl = document.getElementById('x01CheckoutHint');
+        if (hint && x01UserRem > 0) {
+          hintEl.textContent = `🔥 CHIUSURA ${x01UserRem}: ${hint}`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+        const playerShort = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim() : 'Tu';
+        document.getElementById('x01VisitHistory').innerHTML = x01VisitHistory.slice(-6).map(v => {
+          const label = v.bust ? 'BUST' : (v.checkout ? `${v.score} ✓` : v.score);
+          return `<span class="x01-history-chip ${v.who}${v.score === 180 ? ' max' : ''}">${v.who === 'user' ? playerShort : 'Bot'} ${label}</span>`;
+        }).join('');
       }
 
       document.getElementById('undoBtn').disabled = dartsThrown === 0;
@@ -3892,6 +4806,156 @@
     // =========================================================================
     // CONTROLLI TATTICI & ALGORITMO VALUTAZIONE DELLO SCAMBIO (30 FRECCE)
     // =========================================================================
+    function computeVsSequences(log) {
+      // Sequenze dentro il giro: freccia precedente Sopra/Sotto -> esito freccia successiva
+      const seq = { sopraTotal: 0, sopraTriplo: 0, sottoTotal: 0, sottoTriplo: 0 };
+      for (let i = 1; i < log.length; i++) {
+        if (i % 3 === 0) continue; // prima freccia del giro: nessuna precedente
+        const prev = log[i - 1].outcome;
+        if (prev === 'sopra') { seq.sopraTotal++; if (log[i].outcome === 'triplo') seq.sopraTriplo++; }
+        if (prev === 'sotto') { seq.sottoTotal++; if (log[i].outcome === 'triplo') seq.sottoTriplo++; }
+      }
+      return seq;
+    }
+    function computeVsStats(log) {
+      const visits = [];
+      for (let i = 0; i + 2 < log.length; i += 3) visits.push(log[i].pts + log[i + 1].pts + log[i + 2].pts);
+      const st = {
+        visits100: visits.filter(v => v >= 100).length,
+        visitsUnder60: visits.filter(v => v < 60).length,
+        visitsTotal: visits.length,
+        outCount: log.filter(t => t.outcome === 'fuori').length,
+        switches: log.filter(t => t.outcome === 'singolo').length,
+        afterSwitchPts: 0, afterSwitchCount: 0, afterTriploPts: 0, afterTriploCount: 0,
+        sectorSwitchTotal: 0, sectorSwitchTriplo: 0, sectorStayTotal: 0, sectorStayTriplo: 0,
+        sectors: { 20: { darts: 0, pts: 0, triples: 0 }, 19: { darts: 0, pts: 0, triples: 0 }, 18: { darts: 0, pts: 0, triples: 0 } }
+      };
+      log.forEach(t => {
+        if (t.target && st.sectors[t.target]) {
+          st.sectors[t.target].darts++;
+          st.sectors[t.target].pts += t.pts;
+          if (t.outcome === 'triplo') st.sectors[t.target].triples++;
+        }
+      });
+      for (let i = 1; i < log.length; i++) {
+        if (i % 3 === 0) continue;
+        if (log[i].target && log[i - 1].target) {
+          if (log[i].target !== log[i - 1].target) { st.sectorSwitchTotal++; if (log[i].outcome === 'triplo') st.sectorSwitchTriplo++; }
+          else { st.sectorStayTotal++; if (log[i].outcome === 'triplo') st.sectorStayTriplo++; }
+        }
+        if (log[i - 1].outcome === 'singolo') { st.afterSwitchPts += log[i].pts; st.afterSwitchCount++; }
+        if (log[i - 1].outcome === 'triplo') { st.afterTriploPts += log[i].pts; st.afterTriploCount++; }
+      }
+      return st;
+    }
+
+    function vsSequenceLine(seq, label) {
+      const pctSopra = seq.sopraTotal > 0 ? Math.round((seq.sopraTriplo / seq.sopraTotal) * 100) : null;
+      const pctSotto = seq.sottoTotal > 0 ? Math.round((seq.sottoTriplo / seq.sottoTotal) * 100) : null;
+      if (pctSopra === null && pctSotto === null) return '';
+      let verdict = '';
+      if (pctSopra !== null && pctSotto !== null && pctSopra !== pctSotto) {
+        verdict = pctSotto > pctSopra
+          ? ` · triplo più frequente <strong>dopo Sotto</strong>`
+          : ` · triplo più frequente <strong>dopo Sopra</strong>`;
+      }
+      return `${label}: dopo Sopra <strong>${seq.sopraTriplo}/${seq.sopraTotal}${pctSopra !== null ? ' (' + pctSopra + '%)' : ''}</strong> · dopo Sotto <strong>${seq.sottoTriplo}/${seq.sottoTotal}${pctSotto !== null ? ' (' + pctSotto + '%)' : ''}</strong>${verdict}`;
+    }
+
+    window.selectVsStrategy = function(strategy, btn) {
+      vsStrategy = strategy;
+      btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderVsStrategyProgress();
+    };
+
+    function vsGuidedSectorFor(log) {
+      if (vsStrategy === 'martello20') return 20;
+      if (vsStrategy === 'rotazione') return [20, 19, 18][log.length % 3];
+      const dartInVisit = log.length % 3;
+      if (dartInVisit === 0) return 20;
+      let sector = 20;
+      for (let i = log.length - dartInVisit; i < log.length; i++) {
+        const t = log[i];
+        if (vsStrategy === 'scambia_non_triplo' && t.outcome !== 'triplo') sector = Math.max(18, sector - 1);
+        if (vsStrategy === 'scambia_sotto' && t.outcome === 'sotto') sector = Math.max(18, sector - 1);
+      }
+      return sector;
+    }
+
+    function renderVsStrategyProgress() {
+      const el = document.getElementById('vsStrategyProgress');
+      if (!el) return;
+      const keys = Object.keys(VS_STRATEGIES);
+      const sessions = archiveSessions.filter(x => x.mode === 'valutazione_scambio' && x.metrics && x.metrics.strategy);
+      const lines = keys.map(k => {
+        const avgs = sessions.filter(x => x.metrics.strategy === k).map(x => x.metrics.avg3).filter(v => typeof v === 'number').sort((a, b) => a - b);
+        const mean = avgs.length ? (avgs.reduce((a, b) => a + b, 0) / avgs.length).toFixed(1) : '—';
+        const median = avgs.length ? avgs[Math.floor(avgs.length / 2)].toFixed(1) : '—';
+        const mine = sessions.filter(x => x.metrics.strategy === k);
+        const v100 = mine.reduce((a, x) => a + (x.metrics.vsVisits100 || 0), 0);
+        const vTot = mine.reduce((a, x) => a + (x.metrics.vsVisitsTotal || 0), 0);
+        const range = avgs.length > 1 ? (avgs[avgs.length - 1] - avgs[0]).toFixed(1) : '—';
+        return `${VS_STRATEGIES[k].label}: <strong>${avgs.length}/10 prove</strong> · media ${mean} · mediana ${median} · visite 100+ ${vTot ? Math.round(v100 / vTot * 100) + '%' : '—'} · costanza ±${range}`;
+      });
+      const countFor = (k) => sessions.filter(x => x.metrics.strategy === k).length;
+      let verdict;
+      if (keys.every(k => countFor(k) >= 5)) {
+        const ranked = keys.map(k => {
+          const avgs = sessions.filter(x => x.metrics.strategy === k).map(x => x.metrics.avg3);
+          return { k, mean: avgs.reduce((a, b) => a + b, 0) / avgs.length };
+        }).sort((a, b) => b.mean - a.mean);
+        const complete = keys.every(k => countFor(k) >= 10);
+        verdict = `<br><strong style="color:var(--green);">${complete ? '🏆 Verdetto definitivo' : '📊 Confronto provvisorio'}: migliore ${VS_STRATEGIES[ranked[0].k].label} (${ranked[0].mean.toFixed(1)} Avg)</strong>`;
+      } else {
+        verdict = '<br>Verdetto dopo 10 prove per strategia (provvisorio a 5).';
+      }
+      const martelloSessions = sessions.filter(x => x.metrics.strategy === 'martello20' && x.metrics.seqSopraTotal !== undefined);
+      let seqHtml = '';
+      if (martelloSessions.length > 0) {
+        const tot = martelloSessions.reduce((a, x) => ({
+          sopraTotal: a.sopraTotal + (x.metrics.seqSopraTotal || 0),
+          sopraTriplo: a.sopraTriplo + (x.metrics.seqSopraTriplo || 0),
+          sottoTotal: a.sottoTotal + (x.metrics.seqSottoTotal || 0),
+          sottoTriplo: a.sottoTriplo + (x.metrics.seqSottoTriplo || 0)
+        }), { sopraTotal: 0, sopraTriplo: 0, sottoTotal: 0, sottoTriplo: 0 });
+        seqHtml = '<br>' + vsSequenceLine(tot, '🔨 Martello, triplo in sequenza (accumulato)');
+      }
+      el.innerHTML = lines.join('<br>') + seqHtml + verdict;
+    }
+
+    window.recordVsFree = function(sector, outcome) {
+      if (sector !== null && outcome !== 'fuori') {
+        const visitStart = throwsLog.length - (throwsLog.length % 3);
+        const locked = throwsLog.slice(visitStart).some(t => t.outcome === 'singolo' && t.target === sector);
+        if (locked) return;
+      }
+      // Scambia se non triplo: partenza libera, il giocatore segna cosa ha colpito.
+      // Triplo = resta sul settore · Singolo = scende (20→19→18) · Fuori = ritira lo stesso settore.
+      const dartInVolee = throwsLog.length % 3;
+      let pts = 0;
+      let target = sector;
+      if (outcome === 'triplo') pts = sector * 3;
+      else if (outcome === 'singolo') pts = sector;
+      else target = vsCurrentSector; // fuori: settore dedotto dalla selezione successiva
+      let nextSector;
+      if (outcome === 'triplo') nextSector = sector;
+      else if (outcome === 'singolo') nextSector = Math.max(18, sector - 1);
+      else nextSector = vsCurrentSector;
+      throwsLog.push({ target, outcome, pts, dartInVolee, nextSector });
+      if (throwsLog.length >= 30) { finishGame(); return; }
+      vsCurrentSector = (throwsLog.length % 3 === 0) ? null : nextSector;
+      updateGameUI();
+    };
+
+    window.recordVsRotation = function(sector, outcome) {
+      // Rotazione libera: tutte le opzioni sempre selezionabili, sceglie l'utente
+      const pts = outcome === 'triplo' ? sector * 3 : (outcome === 'sopra' || outcome === 'sotto') ? sector : 0;
+      throwsLog.push({ target: sector, outcome, pts, dartInVolee: throwsLog.length % 3 });
+      if (throwsLog.length >= 30) { finishGame(); return; }
+      updateGameUI();
+    };
+
     window.setVsStartSector = function(sec) {
       if (selectedMode !== 'valutazione_scambio') return;
       if (throwsLog.length % 3 !== 0) return;
@@ -4155,12 +5219,29 @@
 
         const vsRes = computeValutazioneScambioAnalysis(throwsLog);
 
-        modeTitle = 'VALUTAZIONE DELLO SCAMBIO (30 FR.)';
+        modeTitle = `VALUTAZIONE SCAMBIO — ${VS_STRATEGIES[vsStrategy].label.toUpperCase()} (30 FR.)`;
         structuredMetrics.baseLabel = 'Valutazione dello Scambio';
         structuredMetrics.avg3 = parseFloat(vsRes.overallAvg3.toFixed(1));
         structuredMetrics.triplePct = pct(cTriplo);
         structuredMetrics.verdictCode = vsRes.verdictCode;
         structuredMetrics.switchRatePct = vsRes.switchRatePct;
+        structuredMetrics.strategy = vsStrategy;
+        const vsSeq = computeVsSequences(throwsLog);
+        structuredMetrics.seqSopraTotal = vsSeq.sopraTotal;
+        structuredMetrics.seqSopraTriplo = vsSeq.sopraTriplo;
+        structuredMetrics.seqSottoTotal = vsSeq.sottoTotal;
+        structuredMetrics.seqSottoTriplo = vsSeq.sottoTriplo;
+        const vsStats = computeVsStats(throwsLog);
+        structuredMetrics.vsVisits100 = vsStats.visits100;
+        structuredMetrics.vsVisitsUnder60 = vsStats.visitsUnder60;
+        structuredMetrics.vsVisitsTotal = vsStats.visitsTotal;
+        structuredMetrics.vsOutCount = vsStats.outCount;
+        structuredMetrics.vsSwitches = vsStats.switches;
+        structuredMetrics.vsSectors = vsStats.sectors;
+        structuredMetrics.vsSectorSwitchTotal = vsStats.sectorSwitchTotal;
+        structuredMetrics.vsSectorSwitchTriplo = vsStats.sectorSwitchTriplo;
+        structuredMetrics.vsSectorStayTotal = vsStats.sectorStayTotal;
+        structuredMetrics.vsSectorStayTriplo = vsStats.sectorStayTriplo;
         structuredMetrics.stayAvg3 = parseFloat(vsRes.stayAvg3.toFixed(1));
         if (vsRes.switchAvg3 !== null) structuredMetrics.switchAvg3 = parseFloat(vsRes.switchAvg3.toFixed(1));
 
@@ -4176,6 +5257,47 @@
         ];
 
         adviceBox.style.borderLeftColor = 'var(--green)';
+        {
+          const mine = archiveSessions.filter(x => x.mode === 'valutazione_scambio' && x.metrics && x.metrics.strategy === vsStrategy);
+          adviceBox.innerHTML = `
+            <div style="font-size:0.95rem; font-weight:900; color:var(--green); line-height:1.35;">
+              ${VS_STRATEGIES[vsStrategy].label}: ${vsRes.overallAvg3.toFixed(1)} Avg
+            </div>
+            <div style="margin-top:6px; font-size:0.83rem; color:var(--text);">
+              Prova ${mine.length + 1}/10 di questa strategia.<br>
+              Visite 100+: <strong>${vsStats.visits100}/${vsStats.visitsTotal}</strong> · sotto 60: <strong>${vsStats.visitsUnder60}</strong> · Out: <strong>${vsStats.outCount}</strong><br>
+              ${vsStrategy === 'scambia_non_triplo' ? `Scambi: <strong>${vsStats.switches}</strong> · punti freccia dopo scambio: <strong>${vsStats.afterSwitchCount ? (vsStats.afterSwitchPts / vsStats.afterSwitchCount).toFixed(1) : '—'}</strong> · dopo Triplo restando: <strong>${vsStats.afterTriploCount ? (vsStats.afterTriploPts / vsStats.afterTriploCount).toFixed(1) : '—'}</strong><br>` : ''}
+              ${vsStrategy === 'rotazione' ? [20, 19, 18].map(n => { const sec = vsStats.sectors[n]; return `Settore ${n}: <strong>${sec.darts} fr.</strong> · media ${sec.darts ? (sec.pts / sec.darts).toFixed(1) : '—'} pt/fr. · tripli ${sec.darts ? Math.round(sec.triples / sec.darts * 100) : 0}%`; }).join('<br>') + '<br>' +
+                (() => {
+                  const line = (swT, swTr, stT, stTr, label) => `${label}: triplo <strong>cambiando settore ${swTr}/${swT}${swT ? ' (' + Math.round(swTr / swT * 100) + '%)' : ''}</strong> · restando sullo stesso <strong>${stTr}/${stT}${stT ? ' (' + Math.round(stTr / stT * 100) + '%)' : ''}</strong>`;
+                  let out = line(vsStats.sectorSwitchTotal, vsStats.sectorSwitchTriplo, vsStats.sectorStayTotal, vsStats.sectorStayTriplo, 'Scambio settore (questa prova)') + '<br>';
+                  const prev = mine.filter(x => x.metrics.vsSectorSwitchTotal !== undefined);
+                  if (prev.length > 0) {
+                    out += line(
+                      prev.reduce((a, x) => a + x.metrics.vsSectorSwitchTotal, vsStats.sectorSwitchTotal),
+                      prev.reduce((a, x) => a + x.metrics.vsSectorSwitchTriplo, vsStats.sectorSwitchTriplo),
+                      prev.reduce((a, x) => a + x.metrics.vsSectorStayTotal, vsStats.sectorStayTotal),
+                      prev.reduce((a, x) => a + x.metrics.vsSectorStayTriplo, vsStats.sectorStayTriplo),
+                      'Scambio settore (accumulato)') + '<br>';
+                  }
+                  return out;
+                })() : ''}
+              ${vsStrategy === 'martello20' ? `Distribuzione 20: Triplo ${throwsLog.filter(t => t.outcome === 'triplo').length} · Sopra ${throwsLog.filter(t => t.outcome === 'sopra').length} · Sotto ${throwsLog.filter(t => t.outcome === 'sotto').length} · Fuori ${vsStats.outCount}<br>` : ''}${vsSequenceLine(vsSeq, 'Triplo in sequenza (questa prova)')}${(() => {
+                const prev = mine.filter(x => x.metrics.seqSopraTotal !== undefined);
+                if (prev.length === 0) return '';
+                const tot = prev.reduce((a, x) => ({
+                  sopraTotal: a.sopraTotal + (x.metrics.seqSopraTotal || 0),
+                  sopraTriplo: a.sopraTriplo + (x.metrics.seqSopraTriplo || 0),
+                  sottoTotal: a.sottoTotal + (x.metrics.seqSottoTotal || 0),
+                  sottoTriplo: a.sottoTriplo + (x.metrics.seqSottoTriplo || 0)
+                }), { ...vsSeq });
+                return '<br>' + vsSequenceLine(tot, 'Triplo in sequenza (accumulato)');
+              })()}<br> ${mine.length + 1 >= 10 ? 'Serie completa: confronto definitivo nella sezione Valutazione.' : mine.length + 1 >= 5 ? 'Confronto provvisorio nella sezione Valutazione.' : 'Nessun verdetto finché non hai abbastanza prove.'}
+            </div>`;
+          plainAdvice = `${VS_STRATEGIES[vsStrategy].label}: ${vsRes.overallAvg3.toFixed(1)} Avg (prova ${mine.length + 1}/10)`;
+          summaryLine = `${VS_STRATEGIES[vsStrategy].label} · Avg ${vsRes.overallAvg3.toFixed(1)} · Prova ${mine.length + 1}/10`;
+        }
+        if (false) {
         adviceBox.innerHTML = `
           <div style="font-size:0.95rem; font-weight:900; color:var(--green); line-height:1.35;">
             ${vsRes.verdictHeadline}
@@ -4188,6 +5310,7 @@
         `;
         plainAdvice = `${vsRes.verdictHeadline} (${vsRes.verdictDetail})`;
         summaryLine = `Avg ${vsRes.overallAvg3.toFixed(1)} · ${vsRes.verdictCode.replace('_', ' ')} · Switch ${vsRes.switchRatePct}%`;
+        }
       } else if (selectedMode === 'fisso') {
         const totalDarts = throwsLog.length || 1;
         const totalPts = throwsLog.reduce((a, t) => a + t.pts, 0);
@@ -4372,6 +5495,111 @@
         adviceBox.innerHTML = `<strong>🦢 Bull Cigno:</strong> punteggio finale <strong>${bullCignoScore} pt</strong> in ${totalVolees * 3} frecce · Bull ${bullHits} · Double Bull ${doubleBullHits} · Out ${outCount} · dimezzamenti ${halvedCount}.`;
         plainAdvice = `Bull Cigno: ${bullCignoScore} pt (Bull ${bullHits}, Double Bull ${doubleBullHits}, Out ${outCount}, dimezzamenti ${halvedCount})`;
         summaryLine = `${bullCignoScore} pt · Bull ${bullHits} · DBull ${doubleBullHits} · Out ${outCount}`;
+      } else if (selectedMode === 'power_bottone_bull') {
+        const tripli = throwsLog.filter(t => t.outcome === 'triplo').length;
+        const doppi = throwsLog.filter(t => t.outcome === 'doppio').length;
+        const singoli = throwsLog.filter(t => t.outcome === 'singolo').length;
+        const fuori = throwsLog.filter(t => t.outcome === 'fuori').length;
+        const dbull = throwsLog.filter(t => t.outcome === 'double_bull').length;
+        const out = throwsLog.filter(t => t.outcome === 'out').length;
+        const reached = pbbScore >= PBB_TARGET;
+        modeTitle = '🐂 POWER BOTTONE BULL (12 FR.)';
+        document.getElementById('sumLbl1').textContent = 'Punteggio Finale';
+        document.getElementById('sumLbl2').textContent = 'Obiettivo 360';
+        document.getElementById('sumLbl3').textContent = 'Tripli';
+        sumPointsVal = pbbScore;
+        sumAvgVal = reached ? '🏆 RAGGIUNTO' : `-${PBB_TARGET - pbbScore}`;
+        sumTriplesVal = tripli;
+        structuredMetrics = { baseLabel: 'Power Bottone Bull', avg3: parseFloat((pbbScore / 4).toFixed(1)), triplePct: Math.round((tripli / PBB_TOTAL_DARTS) * 100) };
+        segments = [
+          { label: `Punti su obiettivo (${pbbScore}/${PBB_TARGET})`, pct: Math.min(100, Math.round((pbbScore / PBB_TARGET) * 100)), color: reached ? 'var(--green)' : 'var(--amber)' },
+          { label: `Frecce sul 20 (${singoli + doppi + tripli}/${PBB_TOTAL_DARTS})`, pct: Math.round(((singoli + doppi + tripli) / PBB_TOTAL_DARTS) * 100), color: 'var(--blue)' }
+        ];
+        adviceBox.innerHTML = `<strong>🐂 Power Bottone Bull:</strong> punteggio finale <strong>${pbbScore} pt</strong> su obiettivo 360 ${reached ? '🏆 <strong>obiettivo raggiunto!</strong>' : `(mancano ${PBB_TARGET - pbbScore} pt)`} · Tripli ${tripli} · Doppi ${doppi} · Singoli ${singoli} · Fuori settore ${fuori} · Double Bull di rientro ${dbull} · Out ${out}.`;
+        plainAdvice = `Power Bottone Bull: ${pbbScore}/360 pt (Tripli ${tripli}, Fuori ${fuori}, DBull ${dbull}, Out ${out})`;
+        summaryLine = `${pbbScore}/360 pt · Tripli ${tripli} · Fuori ${fuori} · DBull ${dbull}`;
+      } else if (selectedMode === 'doubles420') {
+        const hits420 = throwsLog.filter(t => t.hit);
+        const firstDart = hits420.filter(t => t.dartNumber === 1).length;
+        const firstPct = hits420.length > 0 ? Math.round((firstDart / hits420.length) * 100) : 0;
+        const keyDoubles = [16, 20, 18, 10, 12, 8];
+        const keyHit = hits420.filter(t => keyDoubles.includes(t.target)).length;
+        const missed = D420_TARGETS.filter(t => !hits420.some(h => h.target === t)).map(t => t === 25 ? 'Bull' : 'D' + t);
+        modeTitle = '420 DOUBLES LADDER';
+        document.getElementById('sumLbl1').textContent = 'Punteggio Finale';
+        document.getElementById('sumLbl2').textContent = 'Doppie Prese';
+        document.getElementById('sumLbl3').textContent = '% 1ª Freccia';
+        sumPointsVal = d420Score;
+        sumAvgVal = `${hits420.length}/21`;
+        sumTriplesVal = `${firstPct}%`;
+        structuredMetrics = { baseLabel: '420 Doubles Ladder', doublePct: Math.round((hits420.length / 21) * 100) };
+        segments = [
+          { label: `Doppie colpite (${hits420.length}/21)`, pct: Math.round((hits420.length / 21) * 100), color: 'var(--green)' },
+          { label: `Doppie chiave (${keyHit}/6)`, pct: Math.round((keyHit / 6) * 100), color: 'var(--amber)' }
+        ];
+        adviceBox.innerHTML = `<strong>420 Doubles Ladder:</strong> finale <strong>${d420Score}</strong> (basso è buono) · doppie prese ${hits420.length}/21 · prima freccia ${firstDart} · doppie chiave ${keyHit}/6${missed.length ? ' · mancate: ' + missed.join(', ') : ' · giro perfetto!'}.`;
+        plainAdvice = `420: finale ${d420Score}, doppie ${hits420.length}/21, 1ª freccia ${firstDart}`;
+        summaryLine = `Finale ${d420Score} · Doppie ${hits420.length}/21 · 1ª fr. ${firstDart}`;
+      } else if (selectedMode === 'halve_it') {
+        const halvedRounds = throwsLog.filter(t => t.halved).length;
+        modeTitle = 'HALVE-IT PRO';
+        document.getElementById('sumLbl1').textContent = 'Punteggio Finale';
+        document.getElementById('sumLbl2').textContent = 'Round Dimezzati';
+        document.getElementById('sumLbl3').textContent = 'Round';
+        sumPointsVal = halveScore;
+        sumAvgVal = halvedRounds;
+        sumTriplesVal = '9';
+        structuredMetrics = { baseLabel: 'Halve-It Pro', avg3: parseFloat((halveScore / 9).toFixed(1)) };
+        segments = [{ label: `Round senza dimezzamento (${9 - halvedRounds}/9)`, pct: Math.round(((9 - halvedRounds) / 9) * 100), color: halvedRounds === 0 ? 'var(--green)' : 'var(--amber)' }];
+        adviceBox.innerHTML = `<strong>Halve-It Pro:</strong> punteggio finale <strong>${halveScore} pt</strong> · round dimezzati ${halvedRounds}/9${halvedRounds === 0 ? ' · nessun blank, ottima pressione!' : ''}.`;
+        plainAdvice = `Halve-It: ${halveScore} pt, dimezzamenti ${halvedRounds}`;
+        summaryLine = `${halveScore} pt · Dimezzamenti ${halvedRounds}`;
+      } else if (selectedMode === 'shanghai') {
+        const shanghais = throwsLog.filter(t => t.shanghai).length;
+        const inSector = throwsLog.filter(t => t.outcome !== 'M').length;
+        const sectorPct = throwsLog.length > 0 ? Math.round((inSector / throwsLog.length) * 100) : 0;
+        modeTitle = 'SHANGHAI 10–20';
+        document.getElementById('sumLbl1').textContent = 'Punteggio Finale';
+        document.getElementById('sumLbl2').textContent = 'Shanghai';
+        document.getElementById('sumLbl3').textContent = '% Settore';
+        sumPointsVal = shanghaiScore;
+        sumAvgVal = shanghais;
+        sumTriplesVal = `${sectorPct}%`;
+        structuredMetrics = { baseLabel: 'Shanghai 10-20', avg3: parseFloat((shanghaiScore / 11).toFixed(1)), triplePct: sectorPct };
+        segments = [{ label: `Frecce nel settore (${inSector}/${throwsLog.length})`, pct: sectorPct, color: 'var(--green)' }];
+        adviceBox.innerHTML = `<strong>Shanghai 10–20:</strong> punteggio finale <strong>${shanghaiScore} pt</strong> · Shanghai ${shanghais} · frecce nel settore ${sectorPct}%.`;
+        plainAdvice = `Shanghai: ${shanghaiScore} pt, Shanghai ${shanghais}, settore ${sectorPct}%`;
+        summaryLine = `${shanghaiScore} pt · Shanghai ${shanghais} · Settore ${sectorPct}%`;
+      } else if (selectedMode === 'route_trainer') {
+        const total = throwsLog.length || 1;
+        const closed = throwsLog.filter(t => t.result === 'closed').length;
+        const known = throwsLog.filter(t => t.known).length;
+        const closedPct = Math.round((closed / total) * 100);
+        const knownPct = Math.round((known / total) * 100);
+        const errDouble = throwsLog.filter(t => t.result === 'double_missed').length;
+        const errSetup = throwsLog.filter(t => t.result === 'setup_missed').length;
+        const errBust = throwsLog.filter(t => t.result === 'bust').length;
+        const finalDoubles = {};
+        throwsLog.forEach(t => {
+          const last = (t.route || '').split('·').pop().trim();
+          if (last) finalDoubles[last] = (finalDoubles[last] || 0) + 1;
+        });
+        const topDoubles = Object.entries(finalDoubles).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([d, c]) => `${d}×${c}`).join(' · ');
+        modeTitle = `🧭 ROUTE TRAINER (${routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`;
+        document.getElementById('sumLbl1').textContent = 'Punti';
+        document.getElementById('sumLbl2').textContent = '% Chiuse';
+        document.getElementById('sumLbl3').textContent = '% Route a Memoria';
+        sumPointsVal = routeScore;
+        sumAvgVal = `${closedPct}%`;
+        sumTriplesVal = `${knownPct}%`;
+        structuredMetrics = { baseLabel: 'Route Trainer', doublePct: closedPct };
+        segments = [
+          { label: `Chiusure (${closed}/${total})`, pct: closedPct, color: 'var(--green)' },
+          { label: `Route dichiarate senza aiuto (${known}/${total})`, pct: knownPct, color: 'var(--blue)' }
+        ];
+        adviceBox.innerHTML = `<strong>🧭 Route Trainer:</strong> <strong>${routeScore} pt</strong> · chiuse ${closed}/${total} (${closedPct}%) · route a memoria ${knownPct}% · errori: doppia mancata ${errDouble}, treble/setup ${errSetup}, bust ${errBust}${topDoubles ? ' · doppie finali: ' + topDoubles : ''}.`;
+        plainAdvice = `Route Trainer: ${routeScore} pt, chiuse ${closed}/${total}, route a memoria ${knownPct}%`;
+        summaryLine = `${routeScore} pt · Chiuse ${closed}/${total} · Route ${knownPct}%`;
       } else if (selectedMode === 'x01_bot') {
         const uAvg = x01UserDarts > 0 ? ((x01UserScored / x01UserDarts) * 3).toFixed(1) : '0.0';
         const uF9 = x01First9Darts > 0 ? ((x01First9Points / x01First9Darts) * 3).toFixed(1) : '0.0';
@@ -4595,8 +5823,13 @@
       { key: 'doppia_pausa', label: 'Doppia con pausa' },
       { key: 'piu_dieci_meno_uno', label: '+ 10 - 1' },
       { key: 'bull_cigno', label: 'Bull Cigno' },
+      { key: 'power_bottone_bull', label: 'Power Bottone Bull' },
       { key: 'catch40', label: 'Catch 40' },
-      { key: 'bobs27', label: "Bob's 27" }
+      { key: 'bobs27', label: "Bob's 27" },
+      { key: 'doubles420', label: '420 Doubles Ladder' },
+      { key: 'halve_it', label: 'Halve-It Pro' },
+      { key: 'shanghai', label: 'Shanghai 10–20' },
+      { key: 'route_trainer', label: 'Route Trainer Checkout' }
     ];
 
     function inferSessionMetrics(session) {
