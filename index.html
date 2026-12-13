@@ -354,6 +354,28 @@
       transition: all 0.15s ease;
     }
 
+    .subcat-tile {
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 20px;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+      box-shadow: 0 6px 0 rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .subcat-tile:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.4); }
+    .subcat-power {
+      background: linear-gradient(150deg, #34d399 0%, #059669 55%, #065f46 100%);
+      border: 2px solid rgba(110,231,183,0.7);
+    }
+    .subcat-chiusure {
+      background: linear-gradient(150deg, #f87171 0%, #dc2626 55%, #7f1d1d 100%);
+      border: 2px solid rgba(252,165,165,0.7);
+    }
     .cat-tab.active {
       background: rgba(16, 185, 129, 0.16);
       border-color: var(--green);
@@ -1404,11 +1426,15 @@
       <div id="catCustomPanel" class="card hidden" style="margin-bottom: 12px;">
         <div class="label">Scegli Tipologia Allenamento</div>
         <div class="mode-grid-top" style="margin-bottom: 12px;">
-          <button type="button" class="cat-tab" id="subCatPower" onclick="selectCustomSubCategory('power')">
-            ⚡ Power Scoring
+          <button type="button" class="cat-tab subcat-tile subcat-power" id="subCatPower" onclick="selectCustomSubCategory('power')">
+            <span style="font-size:2rem; line-height:1;">⚡</span>
+            <span style="font-size:1.15rem; font-weight:1000;">Power Scoring</span>
+            <span style="font-size:0.78rem; font-weight:700; opacity:0.85;">Tripli, settori e potenza</span>
           </button>
-          <button type="button" class="cat-tab" id="subCatChiusure" onclick="selectCustomSubCategory('chiusure')">
-            🎯 Chiusure
+          <button type="button" class="cat-tab subcat-tile subcat-chiusure" id="subCatChiusure" onclick="selectCustomSubCategory('chiusure')">
+            <span style="font-size:2rem; line-height:1;">🎯</span>
+            <span style="font-size:1.15rem; font-weight:1000;">Chiusure</span>
+            <span style="font-size:0.78rem; font-weight:700; opacity:0.85;">Doppie, route e setup</span>
           </button>
         </div>
 
@@ -5909,13 +5935,25 @@
         const reports = computeSingleSectorReports(throwsLog);
 
         modeTitle = `ALTO BASSO SUL SETTORE (${selectedSingleSector})`;
+        const fissoSeq = computeVsSequences(throwsLog);
+        const fissoSeqLine = vsSequenceLine(fissoSeq, '🔁 Sequenze');
+        const fissoArchive = archiveSessions.filter(x => x.mode === 'fisso' && x.metrics && x.metrics.seqSopraTotal !== undefined);
+        const fissoSeqTot = fissoArchive.reduce((a, x) => ({
+          sopraTotal: a.sopraTotal + (x.metrics.seqSopraTotal || 0),
+          sopraTriplo: a.sopraTriplo + (x.metrics.seqSopraTriplo || 0),
+          sottoTotal: a.sottoTotal + (x.metrics.seqSottoTotal || 0),
+          sottoTriplo: a.sottoTriplo + (x.metrics.seqSottoTriplo || 0)
+        }), { ...fissoSeq });
+        const fissoSeqTotLine = fissoArchive.length ? vsSequenceLine(fissoSeqTot, '📚 Sequenze totali') : '';
         structuredMetrics = {
           baseLabel: 'Alto basso sul settore',
           avg3: parseFloat(avg3),
           triplePct: pct(cTriplo),
           alternanzaPct: Math.round(reports.alternanzaPct),
           repeatPct: Math.round(reports.repeatPct),
-          errorSectorPct: Math.round(reports.errorSectorPct)
+          errorSectorPct: Math.round(reports.errorSectorPct),
+          seqSopraTotal: fissoSeq.sopraTotal, seqSopraTriplo: fissoSeq.sopraTriplo,
+          seqSottoTotal: fissoSeq.sottoTotal, seqSottoTriplo: fissoSeq.sottoTriplo
         };
 
         sumPointsVal = totalPts;
@@ -5934,6 +5972,8 @@
           • % Errore Settore: <strong>${reports.errorSectorPct.toFixed(0)}%</strong><br/>
           • Ripetizione Triplo: <strong>${reports.repeatPct.toFixed(0)}%</strong><br/>
           • Parametro Alternanza (Sopra/Sotto): <strong>${reports.alternanzaPct.toFixed(0)}%</strong>
+          ${fissoSeqLine ? '<br/>• ' + fissoSeqLine : ''}
+          ${fissoSeqTotLine ? '<br/>• ' + fissoSeqTotLine : ''}
         `;
         plainAdvice = `${reports.sectorPlain} | ${reports.repeatPlain} | ${reports.alternanzaPlain}`;
         summaryLine = `${totalPts} pt · Avg ${avg3} · T${selectedSingleSector}: ${pct(cTriplo)}% · Alt: ${reports.alternanzaPct.toFixed(0)}%`;
