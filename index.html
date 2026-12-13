@@ -274,6 +274,139 @@
       color: #c4b5fd;
     }
 
+    /* Menu principale: tasti in rilievo con sfumature tricolori e TM stilizzata */
+    .main-menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      perspective: 700px;
+    }
+
+    .main-menu-btn {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 42%, rgba(0,0,0,0.28) 100%),
+        linear-gradient(115deg, rgba(0,146,70,0.55) 0%, rgba(0,146,70,0.12) 34%, rgba(241,242,241,0.16) 50%, rgba(206,43,55,0.14) 66%, rgba(206,43,55,0.55) 100%),
+        linear-gradient(145deg, #243447, #0d1524);
+      border: 1.5px solid rgba(255,255,255,0.28);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 18px 12px 20px;
+      min-height: 110px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      font-family: inherit;
+      box-shadow:
+        0 10px 22px rgba(0,0,0,0.55),
+        0 3px 0 rgba(0,0,0,0.65),
+        inset 0 1px 0 rgba(255,255,255,0.45),
+        inset 0 -10px 18px rgba(0,0,0,0.35),
+        inset 10px 0 22px rgba(0,146,70,0.18),
+        inset -10px 0 22px rgba(206,43,55,0.18);
+    }
+
+    /* TM stilizzata in filigrana sul tasto */
+    .main-menu-btn::before {
+      content: "TM";
+      position: absolute;
+      right: -6px;
+      top: 50%;
+      transform: translateY(-54%) skewX(-12deg);
+      font-size: 4.6rem;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.14em;
+      line-height: 1;
+      background: linear-gradient(100deg, rgba(0,200,110,0.55) 0%, rgba(255,255,255,0.65) 50%, rgba(255,80,95,0.55) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      opacity: 0.38;
+      z-index: 0;
+      pointer-events: none;
+      text-shadow: none;
+    }
+
+    /* Barra tricolore in rilievo sul bordo inferiore */
+    .main-menu-btn::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 7px;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #009246 0%, #00c853 32%, #f1f2f1 50%, #ff5252 68%, #ce2b37 100%);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.35) inset, 0 2px 5px rgba(0,0,0,0.55);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .main-menu-btn:hover { transform: translateY(-2px); }
+
+    .main-menu-btn:active {
+      transform: translateY(2px) scale(0.985);
+      box-shadow:
+        0 4px 10px rgba(0,0,0,0.55),
+        0 1px 0 rgba(0,0,0,0.65),
+        inset 0 2px 8px rgba(0,0,0,0.45),
+        inset 10px 0 22px rgba(0,146,70,0.22),
+        inset -10px 0 22px rgba(206,43,55,0.22);
+    }
+
+    .main-menu-btn .mm-icon,
+    .main-menu-btn .mm-title,
+    .main-menu-btn .mm-sub {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.75);
+    }
+
+    .main-menu-btn .mm-icon { font-size: 1.7rem; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
+    .main-menu-btn .mm-title { font-size: 0.98rem; font-weight: 900; line-height: 1.2; }
+    .main-menu-btn .mm-sub { font-size: 0.72rem; font-weight: 700; color: #d7e0ec; line-height: 1.25; }
+    .main-menu-btn.wide { grid-column: 1 / -1; min-height: 84px; }
+    .main-menu-btn.wide::before { font-size: 5.2rem; right: 14px; }
+
+    .main-menu-btn.active,
+    .main-menu-btn.active-amber,
+    .main-menu-btn.active-blue,
+    .main-menu-btn.active-purple {
+      border-color: rgba(255,255,255,0.85);
+      color: #ffffff;
+      transform: translateY(1px);
+      box-shadow:
+        0 5px 14px rgba(0,0,0,0.6),
+        0 0 0 2px rgba(255,255,255,0.35),
+        0 0 22px rgba(0,200,110,0.35),
+        0 0 22px rgba(255,80,95,0.28),
+        inset 0 1px 0 rgba(255,255,255,0.55),
+        inset 0 -10px 18px rgba(0,0,0,0.35),
+        inset 14px 0 26px rgba(0,180,95,0.38),
+        inset -14px 0 26px rgba(230,50,65,0.38);
+    }
+
+    .main-menu-btn.active::before,
+    .main-menu-btn.active-amber::before,
+    .main-menu-btn.active-blue::before,
+    .main-menu-btn.active-purple::before { opacity: 0.62; }
+
+    .main-menu-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin: 12px 0 2px;
+    }
+
     /* Mode Grids & Choice Buttons */
     .mode-grid {
       display: flex;
@@ -945,31 +1078,47 @@
           </div>
         </div>
 
-        <!-- Schede Principali -->
-        <div class="cat-tabs">
-          <button type="button" class="cat-tab active" id="tabCustom" onclick="selectCategory('custom')">
-            🎯 I Miei Esercizi
+        <!-- Menu principale: prima si seleziona la categoria, poi si aprono gli esercizi -->
+        <div class="label" id="mainMenuLabel">Cosa vuoi allenare?</div>
+        <div class="main-menu-grid" id="mainMenuGrid">
+          <button type="button" class="main-menu-btn" id="tabCustom" onclick="selectCategory('custom')">
+            <span class="mm-icon">🎯</span>
+            <span class="mm-title">I Miei Esercizi</span>
+            <span class="mm-sub">Power Scoring e Chiusure</span>
           </button>
-          <button type="button" class="cat-tab" id="tabMdt" onclick="selectCategory('mdt')">
-            📊 Esercizi Classici
+          <button type="button" class="main-menu-btn" id="tabMdt" onclick="selectCategory('mdt')">
+            <span class="mm-icon">📊</span>
+            <span class="mm-title">Esercizi Classici</span>
+            <span class="mm-sub">ATC, Bob's 27, Catch 40…</span>
           </button>
-          <button type="button" class="cat-tab" id="tabBot" onclick="selectCategory('bot')">
-            🤖 Vs Bot (X01)
+          <button type="button" class="main-menu-btn" id="tabBot" onclick="selectCategory('bot')">
+            <span class="mm-icon">🤖</span>
+            <span class="mm-title">Vs Bot (X01)</span>
+            <span class="mm-sub">Partita 301 / 501 / 701</span>
           </button>
-          <button type="button" class="cat-tab" id="tabRoutine" onclick="selectCategory('routine')">
-            🏋️ Sessione (3 Esercizi)
+          <button type="button" class="main-menu-btn" id="tabRoutine" onclick="selectCategory('routine')">
+            <span class="mm-icon">🏋️</span>
+            <span class="mm-title">Sessione</span>
+            <span class="mm-sub">3 esercizi in sequenza</span>
+          </button>
+          <button type="button" class="main-menu-btn wide" id="tabAnalytics" onclick="selectCategory('analytics')">
+            <span class="mm-icon">📈</span>
+            <span class="mm-title">Analisi &amp; Confronto</span>
+            <span class="mm-sub">Esercizi e sessioni a confronto</span>
           </button>
         </div>
-        <button type="button" class="cat-tab" id="tabAnalytics" onclick="selectCategory('analytics')" style="width: 100%;">
-          📈 Analisi &amp; Confronto Esercizi / Sessioni
-        </button>
+        <div class="main-menu-hint" id="mainMenuHint">Tocca una categoria per aprire i suoi esercizi</div>
       </div>
 
+      <button type="button" class="btn-secondary hidden" id="backToMainMenuBtn" onclick="backToMenu()" style="width: 100%; margin-bottom: 12px;">
+        🏠 ← Torna al Menu Principale
+      </button>
+
       <!-- CATEGORIA 1: I MIEI ESERCIZI (Power Scoring + Chiusure) -->
-      <div id="catCustomPanel" class="card" style="margin-bottom: 12px;">
+      <div id="catCustomPanel" class="card hidden" style="margin-bottom: 12px;">
         <div class="label">Scegli Tipologia Allenamento</div>
         <div class="mode-grid-top" style="margin-bottom: 12px;">
-          <button type="button" class="cat-tab active" id="subCatPower" onclick="selectCustomSubCategory('power')">
+          <button type="button" class="cat-tab" id="subCatPower" onclick="selectCustomSubCategory('power')">
             ⚡ Power Scoring
           </button>
           <button type="button" class="cat-tab" id="subCatChiusure" onclick="selectCustomSubCategory('chiusure')">
@@ -978,7 +1127,7 @@
         </div>
 
         <!-- Sottocategoria A: Power Scoring -->
-        <div id="customGroupPower" class="mode-grid">
+        <div id="customGroupPower" class="mode-grid hidden">
           <div class="mode-grid-top" style="grid-template-columns: 1fr;">
             <div role="button" tabindex="0" class="choice-btn active" id="modeValutazioneScambio" onclick="selectMode('valutazione_scambio')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'valutazione_scambio')">i</span>
@@ -1032,6 +1181,13 @@
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'piu_dieci_meno_uno')">i</span>
               <span>+ 10 - 1</span>
               <span class="choice-tag">Centro +10 · Errore -1</span>
+            </div>
+          </div>
+          <div class="mode-grid-top" style="grid-template-columns: 1fr;">
+            <div role="button" tabindex="0" class="choice-btn" id="modeBullCigno" onclick="selectMode('bull_cigno')">
+              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'bull_cigno')">i</span>
+              <span>🦢 Bull Cigno</span>
+              <span class="choice-tag">Bull +25 · Double Bull +50 · Out = doppia random</span>
             </div>
           </div>
         </div>
@@ -1211,7 +1367,7 @@
       </div>
 
       <!-- OPZIONI PARAMETRICHE ESERCIZIO SELEZIONATO -->
-      <div id="exerciseOptionsWrap">
+      <div id="exerciseOptionsWrap" class="hidden">
         <!-- Settore singolo -->
         <div id="singleSectorCard" class="card hidden" style="margin-bottom: 12px;">
           <div class="label">Scegli Settore Bersaglio</div>
@@ -1572,6 +1728,34 @@
         </button>
       </div>
 
+      <!-- TASTIERINO 6B: BULL CIGNO -->
+      <div id="padBullCigno" class="hidden">
+        <div id="bullCignoBullPad" class="pad-grid-3">
+          <button type="button" class="hit-btn btn-sopra" onclick="recordBullCigno('bull')">
+            BULL
+            <span>+25 pt</span>
+          </button>
+          <button type="button" class="hit-btn btn-triplo" onclick="recordBullCigno('double_bull')">
+            DOUBLE BULL
+            <span>+50 pt</span>
+          </button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordBullCigno('out')">
+            OUT
+            <span>Fuori dal Bull</span>
+          </button>
+        </div>
+        <div id="bullCignoDoublePad" class="pad-grid-4 hidden">
+          <button type="button" class="hit-btn btn-triplo" onclick="recordBullCigno('doppia_in')">
+            DOPPIA IN
+            <span id="lblBullCignoIn">Doppia presa · torni al Bull</span>
+          </button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordBullCigno('doppia_out')">
+            DOPPIA OUT
+            <span id="lblBullCignoOut">Doppia mancata · punteggio dimezzato</span>
+          </button>
+        </div>
+      </div>
+
       <!-- TASTIERINO 7: AROUND THE CLOCK -->
       <div id="padAtc" class="pad-grid-4 hidden">
         <button type="button" class="hit-btn btn-triplo" onclick="recordThrow('hit')">
@@ -1832,7 +2016,7 @@
     let playerProfile = { name: '', email: '' };
     let archiveSessions = [];
 
-    let selectedCategory = 'custom';
+    let selectedCategory = null;
     let selectedMode = 'valutazione_scambio';
     let selectedSingleSector = 20;
     let selectedDouble = 'D20';
@@ -1892,6 +2076,10 @@
     let vsPendingContext = null;
     let vsSwitchedThisDart = false;
     let scambioAlertTimeout = null;
+    // Bull Cigno
+    let bullCignoScore = 0;
+    let bullCignoPhase = 'bull'; // 'bull' | 'double'
+    let bullCignoDouble = null;
     let activeRoutine = null;
     let lastReportText = '';
 
@@ -1958,6 +2146,12 @@
         objective: 'Creare pressione agonistica premiando la precisione sulla doppia e penalizzando ogni errore.',
         execution: 'Scegli se partire da 60 oppure decidi tu da dove partire e imposta il numero di tentativi. Ogni centro assegna +10 punti, ogni errore sottrae -1 punto dal punteggio corrente.',
         stats: 'Restituisce il Punteggio Finale partendo dal valore impostato, il numero totale di centri e la media punti per tentativo.'
+      },
+      bull_cigno: {
+        title: 'Bull Cigno',
+        objective: 'Allenare il Bull singolo e doppio sotto pressione: ogni errore ti costringe a rientrare centrando una doppia casuale.',
+        execution: 'Scegli i giri da 3 frecce (base 10 giri = 30 frecce). Tira sul Bull: Bull vale +25 pt, Double Bull +50 pt. Se fai Out, l’app propone una doppia random da D20 a D1: se la centri (Doppia In) torni a tirare sul Bull, se la manchi (Doppia Out) il punteggio si dimezza e la doppia proposta resta la stessa finché non la centri; una nuova doppia viene randomizzata solo al successivo Out dal Bull. Ogni selezione conta come una freccia.',
+        stats: 'Restituisce punteggio finale, Bull e Double Bull centrati, Out e dimezzamenti subiti.'
       },
       atc: {
         title: 'Around the Clock',
@@ -2084,13 +2278,33 @@
       hideAllScreens();
       document.getElementById('setupScreen').classList.remove('hidden');
       document.getElementById('headerBadge').textContent = 'ALLENAMENTO';
-      selectCategory(selectedCategory);
+      if (selectedCategory) {
+        selectCategory(selectedCategory);
+      } else {
+        resetMainMenu();
+      }
+    }
+
+    // Stato iniziale: solo i tasti categoria, nessun esercizio aperto
+    function resetMainMenu() {
+      ['tabCustom', 'tabMdt', 'tabBot', 'tabRoutine'].forEach(id => {
+        document.getElementById(id).className = 'main-menu-btn';
+      });
+      document.getElementById('tabAnalytics').className = 'main-menu-btn wide';
+      ['catCustomPanel', 'catMdtPanel', 'catBotPanel', 'catRoutinePanel', 'catAnalyticsPanel', 'exerciseOptionsWrap'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('mainMenuHint').classList.remove('hidden');
+      document.getElementById('mainMenuGrid').classList.remove('hidden');
+      document.getElementById('mainMenuLabel').classList.remove('hidden');
+      document.getElementById('backToMainMenuBtn').classList.add('hidden');
     }
 
     window.backToMenu = function() {
       stopP1000Timer();
       clearScambioAlert();
       activeRoutine = null;
+      selectedCategory = null;
       showSetupScreen();
     };
 
@@ -2132,8 +2346,12 @@
       };
       Object.values(tabs).forEach(t => {
         const el = document.getElementById(t.el);
-        if (el) el.className = 'cat-tab';
+        if (el) el.className = 'main-menu-btn' + (t.el === 'tabAnalytics' ? ' wide' : '');
       });
+      document.getElementById('mainMenuHint').classList.add('hidden');
+      document.getElementById('mainMenuGrid').classList.add('hidden');
+      document.getElementById('mainMenuLabel').classList.add('hidden');
+      document.getElementById('backToMainMenuBtn').classList.remove('hidden');
       if (tabs[cat]) {
         document.getElementById(tabs[cat].el).classList.add(tabs[cat].cls);
       }
@@ -2144,17 +2362,17 @@
       document.getElementById('catRoutinePanel').classList.toggle('hidden', cat !== 'routine');
       document.getElementById('catAnalyticsPanel').classList.toggle('hidden', cat !== 'analytics');
 
-      const hideBottomOptions = (cat === 'routine' || cat === 'analytics');
+      const hideBottomOptions = (cat === 'routine' || cat === 'analytics' || cat === 'custom');
       document.getElementById('exerciseOptionsWrap').classList.toggle('hidden', hideBottomOptions);
 
       if (cat === 'bot') {
         selectMode('x01_bot');
       } else if (cat === 'custom') {
-        if (!['valutazione_scambio', 'fisso', 'scambio', 'punti1000', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno'].includes(selectedMode)) {
-          selectMode('valutazione_scambio');
-        } else {
-          selectMode(selectedMode);
-        }
+        // Prima si sceglie il sottomenu (Power Scoring / Chiusure), poi si aprono gli esercizi
+        document.getElementById('subCatPower').classList.remove('active');
+        document.getElementById('subCatChiusure').classList.remove('active-amber');
+        document.getElementById('customGroupPower').classList.add('hidden');
+        document.getElementById('customGroupChiusure').classList.add('hidden');
       } else if (cat === 'mdt') {
         if (!['atc', 'bobs27', 'catch40', 'checkout121', 'jdc', 'darts100', 'checkout170'].includes(selectedMode)) {
           selectMode('atc');
@@ -2172,6 +2390,7 @@
       const grpPower = document.getElementById('customGroupPower');
       const grpChiusure = document.getElementById('customGroupChiusure');
 
+      document.getElementById('exerciseOptionsWrap').classList.remove('hidden');
       if (subCat === 'power') {
         btnPower.classList.add('active');
         btnChiusure.classList.remove('active-amber');
@@ -2185,7 +2404,7 @@
         btnChiusure.classList.add('active-amber');
         grpPower.classList.add('hidden');
         grpChiusure.classList.remove('hidden');
-        if (!['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno'].includes(selectedMode)) {
+        if (!['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno'].includes(selectedMode)) {
           selectMode('doppia');
         }
       }
@@ -2199,7 +2418,7 @@
         document.getElementById('subCatChiusure')?.classList.remove('active-amber');
         document.getElementById('customGroupPower')?.classList.remove('hidden');
         document.getElementById('customGroupChiusure')?.classList.add('hidden');
-      } else if (['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno'].includes(mode)) {
+      } else if (['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno'].includes(mode)) {
         document.getElementById('subCatPower')?.classList.remove('active');
         document.getElementById('subCatChiusure')?.classList.add('active-amber');
         document.getElementById('customGroupPower')?.classList.add('hidden');
@@ -2215,6 +2434,7 @@
         doppia_ritmo: 'modeDoppiaRitmo',
         doppia_pausa: 'modeDoppiaPausa',
         piu_dieci_meno_uno: 'modePiuDieciMenoUno',
+        bull_cigno: 'modeBullCigno',
         atc: 'modeAtc',
         bobs27: 'modeBobs27',
         catch40: 'modeCatch40',
@@ -2235,7 +2455,7 @@
       const usesSingleSelector = mode === 'fisso';
       const usesDoubleSelector = ['doppia', 'doppia_ritmo', 'doppia_pausa'].includes(mode);
       const usesP10m1Options = mode === 'piu_dieci_meno_uno';
-      const usesVoleeCard = ['fisso', 'scambio', 'doppia', 'doppia_ritmo', 'doppia_pausa'].includes(mode);
+      const usesVoleeCard = ['fisso', 'scambio', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'bull_cigno'].includes(mode);
       const usesAttemptsCard = ['piu_dieci_meno_uno', 'checkout121', 'checkout170'].includes(mode);
 
       document.getElementById('singleSectorCard').classList.toggle('hidden', !usesSingleSelector);
@@ -2247,6 +2467,12 @@
       document.getElementById('darts100OptionsCard').classList.toggle('hidden', mode !== 'darts100');
       document.getElementById('catch40OptionsCard').classList.toggle('hidden', mode !== 'catch40');
       document.getElementById('p1000OptionsCard').classList.toggle('hidden', mode !== 'punti1000');
+
+      if (mode === 'bull_cigno') {
+        totalVolees = 10;
+        document.getElementById('customVoleesInput').value = '';
+        document.querySelectorAll('#voleeCard .pill-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+      }
     };
 
     // Parametri selettori
@@ -2592,6 +2818,9 @@
       jdcIndex = 0;
       jdcScore = 0;
       checkoutAttemptsDone = 0;
+      bullCignoScore = 0;
+      bullCignoPhase = 'bull';
+      bullCignoDouble = null;
       checkoutHitsCount = 0;
 
       // Reset 1000 punti a tempo
@@ -2621,6 +2850,7 @@
         doppia_ritmo: `DOPPIA A RITMO (${selectedDouble})`,
         doppia_pausa: `DOPPIA CON PAUSA (${selectedDouble})`,
         piu_dieci_meno_uno: '+ 10 - 1',
+        bull_cigno: `BULL CIGNO (${totalVolees} GIRI · ${totalVolees * 3} FR.)`,
         atc: `ATC (${atcVariant.toUpperCase()})`,
         bobs27: "BOB'S 27",
         catch40: 'CATCH 40',
@@ -2634,7 +2864,7 @@
 
       const allPads = [
         'padValutazioneScambio', 'padFisso', 'padScambio', 'pad1000Punti', 'padDoppiaPrimaFuori', 'padDoppia',
-        'padPiuDieciMenoUno', 'padAtc', 'padBobs27', 'padCatch40', 'padCheckoutDrill',
+        'padPiuDieciMenoUno', 'padBullCigno', 'padAtc', 'padBobs27', 'padCatch40', 'padCheckoutDrill',
         'padJdc', 'padDarts100', 'padX01Keypad'
       ];
       allPads.forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -2656,6 +2886,7 @@
       else if (selectedMode === 'doppia') document.getElementById('padDoppiaPrimaFuori').classList.remove('hidden');
       else if (['doppia_ritmo', 'doppia_pausa'].includes(selectedMode)) document.getElementById('padDoppia').classList.remove('hidden');
       else if (selectedMode === 'piu_dieci_meno_uno') document.getElementById('padPiuDieciMenoUno').classList.remove('hidden');
+      else if (selectedMode === 'bull_cigno') document.getElementById('padBullCigno').classList.remove('hidden');
       else if (selectedMode === 'atc') document.getElementById('padAtc').classList.remove('hidden');
       else if (selectedMode === 'bobs27') document.getElementById('padBobs27').classList.remove('hidden');
       else if (selectedMode === 'catch40') document.getElementById('padCatch40').classList.remove('hidden');
@@ -3316,9 +3547,44 @@
       updateGameUI();
     }
 
+    // BULL CIGNO: Bull +25, Double Bull +50, Out -> doppia random per rientrare
+    window.recordBullCigno = function(outcome) {
+      if (selectedMode !== 'bull_cigno') return;
+      const snapshot = { score: bullCignoScore, phase: bullCignoPhase, dbl: bullCignoDouble };
+      let pts = 0;
+      if (bullCignoPhase === 'bull') {
+        if (outcome === 'bull') { pts = 25; bullCignoScore += 25; }
+        else if (outcome === 'double_bull') { pts = 50; bullCignoScore += 50; }
+        else if (outcome === 'out') {
+          bullCignoPhase = 'double';
+          bullCignoDouble = Math.floor(Math.random() * 20) + 1;
+        } else return;
+      } else {
+        if (outcome === 'doppia_in') {
+          bullCignoPhase = 'bull';
+          bullCignoDouble = null;
+        } else if (outcome === 'doppia_out') {
+          // La doppia random resta la stessa finche' non viene colpita:
+          // una nuova doppia viene randomizzata solo al prossimo Out dal Bull.
+          bullCignoScore = Math.floor(bullCignoScore / 2);
+        } else return;
+      }
+      throwsLog.push({ target: snapshot.phase === 'bull' ? 'BULL' : `D${snapshot.dbl}`, outcome, pts, snapshot });
+      if (throwsLog.length >= totalVolees * 3) {
+        finishGame();
+        return;
+      }
+      updateGameUI();
+    };
+
     window.undoLastThrow = function() {
       if (throwsLog.length === 0) return;
-      throwsLog.pop();
+      const popped = throwsLog.pop();
+      if (selectedMode === 'bull_cigno' && popped.snapshot) {
+        bullCignoScore = popped.snapshot.score;
+        bullCignoPhase = popped.snapshot.phase;
+        bullCignoDouble = popped.snapshot.dbl;
+      }
 
       if (selectedMode === 'scambio') {
         clearScambioAlert();
@@ -3434,6 +3700,14 @@
         document.getElementById('statVolee').textContent = `${Math.min(dartsThrown + 1, totalAttempts)} / ${totalAttempts}`;
         document.getElementById('statPoints').textContent = currentTotalScore;
         document.getElementById('statAvg').textContent = throwsLog.filter(t => t.outcome === 'hit').length;
+      } else if (selectedMode === 'bull_cigno') {
+        const effCurVolee = Math.min(Math.floor(dartsThrown / 3) + 1, totalVolees);
+        document.getElementById('lblStat1').textContent = 'Giro';
+        document.getElementById('lblStat2').textContent = 'Punteggio';
+        document.getElementById('lblStat3').textContent = 'Frecce';
+        document.getElementById('statVolee').textContent = `${effCurVolee} / ${totalVolees}`;
+        document.getElementById('statPoints').textContent = bullCignoScore;
+        document.getElementById('statAvg').textContent = `${dartsThrown} / ${totalVolees * 3}`;
       } else if (selectedMode === 'atc') {
         document.getElementById('lblStat1').textContent = 'Frecce Tirate';
         document.getElementById('lblStat2').textContent = 'Colpiti';
@@ -3566,6 +3840,18 @@
       } else if (selectedMode === 'piu_dieci_meno_uno') {
         document.getElementById('targetSubtitle').textContent = `+ 10 - 1 · PARTENZA DA ${p10m1StartScore}`;
         document.getElementById('targetDisplay').textContent = p10m1StartScore + totalPts;
+      } else if (selectedMode === 'bull_cigno') {
+        if (bullCignoPhase === 'bull') {
+          document.getElementById('targetSubtitle').textContent = '🦢 BULL CIGNO — TIRA SUL BULL';
+          document.getElementById('targetDisplay').textContent = 'BULL';
+        } else {
+          document.getElementById('targetSubtitle').textContent = 'OUT! CENTRA LA DOPPIA PER RIENTRARE SUL BULL';
+          document.getElementById('targetDisplay').textContent = `D${bullCignoDouble}`;
+          document.getElementById('lblBullCignoIn').textContent = `D${bullCignoDouble} presa · torni al Bull`;
+          document.getElementById('lblBullCignoOut').textContent = `D${bullCignoDouble} mancata · punteggio dimezzato`;
+        }
+        document.getElementById('bullCignoBullPad').classList.toggle('hidden', bullCignoPhase !== 'bull');
+        document.getElementById('bullCignoDoublePad').classList.toggle('hidden', bullCignoPhase !== 'double');
       } else if (selectedMode === 'atc') {
         document.getElementById('targetSubtitle').textContent = `AROUND THE CLOCK (${atcVariant.toUpperCase()})`;
         document.getElementById('targetDisplay').textContent = currentTarget;
@@ -4064,6 +4350,28 @@
         adviceBox.innerHTML = `Punteggio finale <strong>+ 10 - 1</strong> (partenza da <strong>${p10m1StartScore}</strong>): <strong>${finalScore} punti</strong> (variazione ${deltaPts >= 0 ? '+' : ''}${deltaPts} pt · ${hits} centri su ${throwsLog.length} tentativi).`;
         plainAdvice = `+10 -1 (start ${p10m1StartScore}): Finale ${finalScore} pt (${hitPct}%)`;
         summaryLine = `Finale ${finalScore} pt (start ${p10m1StartScore}) · ${hitPct}%`;
+      } else if (selectedMode === 'bull_cigno') {
+        const bullHits = throwsLog.filter(t => t.outcome === 'bull').length;
+        const doubleBullHits = throwsLog.filter(t => t.outcome === 'double_bull').length;
+        const outCount = throwsLog.filter(t => t.outcome === 'out').length;
+        const halvedCount = throwsLog.filter(t => t.outcome === 'doppia_out').length;
+        const bullDarts = bullHits + doubleBullHits + outCount;
+        const bullPct = bullDarts > 0 ? Math.round(((bullHits + doubleBullHits) / bullDarts) * 100) : 0;
+        modeTitle = `BULL CIGNO (${totalVolees} GIRI · ${totalVolees * 3} FR.)`;
+        document.getElementById('sumLbl1').textContent = 'Punteggio Finale';
+        document.getElementById('sumLbl2').textContent = '% Bull';
+        document.getElementById('sumLbl3').textContent = 'Double Bull';
+        sumPointsVal = bullCignoScore;
+        sumAvgVal = `${bullPct}%`;
+        sumTriplesVal = doubleBullHits;
+        structuredMetrics = { baseLabel: 'Bull Cigno', doublePct: bullPct, avg3: parseFloat((bullCignoScore / Math.max(1, totalVolees)).toFixed(1)) };
+        segments = [
+          { label: `Bull centrati (${bullHits + doubleBullHits}/${bullDarts})`, pct: bullPct, color: 'var(--green)' },
+          { label: `Double Bull (${doubleBullHits})`, pct: bullDarts > 0 ? Math.round((doubleBullHits / bullDarts) * 100) : 0, color: 'var(--amber)' }
+        ];
+        adviceBox.innerHTML = `<strong>🦢 Bull Cigno:</strong> punteggio finale <strong>${bullCignoScore} pt</strong> in ${totalVolees * 3} frecce · Bull ${bullHits} · Double Bull ${doubleBullHits} · Out ${outCount} · dimezzamenti ${halvedCount}.`;
+        plainAdvice = `Bull Cigno: ${bullCignoScore} pt (Bull ${bullHits}, Double Bull ${doubleBullHits}, Out ${outCount}, dimezzamenti ${halvedCount})`;
+        summaryLine = `${bullCignoScore} pt · Bull ${bullHits} · DBull ${doubleBullHits} · Out ${outCount}`;
       } else if (selectedMode === 'x01_bot') {
         const uAvg = x01UserDarts > 0 ? ((x01UserScored / x01UserDarts) * 3).toFixed(1) : '0.0';
         const uF9 = x01First9Darts > 0 ? ((x01First9Points / x01First9Darts) * 3).toFixed(1) : '0.0';
@@ -4286,6 +4594,7 @@
       { key: 'doppia_ritmo', label: 'Doppia a ritmo' },
       { key: 'doppia_pausa', label: 'Doppia con pausa' },
       { key: 'piu_dieci_meno_uno', label: '+ 10 - 1' },
+      { key: 'bull_cigno', label: 'Bull Cigno' },
       { key: 'catch40', label: 'Catch 40' },
       { key: 'bobs27', label: "Bob's 27" }
     ];
