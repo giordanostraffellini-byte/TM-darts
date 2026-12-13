@@ -1482,6 +1482,12 @@
               <span class="choice-tag">20 chiusure casuali · dichiara la route, poi tira</span>
             </div>
           </div>
+          <div class="mode-grid-top" style="grid-template-columns: 1fr;">
+            <div role="button" tabindex="0" class="choice-btn" id="modeQuizSetup" onclick="selectMode('quiz_setup')">
+              <span>🧩 Quiz Setup</span>
+              <span class="choice-tag">Tabelle Andrea Micheletti · 10 manche · scegli il bersaglio giusto e chiudi</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1945,6 +1951,11 @@
         <div id="cricketBoard"></div>
         <div id="cricketStatus" style="text-align:center; font-weight:800; margin:8px 0; font-size:0.85rem;"></div>
         <div id="padCricket"></div>
+      </div>
+
+      <div id="padQuizSetup" class="hidden">
+        <div id="quizInfo" style="text-align:center; font-weight:800; margin-bottom:8px; line-height:1.5;"></div>
+        <div id="quizOptions"></div>
       </div>
 
       <!-- TASTIERINO 1: VALUTAZIONE DELLO SCAMBIO (30 frecce) -->
@@ -2924,7 +2935,7 @@
         document.getElementById('subCatChiusure')?.classList.remove('active-amber');
         document.getElementById('customGroupPower')?.classList.remove('hidden');
         document.getElementById('customGroupChiusure')?.classList.add('hidden');
-      } else if (['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno', 'route_trainer'].includes(mode)) {
+      } else if (['doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno', 'route_trainer', 'quiz_setup'].includes(mode)) {
         document.getElementById('subCatPower')?.classList.remove('active');
         document.getElementById('subCatChiusure')?.classList.add('active-amber');
         document.getElementById('customGroupPower')?.classList.add('hidden');
@@ -2952,7 +2963,8 @@
         doubles420: 'modeDoubles420',
         halve_it: 'modeHalveIt',
         shanghai: 'modeShanghai',
-        route_trainer: 'modeRouteTrainer'
+        route_trainer: 'modeRouteTrainer',
+        quiz_setup: 'modeQuizSetup'
       };
 
       Object.values(modeMap).forEach(id => {
@@ -3417,14 +3429,15 @@
         shanghai: 'SHANGHAI 10–20',
         route_trainer: `🧭 ROUTE TRAINER (${routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`,
         x01_bot: botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel}` : `${x01StartScore} SOLO`,
-        cricket_bot: `🏏 CRICKET VS BOT LIV.${botLevel}`
+        cricket_bot: `🏏 CRICKET VS BOT LIV.${botLevel}`,
+        quiz_setup: '🧩 QUIZ SETUP (10 MANCHE)'
       };
       document.getElementById('headerBadge').textContent = badgeTitles[selectedMode] || 'ALLENAMENTO';
 
       const allPads = [
         'padValutazioneScambio', 'padFisso', 'padScambio', 'pad1000Punti', 'padDoppiaPrimaFuori', 'padDoppia',
         'padPiuDieciMenoUno', 'padBullCigno', 'padPowerBottoneBull', 'padAtc', 'padBobs27', 'padCatch40', 'padCheckoutDrill',
-        'padJdc', 'padDarts100', 'padDoubles420', 'padHalveIt', 'padShanghai', 'padRouteTrainer', 'padX01Keypad'
+        'padJdc', 'padDarts100', 'padDoubles420', 'padHalveIt', 'padShanghai', 'padRouteTrainer', 'padX01Keypad', 'padQuizSetup'
       ];
       allPads.forEach(id => document.getElementById(id).classList.add('hidden'));
 
@@ -3465,6 +3478,7 @@
       else if (selectedMode === 'halve_it') document.getElementById('padHalveIt').classList.remove('hidden');
       else if (selectedMode === 'shanghai') document.getElementById('padShanghai').classList.remove('hidden');
       else if (selectedMode === 'route_trainer') document.getElementById('padRouteTrainer').classList.remove('hidden');
+      else if (selectedMode === 'quiz_setup') { document.getElementById('padQuizSetup').classList.remove('hidden'); quizStart(); }
       else if (selectedMode === 'x01_bot') {
         document.getElementById('padX01Keypad').classList.remove('hidden');
         document.getElementById('x01BotName').textContent = botLevel > 0 ? `BOT LIV.${botLevel}` : 'SOLO';
@@ -4927,6 +4941,8 @@
             <button type="button" class="hit-btn btn-fuori" onclick="recordRouteTrainer('bust')">BUST</button>`;
           wrap.innerHTML = html;
         }
+      } else if (selectedMode === 'quiz_setup') {
+        renderQuiz();
       } else if (selectedMode === 'cricket_bot') {
         renderCricket();
       } else if (selectedMode === 'x01_bot') {
@@ -5228,6 +5244,155 @@
         event.target.value = '';
       };
       reader.readAsText(file);
+    };
+
+    // ===== QUIZ SETUP (tabelle Andrea Micheletti) =====
+    const QUIZ_TABLE_3 = {
+      302: [['18','T20','T20'],['T18','18','T20'],['T18','T18','T18']],
+      303: [['19','T20','T20'],['19','T19','T19'],['19','T19','T20'],['T19','19','T20'],['T19','T19','19']],
+      304: [['20','T20','T20']],
+      305: [['18','T20','T20'],['18','T20','T19'],['T18','T18','T18']],
+      306: [['19','T20','T20'],['19','T19','T20'],['T19','19','T20'],['T19','T19','BULL']],
+      307: [['20','T20','T20'],['20','T19','T20']],
+      308: [['18','T20','T20'],['T18','T18','T18']],
+      309: [['19','T20','T20'],['19','T25','T20'],['19','T25','T19'],['T19','T20','25']]
+    };
+    const QUIZ_TABLE_2 = {
+      250: [['20','T20'],['T20','20']], 249: [['19','T20'],['T19','BULL']],
+      248: [['18','T20'],['T18','T18'],['T18','T20'],['T18','T19']],
+      247: [['20','T20'],['20','T19'],['T20','20']],
+      246: [['19','T19'],['19','T20'],['T19','19']],
+      245: [['18','T20'],['18','T19'],['T18','T18'],['T18','T19'],['T18','T20']],
+      244: [['20','T20'],['20','T19'],['T20','20']],
+      243: [['19','T19'],['19','T20'],['T19','19']],
+      242: [['18','T20'],['18','T19'],['T18','18']],
+      241: [['20','T20']]
+    };
+    const QUIZ_TABLE_1 = { 195:'BULL', 192:'BULL', 190:'20', 187:'20', 184:'20', 181:'20',
+                           189:'19', 186:'19', 183:'19', 179:'19', 188:'18', 185:'18', 182:'18' };
+    const QUIZ_BOGEY = [159,162,163,165,166,168,169];
+    let quiz = null;
+    function quizTokenValue(tok) {
+      if (tok === 'BULL' || tok === '25') return 25;
+      if (tok === 'DBULL') return 50;
+      if (tok.startsWith('T')) return parseInt(tok.slice(1)) * 3;
+      if (tok.startsWith('D')) return parseInt(tok.slice(1)) * 2;
+      return parseInt(tok);
+    }
+    function quizNewManche() {
+      const pool = [
+        ...Object.keys(QUIZ_TABLE_3).map(r => ({ start: +r, darts: 3, max: 9, seqs: QUIZ_TABLE_3[r] })),
+        ...Object.keys(QUIZ_TABLE_2).map(r => ({ start: +r, darts: 2, max: 8, seqs: QUIZ_TABLE_2[r] })),
+        ...Object.keys(QUIZ_TABLE_1).map(r => ({ start: +r, darts: 1, max: 7, seqs: [[QUIZ_TABLE_1[r]]] }))
+      ];
+      const entry = pool[Math.floor(Math.random() * pool.length)];
+      quiz.remaining = entry.start; quiz.maxDarts = entry.max; quiz.used = 0;
+      quiz.entry = entry; quiz.phase = 'quiz'; quiz.message = '';
+      const correct = [...new Set(entry.seqs.map(seq => seq[0]))];
+      quiz.correct = correct;
+      const distractors = ['20','T20','19','T19','18','T18','BULL'].filter(t => !correct.includes(t));
+      const options = [...correct];
+      while (options.length < Math.min(4, correct.length + 3) && distractors.length) {
+        options.push(distractors.splice(Math.floor(Math.random() * distractors.length), 1)[0]);
+      }
+      quiz.options = options.sort(() => Math.random() - 0.5);
+    }
+    function quizStart() {
+      quiz = { manche: 1, score: 0, wins: 0, quizCorrect: 0, over: false };
+      quizNewManche(); renderQuiz();
+    }
+    function renderQuiz() {
+      if (!quiz) return;
+      document.getElementById('targetSubtitle').textContent =
+        `🧩 QUIZ SETUP · MANCHE ${Math.min(quiz.manche,10)}/10 · PUNTI ${quiz.score}`;
+      document.getElementById('targetDisplay').textContent = quiz.over ? '🏁' : quiz.remaining;
+      const info = document.getElementById('quizInfo');
+      const opts = document.getElementById('quizOptions');
+      if (quiz.over) {
+        info.innerHTML = `Sessione finita: <strong>${quiz.score} punti</strong> · manche vinte ${quiz.wins}/10 · quiz giusti ${quiz.quizCorrect}/10`;
+        opts.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="backToMenu()">🏠 Torna al Menu Principale</button>`;
+        return;
+      }
+      const left = quiz.maxDarts - quiz.used;
+      if (quiz.phase === 'quiz') {
+        info.innerHTML = `Resto <strong>${quiz.remaining}</strong> con <strong>${quiz.entry.darts} ${quiz.entry.darts === 1 ? 'freccia' : 'frecce'}</strong> in mano.<br>Cosa tiri? (max ${quiz.maxDarts} frecce per chiudere)`;
+        opts.innerHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">` +
+          quiz.options.map(tok => `<button type="button" class="hit-btn ${tok.startsWith('T') ? 'btn-triplo' : 'btn-sopra'}" onclick="quizAnswer('${tok}')">${tok}<span>${quizTokenValue(tok)} pt se colpito</span></button>`).join('') + `</div>`;
+      } else {
+        info.innerHTML = `${quiz.message ? quiz.message + '<br>' : ''}Resto <strong>${quiz.remaining}</strong> · frecce rimaste <strong>${left}</strong><br>Dichiara cosa hai colpito:`;
+        const mult = quiz.mult || 'S';
+        const multBtn = (m, label) => `<button type="button" class="hit-btn ${mult === m ? 'btn-triplo' : 'btn-neutral'}" style="padding:12px 2px;" onclick="quizSetMult('${m}')">${label}</button>`;
+        const numbers = Array.from({length:20},(_,i)=>20-i).map(n =>
+          `<button type="button" class="hit-btn btn-sopra" style="padding:12px 2px; font-size:1rem;" onclick="quizDeclareNumber(${n})">${n}</button>`).join('');
+        opts.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px;">
+            ${multBtn('S','SINGOLO')}${multBtn('D','DOPPIO')}${multBtn('T','TRIPLO')}
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:7px;">${numbers}</div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px;">
+            <button type="button" class="hit-btn btn-triplo" style="padding:12px 2px;" onclick="quizDeclare('BULL')">BULL 25</button>
+            <button type="button" class="hit-btn btn-fuori" style="padding:12px 2px;" onclick="quizDeclare('DBULL')">DBULL 50</button>
+            <button type="button" class="hit-btn btn-neutral" style="padding:12px 2px;" onclick="quizDeclare('FUORI')">FUORI 0</button>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:8px;">Esempio resto 5: SINGOLO → 1, poi DOPPIO → 2 per chiudere.</div>`;
+      }
+    }
+    function quizApplyHit(tok) {
+      const value = tok === 'FUORI' ? 0 : quizTokenValue(tok);
+      const isDouble = tok.startsWith('D') && tok !== 'DBULL' || tok === 'DBULL';
+      quiz.used++;
+      const next = quiz.remaining - value;
+      if (next === 0 && isDouble) return quizMancheEnd(true, `🏆 Chiuso con ${tok}!`);
+      if (next <= 1) { quiz.message = `⚠️ Bust con ${tok}: resto invariato a ${quiz.remaining}.`; return quizAfterDart(); }
+      quiz.remaining = next;
+      quiz.message = `${tok} colpito: resto ${next}.`;
+      return quizAfterDart();
+    }
+    function quizAfterDart() {
+      const left = quiz.maxDarts - quiz.used;
+      if (QUIZ_BOGEY.includes(quiz.remaining) && left <= 3) return quizMancheEnd(false, `❌ Resto ${quiz.remaining}: numero bogey, non chiudibile con ${left} frecce.`);
+      if (left <= 0) return quizMancheEnd(false, `❌ Frecce finite a resto ${quiz.remaining}.`);
+      quiz.phase = 'declare'; renderQuiz();
+    }
+    function quizMancheEnd(won, text) {
+      if (won) { quiz.wins++; quiz.score += 10 + (quiz.maxDarts - quiz.used); showX01Celebration('🏆 CHIUSA!', 900); }
+      quiz.message = text;
+      if (quiz.manche >= 10) {
+        quiz.over = true;
+        saveSessionToArchive({
+          id: Date.now(), date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          timestamp: Date.now(), mode: 'quiz_setup', title: '🧩 QUIZ SETUP',
+          summary: `${quiz.score} pt · manche vinte ${quiz.wins}/10 · quiz giusti ${quiz.quizCorrect}/10`,
+          metrics: { quizScore: quiz.score, mancheWins: quiz.wins, quizCorrect: quiz.quizCorrect }
+        });
+        renderQuiz(); return;
+      }
+      quiz.phase = 'between';
+      document.getElementById('quizInfo').innerHTML = `${text}<br>Manche ${quiz.manche}/10 finita · punti ${quiz.score}`;
+      document.getElementById('quizOptions').innerHTML =
+        `<button type="button" class="btn-primary" style="width:100%;" onclick="quizNextManche()">➡️ Manche ${quiz.manche + 1}/10</button>`;
+      document.getElementById('targetDisplay').textContent = quiz.remaining;
+    }
+    window.quizNextManche = function() { quiz.manche++; quizNewManche(); renderQuiz(); };
+    window.quizAnswer = function(tok) {
+      if (!quiz || quiz.phase !== 'quiz') return;
+      const right = quiz.correct.includes(tok);
+      if (right) { quiz.quizCorrect++; quiz.score += 5; quiz.message = `✅ Giusto: ${tok} (+5 pt).`; }
+      else {
+        const seq = quiz.entry.seqs[0].join(' → ');
+        quiz.message = `❌ Secondo tabella: ${quiz.correct.join(' oppure ')} (es. ${seq}). La manche prosegue dalla tua scelta ${tok}.`;
+      }
+      quiz.phase = 'declare';
+      quizApplyHit(tok);
+    };
+    window.quizSetMult = function(m) { if (quiz) { quiz.mult = m; renderQuiz(); } };
+    window.quizDeclareNumber = function(n) {
+      const m = quiz.mult || 'S';
+      quizDeclare(m === 'S' ? String(n) : m + n);
+    };
+    window.quizDeclare = function(tok) {
+      if (!quiz || quiz.phase !== 'declare') return;
+      quizApplyHit(tok);
     };
 
     window.selectVsStrategy = function(strategy, btn) {
