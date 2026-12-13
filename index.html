@@ -1507,15 +1507,15 @@
         <div class="mode-grid" style="margin-bottom: 12px;">
           <button type="button" class="choice-btn active" id="presetBtn1" onclick="applyRoutinePreset(1)">
             1. Routine Classica Ture
-            <small>Valutazione Scambio (30 fr.) → Doppia prima fuori (D20) → 501 Vs Bot Liv.6</small>
+            <small>Valutazione Martello 20 → Doppia prima fuori (D20) → 501 Vs Bot Liv.6</small>
           </button>
           <button type="button" class="choice-btn" id="presetBtn2" onclick="applyRoutinePreset(2)">
-            2. Routine Dinamica &amp; Ritmo
-            <small>Scambio obbligatorio (15 giri) → Doppia a ritmo (D16) → 501 Vs Bot Liv.7</small>
+            2. Routine Strategie
+            <small>Valutazione Rotazione → Route Trainer → Cricket Vs Bot Liv.6</small>
           </button>
           <button type="button" class="choice-btn" id="presetBtn3" onclick="applyRoutinePreset(3)">
-            3. Routine Pro &amp; Chiusure
-            <small>Alto basso sul settore 20 (20 giri) → Catch 40 → 501 Vs Bot Liv.8</small>
+            3. Routine Chiusure Pro
+            <small>Power Bottone Bull → 420 Doubles Ladder → 501 Vs Bot Liv.8</small>
           </button>
         </div>
 
@@ -1526,6 +1526,7 @@
         <div class="routine-inline-row" style="margin-bottom: 8px;">
           <select id="rtPowerMode" class="vs-select" onchange="updateRoutineStepOptions()">
             <option value="valutazione_scambio">Valutazione dello Scambio (30 fr.)</option>
+            <option value="power_bottone_bull">🐂 Power Bottone Bull (12 fr.)</option>
             <option value="fisso">Alto basso sul settore</option>
             <option value="scambio">Scambio obbligatorio</option>
             <option value="darts100">100 Frecce</option>
@@ -1542,13 +1543,20 @@
             <option value="doppia_pausa">Doppia con pausa</option>
             <option value="piu_dieci_meno_uno">+ 10 - 1</option>
             <option value="catch40">Catch 40</option>
+            <option value="route_trainer">🧭 Route Trainer Checkout</option>
+            <option value="doubles420">420 Doubles Ladder</option>
+            <option value="bull_cigno">🦢 Bull Cigno</option>
             <option value="bobs27">Bob's 27</option>
           </select>
           <select id="rtDoubleParam" class="vs-select"></select>
         </div>
 
-        <div style="font-size: 0.74rem; font-weight: 800; color: var(--blue); margin-bottom: 4px;">STEP 3 · PARTITA X01</div>
+        <div style="font-size: 0.74rem; font-weight: 800; color: var(--blue); margin-bottom: 4px;">STEP 3 · PARTITA VS BOT</div>
         <div class="routine-inline-row" style="margin-bottom: 10px;">
+          <select id="rtMatchGame" class="vs-select">
+            <option value="x01" selected>🎯 X01</option>
+            <option value="cricket">🏏 Cricket</option>
+          </select>
           <select id="rtMatchScore" class="vs-select">
             <option value="301">301 Double Out</option>
             <option value="501" selected>501 Double Out</option>
@@ -1561,6 +1569,7 @@
             <option value="7">Vs Bot Liv. 7</option>
             <option value="8">Vs Bot Liv. 8</option>
             <option value="9">Vs Bot Liv. 9</option>
+            <option value="10">Vs Bot Liv. 10 PRO</option>
           </select>
         </div>
 
@@ -3043,27 +3052,28 @@
         document.getElementById('routineNameInput').value = 'Routine Classica Ture';
         document.getElementById('rtPowerMode').value = 'valutazione_scambio';
         updateRoutineStepOptions();
+        document.getElementById('rtPowerParam').value = 'martello20';
         document.getElementById('rtDoubleMode').value = 'doppia';
         updateRoutineStepOptions();
+        document.getElementById('rtMatchGame').value = 'x01';
         document.getElementById('rtMatchScore').value = '501';
         document.getElementById('rtMatchBot').value = '6';
       } else if (idx === 2) {
-        document.getElementById('routineNameInput').value = 'Routine Dinamica & Ritmo';
-        document.getElementById('rtPowerMode').value = 'scambio';
+        document.getElementById('routineNameInput').value = 'Routine Strategie';
+        document.getElementById('rtPowerMode').value = 'valutazione_scambio';
         updateRoutineStepOptions();
-        document.getElementById('rtPowerParam').value = '15';
-        document.getElementById('rtDoubleMode').value = 'doppia_ritmo';
+        document.getElementById('rtPowerParam').value = 'rotazione';
+        document.getElementById('rtDoubleMode').value = 'route_trainer';
         updateRoutineStepOptions();
-        document.getElementById('rtDoubleParam').value = 'D16_15';
-        document.getElementById('rtMatchScore').value = '501';
-        document.getElementById('rtMatchBot').value = '7';
+        document.getElementById('rtMatchGame').value = 'cricket';
+        document.getElementById('rtMatchBot').value = '6';
       } else if (idx === 3) {
-        document.getElementById('routineNameInput').value = 'Routine Pro & Chiusure';
-        document.getElementById('rtPowerMode').value = 'fisso';
+        document.getElementById('routineNameInput').value = 'Routine Chiusure Pro';
+        document.getElementById('rtPowerMode').value = 'power_bottone_bull';
         updateRoutineStepOptions();
-        document.getElementById('rtPowerParam').value = '20_20';
-        document.getElementById('rtDoubleMode').value = 'catch40';
+        document.getElementById('rtDoubleMode').value = 'doubles420';
         updateRoutineStepOptions();
+        document.getElementById('rtMatchGame').value = 'x01';
         document.getElementById('rtMatchScore').value = '501';
         document.getElementById('rtMatchBot').value = '8';
       }
@@ -3074,7 +3084,12 @@
       const pParam = document.getElementById('rtPowerParam');
       if (pParam) {
         if (pMode === 'valutazione_scambio') {
-          pParam.innerHTML = `<option value="30" selected>Standard 30 frecce (10 giri)</option>`;
+          pParam.innerHTML = `
+            <option value="martello20" selected>🔨 Martello 20</option>
+            <option value="scambia_non_triplo">🔄 Scambia se non triplo</option>
+            <option value="rotazione">🎡 Rotazione 20-19-18</option>`;
+        } else if (pMode === 'power_bottone_bull') {
+          pParam.innerHTML = `<option value="std" selected>12 frecce · obiettivo 360</option>`;
         } else if (pMode === 'fisso') {
           pParam.innerHTML = `
             <option value="20_10">Settore 20 · 10 giri</option>
@@ -3107,6 +3122,14 @@
             <option value="D16_15">D16 · 15 giri</option>
             <option value="D18_15">D18 · 15 giri</option>
           `;
+        } else if (dMode === 'route_trainer') {
+          dParam.innerHTML = `
+            <option value="mista" selected>Fascia mista</option>
+            <option value="41-60">41–60</option>
+            <option value="61-80">61–80</option>
+            <option value="81-100">81–100</option>
+            <option value="101-130">101–130</option>
+            <option value="131-170">131–170</option>`;
         } else if (dMode === 'piu_dieci_meno_uno') {
           dParam.innerHTML = `<option value="15" selected>15 tentativi</option><option value="20">20 tentativi</option>`;
         } else {
@@ -3121,6 +3144,7 @@
       const pParam = document.getElementById('rtPowerParam').value;
       const dMode = document.getElementById('rtDoubleMode').value;
       const dParam = document.getElementById('rtDoubleParam').value;
+      const mGame = document.getElementById('rtMatchGame').value;
       const mScore = parseInt(document.getElementById('rtMatchScore').value, 10);
       const mBot = parseInt(document.getElementById('rtMatchBot').value, 10);
 
@@ -3130,7 +3154,7 @@
         steps: [
           { type: 'power', mode: pMode, param: pParam, label: 'STEP 1/3 · POWER SCORING' },
           { type: 'double', mode: dMode, param: dParam, label: 'STEP 2/3 · DOPPIA' },
-          { type: 'match', mode: 'x01_bot', score: mScore, bot: mBot, label: 'STEP 3/3 · PARTITA X01' }
+          { type: 'match', mode: mGame === 'cricket' ? 'cricket_bot' : 'x01_bot', score: mScore, bot: mBot, label: mGame === 'cricket' ? 'STEP 3/3 · CRICKET VS BOT' : 'STEP 3/3 · PARTITA X01' }
         ],
         results: []
       };
@@ -3141,7 +3165,9 @@
       const step = activeRoutine.steps[activeRoutine.stepIndex];
       selectedMode = step.mode;
       if (step.type === 'power') {
-        if (step.mode === 'fisso') {
+        if (step.mode === 'valutazione_scambio') {
+          vsStrategy = step.param || 'martello20';
+        } else if (step.mode === 'fisso') {
           const [sec, vol] = step.param.split('_').map(Number);
           selectedSingleSector = sec || 20;
           totalVolees = vol || 15;
@@ -3157,10 +3183,15 @@
           totalVolees = parseInt(vol, 10) || 15;
         } else if (step.mode === 'piu_dieci_meno_uno') {
           totalAttempts = parseInt(step.param, 10) || 15;
+        } else if (step.mode === 'route_trainer') {
+          routeBand = step.param || 'mista';
+        } else if (step.mode === 'bull_cigno') {
+          totalVolees = 10;
         }
       } else if (step.type === 'match') {
         x01StartScore = step.score;
         botLevel = step.bot;
+        botGame = step.mode === 'cricket_bot' ? 'cricket' : 'x01';
       }
       startGame();
     }
@@ -4972,6 +5003,23 @@
                    mpr: cricket.userDarts ? parseFloat((cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2)) : null }
       });
       renderCricket();
+      if (activeRoutine && activeRoutine.stepIndex === activeRoutine.steps.length - 1) {
+        const mpr = cricket.userDarts ? parseFloat((cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2)) : null;
+        activeRoutine.results.push({ stepLabel: 'STEP 3/3 · CRICKET', modeTitle: 'CRICKET VS BOT',
+          metrics: { mpr }, summaryLine: `Cricket ${w === 'user' ? 'vinto' : 'perso'} ${cricket.userPts}-${cricket.botPts} pt · MPR ${mpr ?? '—'}` });
+        const rPower = activeRoutine.results[0]?.metrics || {};
+        const rDbl = activeRoutine.results[1]?.metrics || {};
+        const irs = Math.round(Math.min(rPower.avg3 ?? 50, 100) * 0.4 + Math.min(rDbl.doublePct ?? rDbl.closedPct ?? 30, 100) * 0.3 + Math.min(mpr ? mpr * 25 : 50, 100) * 0.3);
+        document.getElementById('cricketStatus').innerHTML =
+          `🏋️ SESSIONE COMPLETA: ${activeRoutine.name}<br>• Step 1: ${activeRoutine.results[0]?.summaryLine || '-'}<br>• Step 2: ${activeRoutine.results[1]?.summaryLine || '-'}<br>• Step 3: ${activeRoutine.results[2]?.summaryLine || '-'}<br><strong>Indice Rendimento Sessione (IRS): ${irs}/100</strong>`;
+        saveSessionToArchive({
+          id: Date.now() + 1, date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          timestamp: Date.now(), mode: 'routine_3step', title: `🏋️ ${activeRoutine.name}`,
+          summary: `IRS ${irs} · Cricket MPR ${mpr ?? '-'}`,
+          metrics: { isRoutine: true, routineName: activeRoutine.name, irsScore: irs, powerAvg: rPower.avg3 ?? null, doublePct: rDbl.doublePct ?? null, matchAvg: null, cricketMpr: mpr }
+        });
+        activeRoutine = null;
+      }
       return true;
     }
     window.recordCricket = function(number, mult) {
@@ -5837,7 +5885,10 @@
           const rPower = activeRoutine.results[0]?.metrics || {};
           const rDbl = activeRoutine.results[1]?.metrics || {};
           const rMatch = activeRoutine.results[2]?.metrics || {};
-          const irs = Math.round(((rMatch.avg3 || rPower.avg3 || 40) * 0.6) + ((rDbl.doublePct || 20) * 0.4));
+          const powerScore = Math.min(rPower.avg3 ?? 50, 100);
+          const doubleScore = Math.min(rDbl.doublePct ?? rDbl.closedPct ?? 30, 100);
+          const matchScore = Math.min(rMatch.avg3 ?? (rMatch.mpr ? rMatch.mpr * 25 : 50), 100);
+          const irs = Math.round(powerScore * 0.4 + doubleScore * 0.3 + matchScore * 0.3);
 
           adviceBox.innerHTML += `
             <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
@@ -5845,7 +5896,7 @@
               • Step 1: ${activeRoutine.results[0]?.summaryLine || '-'}<br/>
               • Step 2: ${activeRoutine.results[1]?.summaryLine || '-'}<br/>
               • Step 3: ${activeRoutine.results[2]?.summaryLine || '-'}<br/>
-              • <strong>Indice Rendimento Sessione (IRS): ${irs} pt</strong>
+              • <strong>Indice Rendimento Sessione (IRS): ${irs}/100</strong>
             </div>
           `;
 
