@@ -2299,6 +2299,10 @@
             </div>
           </div>
 
+          <div id="x01DoubleTargetRow" style="margin-top:8px;">
+            <div style="font-size:0.75rem; font-weight:800; text-align:center; margin-bottom:6px; color:var(--muted);">Doppia bersaglio (preselezionata)</div>
+            <div id="x01DoubleTargetChips" style="display:grid; grid-template-columns:repeat(6,1fr); gap:5px;"></div>
+          </div>
           <!-- Step 2: Se sì, quante frecce (1 - 3)? -->
           <div id="x01DoubleStep2" class="hidden">
             <div style="font-size: 0.8rem; font-weight: 800; text-align: center; margin-bottom: 7px;">
@@ -2309,6 +2313,24 @@
               <button type="button" class="vs-tactic-btn selected-switch" onclick="confirmX01DoubleDarts(2)">2</button>
               <button type="button" class="vs-tactic-btn selected-switch" onclick="confirmX01DoubleDarts(3)">3</button>
             </div>
+          </div>
+          <button type="button" onclick="toggleX01ManualDoubleSequence()" style="width:100%;margin-top:9px;padding:11px;border-radius:14px;border:2px solid #f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.28),rgba(16,185,129,.18));color:#fff;cursor:pointer;text-align:left;">
+            <span style="display:flex;justify-content:space-between;align-items:center;font-weight:1000;"><span>🎯 Chiusura diversa da quella proposta?</span><span style="background:#f59e0b;color:#111827;border-radius:999px;padding:2px 8px;font-size:.68rem;">SEQUENZA DIVERSA</span></span>
+            <span style="display:block;margin-top:3px;font-size:.78rem;color:#e2e8f0;">Es. <strong>16 · 8 · D4</strong> — scegli freccia per freccia</span>
+          </button>
+          <div id="x01ManualDoublePanel" class="hidden" style="margin-top:8px;background:rgba(255,255,255,.07);border:2px solid rgba(245,158,11,.65);border-radius:16px;padding:12px;">
+            <div style="font-weight:1000;text-align:center;">Come hai tirato le doppie?</div>
+            <div style="font-size:.78rem;color:#cbd5e1;text-align:center;margin:4px 0 10px;">1 · Tocca una freccia &nbsp; 2 · Tocca la doppia &nbsp; 3 · Conferma</div>
+            <div id="x01ManualSequenceCards"></div>
+            <div id="x01ManualSequenceChips" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;"></div>
+            <label style="display:block;font-size:.72rem;font-weight:800;margin-top:9px;">Altra doppia
+              <select id="x01ManualOtherDouble" onchange="chooseX01ManualDouble(this.value)" style="width:100%;padding:10px;border-radius:10px;margin-top:4px;"></select>
+            </label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px;">
+              <button type="button" class="vs-tactic-btn" onclick="presetX01ManualDoubleSequence('same')">Stessa doppia</button>
+              <button type="button" class="vs-tactic-btn" onclick="presetX01ManualDoubleSequence('inside')">Scala dentro</button>
+            </div>
+            <button id="x01ManualSequenceConfirm" type="button" class="vs-tactic-btn selected-switch" style="width:100%;margin-top:8px;padding:12px;font-weight:1000;" onclick="saveX01ManualDoubleSequence()">Usa questa sequenza</button>
           </div>
         </div>
 
@@ -2561,6 +2583,14 @@
     let pendingCheckoutVisitScore = null;
     let pendingCheckoutIsBust = false;
     let pendingCheckoutIsWin = false;
+    let pendingCheckoutAttemptScore = 0;
+    let pendingDoubleTarget = null;
+    let pendingDoubleRemBefore = null;
+    let pendingPossibleDoubles = [];
+    let pendingDoubleSequence = null;
+    let manualDoubleSequence = null;
+    let manualSequenceDraft = [null, null, null];
+    let manualSequenceActiveSlot = 0;
     let x01VisitHistory = [];
     let x01LegResults = [];
     let x01LegUserDarts = 0;
@@ -4038,9 +4068,118 @@
       if (box) box.classList.add('hidden');
       if (step1) step1.classList.remove('hidden');
       if (step2) step2.classList.add('hidden');
+      const seqPanel = document.getElementById('x01ManualDoublePanel');
+      if (seqPanel) seqPanel.classList.add('hidden');
     }
 
+    // Regole logiche: S = resto partenza (<=170), P = punteggio ottenuto.
+    function x01VisitKind(startRem, obtained) {
+      if (obtained === startRem) return 'checkout'; // ultima freccia: D1-D20 o Bull
+      if (obtained > startRem || startRem - obtained === 1) return 'bust'; // effettivo 0
+      return 'missed'; // 3 frecce, inclusi miss da 0
+    }
+    function x01DeducedDouble(remBefore, score, isWin) {
+      if (isWin && remBefore <= 50) return remBefore === 50 ? 'Bull' : (remBefore % 2 === 0 ? 'D' + (remBefore / 2) : 'D16');
+      const remAfter = remBefore - score;
+      if (!isWin && remAfter > 0 && remAfter <= 50) {
+        if (remAfter === 50) return 'Bull';
+        if (remAfter <= 40 && remAfter % 2 === 0) return 'D' + (remAfter / 2);
+        if (remAfter >= 33 && remAfter <= 39) return 'D16';
+        if (remAfter >= 17 && remAfter <= 31) return 'D8';
+        if (remAfter >= 3 && remAfter <= 15) return 'D1';
+        const nextHint = getX01CheckoutHint(remAfter);
+        if (nextHint) return nextHint.split(' · ').pop().trim();
+      }
+      const hint = getX01CheckoutHint(remBefore);
+      if (hint) return hint.split(' · ').pop().trim();
+      if (remAfter === 50) return 'Bull';
+      if (remAfter > 0 && remAfter <= 40 && remAfter % 2 === 0) return 'D' + (remAfter / 2);
+      if (remAfter >= 33 && remAfter <= 39) return 'D16';
+      if (remAfter >= 17 && remAfter <= 31) return 'D8';
+      if (remAfter >= 3 && remAfter <= 15) return 'D1';
+      return 'D20';
+    }
+    function x01NeedsDoubleAsk(remBefore, score, kind) {
+      if (remBefore > 170) return false;
+      if (kind === 'win' || kind === 'bust' || kind === 'noscore') return true;
+      if (remBefore > 100) return x01MatrixAnalysis(remBefore, score).ask;
+      if (remBefore <= 130 && score > 80) return true;
+      if (remBefore >= 100 && remBefore <= 120 && score >= 60) return true;
+      const remAfter = remBefore - score;
+      if (!(remAfter > 0 && remAfter <= 50)) return false;
+      return x01PossibleDoubleTargets(remBefore, score).length > 0;
+    }
+
+    function x01PossibleDoubleTargets(remBefore, score) {
+      const valid = new Set([0, 25, 50]);
+      for (let n = 1; n <= 20; n++) { valid.add(n); valid.add(n * 2); valid.add(n * 3); }
+      const targets = [];
+      const candidates = [];
+      const boardOrder = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+      for (let n = 1; n <= 20; n++) {
+        const i = boardOrder.indexOf(n);
+        const adj = [boardOrder[(i + 19) % 20], boardOrder[(i + 1) % 20]];
+        candidates.push({ label: 'D' + n, value: n * 2,
+          miss: [n, 0, ...adj, ...adj.map(a => a * 2)] });
+      }
+      candidates.push({ label: 'Bull', value: 50, miss: [25, 0, ...Array.from({ length: 20 }, (_, i) => i + 1)] });
+      candidates.forEach(c => {
+        if (c.value > remBefore) return;
+        const beforeNeeded = remBefore - c.value;
+        // Il tentativo in doppia puo' essere freccia 1, 2 o 3:
+        // prima del tentativo il resto deve essere esattamente il valore della doppia.
+        for (const miss of c.miss) {
+          const afterNeeded = score - beforeNeeded - miss;
+          const ok =
+            (beforeNeeded === 0 && [...valid].some(a => valid.has(afterNeeded - a))) ||
+            (valid.has(beforeNeeded) && valid.has(afterNeeded)) ||
+            (afterNeeded === 0 && [...valid].some(a => valid.has(beforeNeeded - a)));
+          if (ok && afterNeeded >= 0) { targets.push(c.label); return; }
+        }
+      });
+      return targets;
+    }
+
+    function x01OrderedDoubleTargets(remBefore, score) {
+      const possible = x01PossibleDoubleTargets(remBefore, score);
+      const priority = [];
+      if (remBefore === 50) priority.push('Bull');
+      if (remBefore <= 40 && remBefore % 2 === 0) priority.push('D' + (remBefore / 2));
+      const hint = getX01CheckoutHint(remBefore);
+      if (hint) priority.push(hint.split(' · ').pop().trim());
+      priority.push('Bull', 'D20', 'D16', 'D18', 'D12', 'D10', 'D8', 'D4');
+      const rest = possible.filter(d => !priority.includes(d))
+        .sort((a, b) => (b === 'Bull' ? 50 : parseInt(b.slice(1), 10) * 2) - (a === 'Bull' ? 50 : parseInt(a.slice(1), 10) * 2));
+      const ordered = [...new Set([...priority.filter(d => possible.includes(d)), ...rest])];
+      if (remBefore <= 130 && score > 80 && !ordered.includes('Bull')) ordered.splice(Math.min(1, ordered.length), 0, 'Bull');
+      if (remBefore >= 100 && remBefore <= 120 && score >= 60 && !ordered.includes('D20')) ordered.splice(Math.min(1, ordered.length), 0, 'D20');
+      return ordered;
+    }
+
+    function renderDoubleTargetChips() {
+      const wrap = document.getElementById('x01DoubleTargetChips');
+      if (!wrap) return;
+      const base = (!pendingCheckoutIsWin && pendingPossibleDoubles.length)
+        ? pendingPossibleDoubles
+        : [pendingDoubleTarget, ...pendingPossibleDoubles];
+      const opts = [...new Set(base.filter(Boolean))].slice(0, 6);
+      wrap.innerHTML = opts.map(d => `<button type="button" onclick="pendingDoubleTarget='${d}'; renderDoubleTargetChips();" style="padding:9px 0; border-radius:10px; font-weight:900; cursor:pointer; border:2px solid ${d === pendingDoubleTarget ? '#10b981' : 'rgba(255,255,255,0.16)'}; background:${d === pendingDoubleTarget ? 'rgba(16,185,129,0.25)' : 'rgba(255,255,255,0.06)'}; color:#f8fafc;">${d}</button>`).join('');
+    }
     function openX01DoubleAskStep1() {
+      pendingDoubleSequence = null;
+      pendingDoubleRemBefore = (pendingCheckoutIsWin || pendingCheckoutIsBust)
+        ? x01UserRem : x01UserRem - (pendingCheckoutVisitScore || 0);
+      if (pendingDoubleRemBefore <= 0) pendingDoubleRemBefore = x01UserRem;
+      const analysisScore = pendingCheckoutIsBust ? pendingCheckoutAttemptScore : (pendingCheckoutVisitScore || 0);
+      if (x01UserRem > 100 && !pendingCheckoutIsBust) {
+        pendingPossibleDoubles = x01MatrixAnalysis(x01UserRem, analysisScore).options;
+      } else {
+        pendingPossibleDoubles = x01OrderedDoubleTargets(x01UserRem, analysisScore);
+      }
+      if (pendingPossibleDoubles.length) {
+        pendingDoubleTarget = pendingPossibleDoubles[0];
+      }
+      renderDoubleTargetChips();
       const box = document.getElementById('x01DoubleAskBox');
       const step1 = document.getElementById('x01DoubleStep1');
       const step2 = document.getElementById('x01DoubleStep2');
@@ -4051,6 +4190,112 @@
       if (kp) { kp.style.opacity = '1'; kp.style.pointerEvents = 'auto'; }
     }
 
+    function x01DoubleSequenceOptions(selected) {
+      let html = '<option value="">—</option>';
+      for (let n = 20; n >= 1; n--) html += `<option value="D${n}" ${selected === 'D' + n ? 'selected' : ''}>D${n}</option>`;
+      html += `<option value="Bull" ${selected === 'Bull' ? 'selected' : ''}>Bull</option>`;
+      return html;
+    }
+    function x01InsideScaleSequence() {
+      const start = pendingDoubleTarget;
+      if (!start || start === 'Bull') return [start, start, start];
+      const n = parseInt(start.slice(1), 10);
+      const second = n % 2 === 0 ? 'D' + (n / 2) : start;
+      const m = second === start ? n : n / 2;
+      const third = m % 2 === 0 ? 'D' + (m / 2) : second;
+      return [start, second, third];
+    }
+    window.toggleX01DoubleSequence = function() {
+      const panel = document.getElementById('x01DoubleSequencePanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      const seq = pendingDoubleSequence || [pendingDoubleTarget, pendingDoubleTarget, pendingDoubleTarget];
+      ['x01Seq1','x01Seq2','x01Seq3'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = x01DoubleSequenceOptions(seq[i]);
+      });
+    };
+    window.presetX01DoubleSequence = function(kind) {
+      const seq = kind === 'inside' ? x01InsideScaleSequence()
+        : [pendingDoubleTarget, pendingDoubleTarget, pendingDoubleTarget];
+      ['x01Seq1','x01Seq2','x01Seq3'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.value = seq[i] || '';
+      });
+    };
+    window.confirmX01DoubleSequence = function() {
+      const seq = ['x01Seq1','x01Seq2','x01Seq3']
+        .map(id => document.getElementById(id)?.value || '').filter(Boolean);
+      if (!seq.length) return;
+      pendingDoubleSequence = seq;
+      pendingDoubleTarget = seq[seq.length - 1];
+      confirmX01DoubleDarts(seq.length);
+    };
+    function renderX01ManualSequencePanel() {
+      const cards = document.getElementById('x01ManualSequenceCards');
+      const chips = document.getElementById('x01ManualSequenceChips');
+      const confirm = document.getElementById('x01ManualSequenceConfirm');
+      if (!cards || !chips) return;
+      cards.innerHTML = '<div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:5px;align-items:center;">' +
+        manualSequenceDraft.map((target, i) =>
+          `<button type="button" onclick="manualSequenceActiveSlot=${i};renderX01ManualSequencePanel();" style="padding:12px 4px;border-radius:14px;cursor:pointer;border:3px solid ${i === manualSequenceActiveSlot ? '#f59e0b' : 'rgba(255,255,255,.18)'};background:${i === manualSequenceActiveSlot ? 'rgba(245,158,11,.25)' : 'rgba(255,255,255,.06)'};color:#fff;">
+             <span style="display:block;font-size:.68rem;font-weight:900;color:#cbd5e1;">FRECCIA ${i + 1}</span>
+             <span style="display:block;font-size:1.35rem;font-weight:1000;">${target || '—'}</span>
+           </button>`).join('<span style="font-weight:1000;color:#f59e0b;">›</span>') + '</div>';
+      const common = ['D20','D16','D18','D12','D10','D8','D4','Bull'];
+      chips.innerHTML = common.map(target =>
+        `<button type="button" onclick="chooseX01ManualDouble('${target}')" style="padding:11px 0;border-radius:11px;cursor:pointer;font-weight:1000;border:2px solid ${manualSequenceDraft[manualSequenceActiveSlot] === target ? '#10b981' : 'rgba(255,255,255,.16)'};background:${manualSequenceDraft[manualSequenceActiveSlot] === target ? 'rgba(16,185,129,.3)' : 'rgba(255,255,255,.06)'};color:#fff;">${target}</button>`).join('') +
+        `<button type="button" onclick="chooseX01ManualDouble('')" style="padding:11px 0;border-radius:11px;cursor:pointer;font-weight:900;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cbd5e1;">Non doppia</button>`;
+      const other = document.getElementById('x01ManualOtherDouble');
+      if (other) other.innerHTML = x01DoubleSequenceOptions(manualSequenceDraft[manualSequenceActiveSlot]);
+      const seq = manualSequenceDraft.filter(Boolean);
+      if (confirm) confirm.textContent = seq.length ? '✓ Usa ' + seq.join(' · ') : 'Scegli almeno una doppia';
+    }
+    window.chooseX01ManualDouble = function(target) {
+      manualSequenceDraft[manualSequenceActiveSlot] = target || null;
+      if (manualSequenceActiveSlot < 2) manualSequenceActiveSlot++;
+      renderX01ManualSequencePanel();
+    };
+    window.toggleX01ManualDoubleSequence = function() {
+      const panel = document.getElementById('x01ManualDoublePanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      const deduced = x01DeducedDouble(x01UserRem, 0, false);
+      manualSequenceDraft = [pendingDoubleTarget || deduced, pendingDoubleTarget || deduced, pendingDoubleTarget || deduced];
+      manualSequenceActiveSlot = 0;
+      renderX01ManualSequencePanel();
+    };
+    window.presetX01ManualDoubleSequence = function(kind) {
+      manualSequenceDraft = kind === 'inside' ? x01InsideScaleSequence()
+        : [pendingDoubleTarget, pendingDoubleTarget, pendingDoubleTarget];
+      manualSequenceActiveSlot = 2;
+      renderX01ManualSequencePanel();
+    };
+    window.saveX01ManualDoubleSequence = function() {
+      const seq = manualSequenceDraft.filter(Boolean);
+      if (!seq.length) return;
+      pendingDoubleSequence = seq;
+      pendingDoubleTarget = seq[seq.length - 1];
+      confirmX01DoubleDarts(seq.length);
+    };
+    window.clearX01ManualDoubleSequence = function() {
+      manualDoubleSequence = null;
+      manualSequenceDraft = [null, null, null];
+      manualSequenceActiveSlot = 0;
+      const badge = document.getElementById('x01ManualDoubleBadge');
+      if (badge) badge.textContent = '';
+      document.getElementById('x01ManualDoublePanel')?.classList.add('hidden');
+    };
+    function consumeManualDoubleSequence() {
+      if (!manualDoubleSequence || !manualDoubleSequence.length) return null;
+      pendingDoubleSequence = manualDoubleSequence;
+      pendingDoubleTarget = manualDoubleSequence[manualDoubleSequence.length - 1];
+      const count = manualDoubleSequence.length;
+      manualDoubleSequence = null;
+      const badge = document.getElementById('x01ManualDoubleBadge');
+      if (badge) badge.textContent = '';
+      return count;
+    }
     window.answerX01HadDoubleDarts = function(hadDoubles) {
       if (!hadDoubles) {
         confirmX01DoubleDarts(0);
@@ -4074,7 +4319,7 @@
       123:'T19 · T16 · D9',122:'T18 · T18 · D7',121:'T20 · T11 · D14',120:'T20 · S20 · D20',
       119:'T19 · T12 · D13',118:'T20 · S18 · D20',117:'T20 · S17 · D20',116:'T20 · S16 · D20',
       115:'T20 · S15 · D20',114:'T20 · S14 · D20',113:'T20 · S13 · D20',112:'T20 · S12 · D20',
-      111:'T20 · S11 · D20',110:'T20 · S10 · D20',109:'T20 · S9 · D16',108:'T20 · S16 · D16',
+      111:'T20 · S11 · D20',110:'T20 · S10 · D20',109:'T20 · S17 · D16',108:'T20 · S16 · D16',
       107:'T19 · S10 · D20',106:'T20 · S6 · D20',105:'T20 · S13 · D16',104:'T18 · S18 · D16',
       103:'T20 · S3 · D20',102:'T20 · S10 · D16',101:'T17 · S18 · D16',100:'T20 · D20',
       99:'T19 · S10 · D16',98:'T20 · D19',97:'T19 · D20',96:'T20 · D18',95:'T19 · D19',
@@ -4094,8 +4339,169 @@
       if (rem > 170 || rem < 2) return null;
       if (X01_CHECKOUTS[rem]) return X01_CHECKOUTS[rem];
       if (rem <= 40 && rem % 2 === 0) return `D${rem / 2}`;
-      if (rem <= 39) return `S${rem - 32} · D16`;
+      if (rem >= 33 && rem <= 39) return `S${rem - 32} · D16`;
+      if (rem >= 17 && rem <= 31) return `S${rem - 16} · D8`;
+      if (rem >= 3 && rem <= 15) return `S${rem - 2} · D1`;
       return null;
+    }
+
+    // Matrice chiusure lunghe 101-170: sequenze ordinate con intenzioni e rami.
+    const x01MatrixCache = {};
+    function x01DartValue(t) {
+      if (t === 'Bull') return 50;
+      if (t === '25') return 25;
+      if (t === '0') return 0;
+      return parseInt(t.slice(1), 10) * ({ S: 1, D: 2, T: 3 }[t[0]]);
+    }
+    function x01DartRank(t) {
+      const pref = { Bull: 100, D20: 95, D16: 92, D18: 85, D12: 82, D10: 78, D8: 72 };
+      if (pref[t]) return pref[t];
+      if (t[0] === 'T') return ({ 20: 100, 19: 96, 18: 92, 17: 88, 16: 82, 15: 78 })[parseInt(t.slice(1), 10)] || 55 + parseInt(t.slice(1), 10);
+      if (t[0] === 'S') return 45 + parseInt(t.slice(1), 10);
+      return t === '25' ? 70 : 40;
+    }
+    function x01AltRoutes(rem) {
+      const out = [];
+      for (let an = 15; an <= 20; an++) {
+        const a = 'T' + an;
+        const seconds = [];
+        for (let bn = 10; bn <= 20; bn++) seconds.push('T' + bn);
+        for (let bn = 1; bn <= 20; bn++) seconds.push('S' + bn);
+        seconds.push('25');
+        for (const b of seconds) {
+          const finals = [];
+          for (let cn = 1; cn <= 20; cn++) finals.push('D' + cn);
+          finals.push('Bull');
+          for (const c of finals) {
+            if (x01DartValue(a) + x01DartValue(b) + x01DartValue(c) !== rem) continue;
+            if (rem - x01DartValue(a) <= 1 || rem - x01DartValue(a) - x01DartValue(b) <= 1) continue;
+            out.push({ score: x01DartRank(a) + x01DartRank(b) + x01DartRank(c) + (b === '25' ? 25 : 0), route: [a, b, c] });
+          }
+        }
+      }
+      out.sort((x, y) => y.score - x.score);
+      const res = [], seen = new Set();
+      for (const item of out) {
+        const f = item.route[2];
+        if (seen.has(f)) continue;
+        seen.add(f); res.push(item.route);
+        if (res.length >= 4) break;
+      }
+      return res;
+    }
+    function x01IntendedTargets(rem, darts) {
+      const key = rem + '/' + darts;
+      if (x01MatrixCache[key]) return x01MatrixCache[key];
+      const cand = [];
+      const add = (t, bonus) => cand.push([t, bonus]);
+      if (rem === 50) add('Bull', 60);
+      else if (rem <= 40 && rem % 2 === 0) add('D' + (rem / 2), 60);
+      if (darts === 3 && rem > 100 && X01_CHECKOUTS[rem]) {
+        add(X01_CHECKOUTS[rem].split(' · ')[0], 85);
+        x01AltRoutes(rem).forEach((r, i) => add(r[0], 30 - i * 5));
+      } else if (darts === 2 && rem <= 110) {
+        if (X01_CHECKOUTS[rem]) add(X01_CHECKOUTS[rem].split(' · ')[0], 70);
+        const routes2 = [];
+        const firsts = [];
+        for (let n = 10; n <= 20; n++) firsts.push('T' + n);
+        for (let n = 1; n <= 20; n++) firsts.push('S' + n);
+        firsts.push('25');
+        for (const a of firsts) {
+          const finals = [];
+          for (let n = 1; n <= 20; n++) finals.push('D' + n);
+          finals.push('Bull');
+          for (const f of finals) if (x01DartValue(a) + x01DartValue(f) === rem) routes2.push([x01DartRank(a) + x01DartRank(f), a]);
+        }
+        routes2.sort((x, y) => y[0] - x[0]);
+        routes2.slice(0, 4).forEach((r, i) => add(r[1], 38 - i * 6));
+      }
+      if (rem === 75 && darts === 2) add('25', 42);
+      if (rem - 25 === 50) add('25', 42);
+      // Setup invece del tentativo, o ultima freccia per lasciare doppia comoda.
+      for (const leave of [40, 32, 36, 24, 20, 16]) {
+        const need = rem - leave;
+        if (need >= 1 && need <= 20) add('S' + need, darts === 1 ? 45 : 34);
+      }
+      for (const t of ['T20', 'T19', 'S20', '25']) add(t, 8);
+      const best = {};
+      for (const [t, bonus] of cand) best[t] = Math.max(best[t] ?? -999, bonus);
+      const res = Object.entries(best);
+      x01MatrixCache[key] = res;
+      return res;
+    }
+    function x01OutcomeOptions(target) {
+      const board = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+      if (target === 'Bull') {
+        const out = [['Bull', 50, 100], ['25', 25, 75]];
+        for (let n = 1; n <= 20; n++) out.push(['S' + n, n, 45]);
+        out.push(['0', 0, 30]);
+        return out;
+      }
+      if (target === '25') {
+        const out = [['25', 25, 100], ['Bull', 50, 55]];
+        for (let n = 1; n <= 20; n++) out.push(['S' + n, n, 40]);
+        out.push(['0', 0, 20]);
+        return out;
+      }
+      const n = parseInt(target.slice(1), 10);
+      const i = board.indexOf(n);
+      const adj = [board[(i + 19) % 20], board[(i + 1) % 20]];
+      if (target[0] === 'T') return [[target, 3 * n, 100], ['S' + n, n, 72],
+        ...adj.map(x => ['S' + x, x, 45]), ...adj.map(x => ['T' + x, 3 * x, 12]),
+        ['D' + n, 2 * n, 20], ['0', 0, 15]];
+      if (target[0] === 'S') return [[target, n, 100],
+        ...adj.map(x => ['S' + x, x, 50]), ['T' + n, 3 * n, 35], ['D' + n, 2 * n, 25], ['0', 0, 15]];
+      return [[target, 2 * n, 100], ['S' + n, n, 75],
+        ...adj.map(x => ['S' + x, x, 50]), ...adj.map(x => ['D' + x, 2 * x, 35]), ['0', 0, 30]];
+    }
+    function x01MatrixAnalysis(remBefore, score) {
+      const leaves = [];
+      function rec(rem, darts, total, attempts, seq, plaus, plan, planValid) {
+        if (total > score) return;
+        if (darts === 0) {
+          if (total === score && rem > 1) leaves.push({ plaus, attempts, seq });
+          return;
+        }
+        for (const [target, baseBonus] of x01IntendedTargets(rem, darts)) {
+          const bonus = baseBonus + (planValid && plan && plan[3 - darts] === target ? 65 : 0);
+          const isDouble = (target === 'Bull' || target[0] === 'D') && (rem === 50 || rem <= 40);
+          for (const [label, value, outcomePlaus] of x01OutcomeOptions(target)) {
+            if (total + value > score) continue;
+            const left = rem - value;
+            if (left === 0) {
+              if (isDouble && total + value === score) leaves.push({ plaus: plaus + bonus + outcomePlaus, attempts: [...attempts, target], seq: [...seq, label] });
+              continue;
+            }
+            if (left <= 1) continue;
+            rec(left, darts - 1, total + value, isDouble ? [...attempts, target] : attempts, [...seq, label], plaus + bonus + outcomePlaus, plan, planValid && plan && plan[3 - darts] === target && label === target);
+          }
+        }
+      }
+      rec(remBefore, 3, 0, [], [], 0, X01_CHECKOUTS[remBefore] ? X01_CHECKOUTS[remBefore].split(' · ') : null, true);
+      const bestByTarget = {};
+      let bestNoDouble = -999;
+      for (const leaf of leaves) {
+        if (leaf.attempts.length) {
+          const target = leaf.attempts[leaf.attempts.length - 1];
+          if (!bestByTarget[target] || leaf.plaus > bestByTarget[target].plaus) bestByTarget[target] = leaf;
+        } else if (leaf.plaus > bestNoDouble) bestNoDouble = leaf.plaus;
+      }
+      const ranked = Object.entries(bestByTarget).sort((a, b) => b[1].plaus - a[1].plaus);
+      const options = ranked.slice(0, 6).map(([target]) => target);
+      // Regola di Giordy: da 130 in giu', con punteggio del giro sopra 80,
+      // il DBull e' sempre una possibile uscita da proporre.
+      if (remBefore <= 130 && score > 80 && !options.includes('Bull')) {
+        options.splice(Math.min(1, options.length), 0, 'Bull');
+        if (options.length > 6) options.length = 6;
+      }
+      if (remBefore >= 100 && remBefore <= 120 && score >= 60 && !options.includes('D20')) {
+        options.splice(Math.min(1, options.length), 0, 'D20');
+        if (options.length > 6) options.length = 6;
+      }
+      const ask = (remBefore <= 130 && score > 80) ||
+        (remBefore >= 100 && remBefore <= 120 && score >= 60) ||
+        (ranked.length > 0 && (score === remBefore || remBefore - score <= 50 || ranked[0][1].plaus >= bestNoDouble - 90));
+      return { ask, options, ranked, bestNoDouble };
     }
 
     function showX01Celebration(text, duration) {
@@ -4141,10 +4547,12 @@
       x01TypedBuffer = '';
       document.getElementById('x01TypedDisplay').textContent = '0';
       showX01Celebration('💥 BUST!', 800);
-      if (x01UserRem <= 170) {
+      if (x01NeedsDoubleAsk(x01UserRem, 0, 'bust')) {
         pendingCheckoutVisitScore = 0;
+        pendingCheckoutAttemptScore = 0;
         pendingCheckoutIsBust = true;
         pendingCheckoutIsWin = false;
+        pendingDoubleTarget = x01DeducedDouble(x01UserRem, 0, false);
         openX01DoubleAskStep1();
         return;
       }
@@ -4164,10 +4572,11 @@
       if (botLevel > 0) { x01InputLocked = true; updateGameUI(); }
       x01TypedBuffer = '';
       document.getElementById('x01TypedDisplay').textContent = '0';
-      if (x01UserRem <= 170) {
+      if (x01NeedsDoubleAsk(x01UserRem, 0, 'noscore')) {
         pendingCheckoutVisitScore = 0;
         pendingCheckoutIsBust = false;
         pendingCheckoutIsWin = false;
+        pendingDoubleTarget = x01DeducedDouble(x01UserRem, 0, false);
         openX01DoubleAskStep1();
         return;
       }
@@ -4189,9 +4598,11 @@
 
       const newRem = x01UserRem - score;
       if (newRem < 0 || newRem === 1) {
-        if (x01UserRem <= 170) {
+        if (x01NeedsDoubleAsk(x01UserRem, score, 'bust')) {
           pendingCheckoutVisitScore = 0;
+          pendingCheckoutAttemptScore = score;
           pendingCheckoutIsBust = true;
+          pendingDoubleTarget = x01DeducedDouble(x01UserRem, score, false);
           openX01DoubleAskStep1();
           return;
         }
@@ -4207,14 +4618,16 @@
         pendingCheckoutVisitScore = score;
         pendingCheckoutIsBust = false;
         pendingCheckoutIsWin = true;
+        pendingDoubleTarget = x01DeducedDouble(x01UserRem, score, true);
         openX01DoubleAskStep1();
         return;
       }
 
-      if (x01UserRem <= 170) {
+      if (x01NeedsDoubleAsk(x01UserRem, score, 'visit')) {
         pendingCheckoutVisitScore = score;
         pendingCheckoutIsBust = false;
         pendingCheckoutIsWin = false;
+        pendingDoubleTarget = x01DeducedDouble(x01UserRem, score, false);
         openX01DoubleAskStep1();
         return;
       }
@@ -4374,7 +4787,7 @@
 
     function x01VisitDetail(score, dblDarts, extra) {
       return Object.assign({ leg: x01LegNumber, starter: getX01StarterForLeg(x01LegNumber),
-        remBefore: x01UserRem, dartsBeforeLeg: x01LegUserDarts, score, dblDarts: dblDarts || 0 }, extra || {});
+        remBefore: x01UserRem, dartsBeforeLeg: x01LegUserDarts, score, dblDarts: dblDarts || 0, doubleTarget: dblDarts > 0 ? pendingDoubleTarget : null, doubleSequence: dblDarts > 0 ? pendingDoubleSequence : null }, extra || {});
     }
     function applyUserX01Score(score, dblDarts) {
       const detail = x01VisitDetail(score, dblDarts);
@@ -6315,7 +6728,7 @@
             legs: x01LegResults,
             visits: throwsLog.filter(t => t.type === 'user' && t.remBefore !== undefined)
               .map(t => ({ leg: t.leg, starter: t.starter, remBefore: t.remBefore, dartsBeforeLeg: t.dartsBeforeLeg,
-                           score: t.score, dblDarts: t.dblDarts || 0, checkout: !!t.checkout, bust: !!t.bust }))
+                           score: t.score, dblDarts: t.dblDarts || 0, doubleTarget: t.doubleTarget || null, doubleSequence: t.doubleSequence || null, checkout: !!t.checkout, bust: !!t.bust }))
           }
         };
         segments = [{ label: `Precisione Chiusura (${x01DoubleHits}/${x01DoubleAttempts})`, pct: uDbl, color: 'var(--green)' }];
@@ -6629,6 +7042,16 @@
         const hits = inBand.filter(v => v.checkout).length;
         return { label: lo + '-' + hi, attempts, hits, pct: attempts ? Math.round(hits / attempts * 100) : null };
       });
+      const doublesMap = {};
+      visits.filter(v => v.dblDarts > 0 && (v.doubleSequence || v.doubleTarget)).forEach(v => {
+        const seq = (v.doubleSequence && v.doubleSequence.length) ? v.doubleSequence : [v.doubleTarget];
+        seq.forEach((target, i) => {
+          if (!doublesMap[target]) doublesMap[target] = { attempts: 0, hits: 0 };
+          doublesMap[target].attempts += (v.doubleSequence ? 1 : v.dblDarts);
+          if (v.checkout && i === seq.length - 1) doublesMap[target].hits += 1;
+        });
+      });
+      Object.values(doublesMap).forEach(d => d.pct = d.attempts ? Math.round(d.hits / d.attempts * 100) : null);
       const attempts = visits.reduce((a, v) => a + (v.dblDarts || 0), 0);
       const hits = visits.filter(v => v.checkout).length;
       const won = legs.filter(l => l.winner === 'user'), lost = legs.filter(l => l.winner === 'bot');
@@ -6640,7 +7063,7 @@
         dartsWonLeg: avg(won.map(l => l.userDarts)), dartsLostLeg: avg(lost.map(l => l.userDarts)),
         legsWon: won.length, legsLost: lost.length,
         breaks: won.filter(l => l.starter === 'bot').length,
-        breaksSuffered: lost.filter(l => l.starter === 'user').length
+        breaksSuffered: lost.filter(l => l.starter === 'user').length, doublesMap
       };
     }
     function matchDiagnosis(a) {
@@ -6679,6 +7102,7 @@
           ${a.bands.map(b => `${b.label}: <strong>${b.pct === null ? '—' : b.pct + '%'}</strong> (${b.hits}/${b.attempts})`).join(' · ')}<br>
           Frecce medie per leg vinto <strong>${f(a.dartsWonLeg)}</strong> · perso <strong>${f(a.dartsLostLeg)}</strong> ·
           Leg <strong>${a.legsWon}-${a.legsLost}</strong> · Break fatti <strong>${a.breaks}</strong> · subiti <strong>${a.breaksSuffered}</strong>
+          ${Object.keys(a.doublesMap).length ? `<br>🗺️ Mappa doppie: ${Object.entries(a.doublesMap).sort((x,y)=>y[1].attempts-x[1].attempts).map(([d,v]) => `${d} <strong>${v.pct}%</strong> (${v.hits}/${v.attempts})`).join(' · ')}` : ''}
           ${cricket.length ? `<br>Cricket: ${cricket.filter(s => s.metrics && s.metrics.cricketWin).length} vinte su ${cricket.length}` : ''}
         </div>
         <div style="margin-top:8px; font-size:0.85rem; line-height:1.55;">🧭 ${matchDiagnosis(a)}</div>
