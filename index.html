@@ -1727,6 +1727,7 @@
           <div style="font-size:0.72rem; color:var(--muted); margin-top:8px;">Il backup contiene profilo e tutto l'archivio sessioni. Conservalo fuori dal telefono: se cambi dispositivo o svuoti la cache, lo reimporti e ritrovi tutto.</div>
         </div>
         <div id="coachCard" class="card" style="margin-bottom:12px; border-color:rgba(168,85,247,0.55);"></div>
+        <div id="matchAnalysisCard" class="card" style="margin-bottom:12px; border-color:rgba(59,130,246,0.55);"></div>
         <div id="analyticsContent"></div>
       </div>
 
@@ -2340,6 +2341,10 @@
           <button type="button" class="x01-quick" onclick="quickX01Score(140)">140</button>
           <button type="button" class="x01-quick max" onclick="quickX01Score(180)">180</button>
         </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button type="button" onclick="bustX01Visit()" style="padding:14px; border-radius:14px; border:2px solid #ef4444; background:linear-gradient(160deg, rgba(239,68,68,0.35), rgba(239,68,68,0.12)); color:#fca5a5; font-weight:1000; font-size:1.05rem; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,0.35);">💥 BUST</button>
+          <button type="button" onclick="noScoreX01Visit()" style="padding:14px; border-radius:14px; border:2px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.07); color:#e2e8f0; font-weight:1000; font-size:1.05rem; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,0.35);">0 · NO SCORE</button>
+        </div>
       </div>
 
       <!-- Controlli inferiori Arena -->
@@ -2557,6 +2562,8 @@
     let pendingCheckoutIsBust = false;
     let pendingCheckoutIsWin = false;
     let x01VisitHistory = [];
+    let x01LegResults = [];
+    let x01LegUserDarts = 0;
     let x01BotTimers = [];
     let x01BotTurnToken = 0;
 
@@ -2895,7 +2902,7 @@
       document.getElementById('catBotPanel').classList.toggle('hidden', cat !== 'bot');
       document.getElementById('catRoutinePanel').classList.toggle('hidden', cat !== 'routine');
       document.getElementById('catAnalyticsPanel').classList.toggle('hidden', cat !== 'analytics');
-      if (cat === 'analytics') { renderBackupStatus(); renderCoach(); }
+      if (cat === 'analytics') { renderBackupStatus(); renderCoach(); renderMatchAnalysis(); }
 
       const hideBottomOptions = (cat === 'routine' || cat === 'analytics' || cat === 'custom');
       document.getElementById('exerciseOptionsWrap').classList.toggle('hidden', hideBottomOptions);
@@ -3394,6 +3401,8 @@
       pendingCheckoutIsBust = false;
       pendingCheckoutIsWin = false;
       x01VisitHistory = [];
+      x01LegResults = [];
+      x01LegUserDarts = 0;
       resetX01DoubleAskUI();
       document.getElementById('x01LegBanner')?.classList.add('hidden');
       document.getElementById('x01LegModal')?.classList.add('hidden');
@@ -4124,6 +4133,47 @@
       submitX01Visit();
     };
 
+    window.bustX01Visit = function() {
+      if (x01InputLocked) return;
+      if (botLevel > 0 && x01TurnOwner === 'bot') return;
+      if (pendingCheckoutVisitScore !== null) return;
+      if (botLevel > 0) { x01InputLocked = true; updateGameUI(); }
+      x01TypedBuffer = '';
+      document.getElementById('x01TypedDisplay').textContent = '0';
+      showX01Celebration('💥 BUST!', 800);
+      if (x01UserRem <= 170) {
+        pendingCheckoutVisitScore = 0;
+        pendingCheckoutIsBust = true;
+        pendingCheckoutIsWin = false;
+        openX01DoubleAskStep1();
+        return;
+      }
+      x01UserDarts += 3;
+      if (x01First9Darts < 9) x01First9Darts += 3;
+      throwsLog.push(Object.assign({ type: 'user', bust: true }, x01VisitDetail(0, 0)));
+      x01LegUserDarts += 3;
+      x01VisitHistory.push({ who: 'user', score: 0, bust: true });
+      x01TurnOwner = 'bot';
+      triggerBotTurn();
+    };
+
+    window.noScoreX01Visit = function() {
+      if (x01InputLocked) return;
+      if (botLevel > 0 && x01TurnOwner === 'bot') return;
+      if (pendingCheckoutVisitScore !== null) return;
+      if (botLevel > 0) { x01InputLocked = true; updateGameUI(); }
+      x01TypedBuffer = '';
+      document.getElementById('x01TypedDisplay').textContent = '0';
+      if (x01UserRem <= 170) {
+        pendingCheckoutVisitScore = 0;
+        pendingCheckoutIsBust = false;
+        pendingCheckoutIsWin = false;
+        openX01DoubleAskStep1();
+        return;
+      }
+      applyUserX01Score(0, 0);
+    };
+
     window.submitX01Visit = function() {
       if (x01InputLocked) return;
       if (botLevel > 0 && x01TurnOwner === 'bot') return;
@@ -4147,7 +4197,7 @@
         }
         x01UserDarts += 3;
         if (x01First9Darts < 9) x01First9Darts += 3;
-        throwsLog.push({ type: 'user', score: 0, bust: true, dblDarts: 0 });
+        throwsLog.push(Object.assign({ type: 'user', bust: true }, x01VisitDetail(0, 0))); x01LegUserDarts += 3;
         x01VisitHistory.push({ who: 'user', score: 0, bust: true });
         triggerBotTurn();
         return;
@@ -4239,6 +4289,7 @@
     window.confirmStartNextX01Leg = function(nextLegNum) {
       document.getElementById('x01LegModal').classList.add('hidden');
       x01LegNumber = nextLegNum;
+      x01LegUserDarts = 0;
       x01UserRem = x01StartScore;
       x01BotRem = x01StartScore;
       x01TurnOwner = getX01StarterForLeg(nextLegNum);
@@ -4291,7 +4342,9 @@
         x01DoubleAttempts += finalDblAttempts;
         x01DoubleHits += 1;
         x01UserLegsWon++;
-        throwsLog.push({ type: 'user', score: sc, checkout: true, leg: x01LegNumber, dblDarts: finalDblAttempts });
+        throwsLog.push(Object.assign({ type: 'user', checkout: true }, x01VisitDetail(sc, finalDblAttempts)));
+        x01LegUserDarts += 3;
+        x01LegResults.push({ leg: x01LegNumber, starter: getX01StarterForLeg(x01LegNumber), winner: 'user', userDarts: x01LegUserDarts });
         x01VisitHistory.push({ who: 'user', score: sc, checkout: true });
         showX01Celebration('🏆 CHECKOUT!');
         updateGameUI();
@@ -4309,7 +4362,7 @@
         x01UserDarts += 3;
         if (x01First9Darts < 9) x01First9Darts += 3;
         x01DoubleAttempts += dblDarts;
-        throwsLog.push({ type: 'user', score: 0, bust: true, dblDarts });
+        throwsLog.push(Object.assign({ type: 'user', bust: true }, x01VisitDetail(0, dblDarts))); x01LegUserDarts += 3;
         x01VisitHistory.push({ who: 'user', score: 0, bust: true });
         x01TurnOwner = 'bot';
         triggerBotTurn();
@@ -4319,7 +4372,13 @@
       applyUserX01Score(sc, dblDarts);
     };
 
+    function x01VisitDetail(score, dblDarts, extra) {
+      return Object.assign({ leg: x01LegNumber, starter: getX01StarterForLeg(x01LegNumber),
+        remBefore: x01UserRem, dartsBeforeLeg: x01LegUserDarts, score, dblDarts: dblDarts || 0 }, extra || {});
+    }
     function applyUserX01Score(score, dblDarts) {
+      const detail = x01VisitDetail(score, dblDarts);
+      x01LegUserDarts += 3;
       x01UserRem -= score;
       x01UserDarts += 3;
       x01UserScored += score;
@@ -4328,7 +4387,7 @@
         x01First9Darts += 3;
       }
       x01DoubleAttempts += dblDarts;
-      throwsLog.push({ type: 'user', score, dblDarts });
+      throwsLog.push(Object.assign({ type: 'user' }, detail));
       x01VisitHistory.push({ who: 'user', score });
       if (score >= 100) showX01Celebration(`🎯 ${score}!`);
       x01TurnOwner = 'bot';
@@ -4443,6 +4502,7 @@
         if (isCheckout) {
           x01BotRem = 0;
           x01BotLegsWon++;
+          x01LegResults.push({ leg: x01LegNumber, starter: getX01StarterForLeg(x01LegNumber), winner: 'bot', userDarts: x01LegUserDarts });
           visitEl.textContent = `Chiude il Leg ${x01LegNumber}! (${darts.map(d => d.label).join(' · ')})`;
           throwsLog.push({ type: 'bot', score: 0, win: true, leg: x01LegNumber });
           x01VisitHistory.push({ who: 'bot', score: visitTotal, checkout: true });
@@ -6248,7 +6308,15 @@
           baseLabel: 'Partita X01',
           avg3: parseFloat(uAvg),
           first9: parseFloat(uF9),
-          doublePct: uDbl
+          doublePct: uDbl,
+          matchDetail: {
+            startScore: x01StartScore, bestOf: x01BestOfLegs, botLevel,
+            legsWon: x01UserLegsWon, legsLost: x01BotLegsWon,
+            legs: x01LegResults,
+            visits: throwsLog.filter(t => t.type === 'user' && t.remBefore !== undefined)
+              .map(t => ({ leg: t.leg, starter: t.starter, remBefore: t.remBefore, dartsBeforeLeg: t.dartsBeforeLeg,
+                           score: t.score, dblDarts: t.dblDarts || 0, checkout: !!t.checkout, bust: !!t.bust }))
+          }
         };
         segments = [{ label: `Precisione Chiusura (${x01DoubleHits}/${x01DoubleAttempts})`, pct: uDbl, color: 'var(--green)' }];
         adviceBox.innerHTML = `
@@ -6546,6 +6614,77 @@
         <div style="font-size:0.78rem; margin-top:4px;">${legend}</div>
       </div>`;
     }
+
+    function computeMatchAnalysis(matches) {
+      const visits = [], legs = [];
+      matches.forEach(m => { visits.push(...(m.visits || [])); legs.push(...(m.legs || [])); });
+      const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+      const phaseAvg = list => { const a = avg(list.map(v => v.score)); return a === null ? null : Math.round(a * 10) / 10; };
+      const first9 = visits.filter(v => v.dartsBeforeLeg < 9);
+      const central = visits.filter(v => v.dartsBeforeLeg >= 9 && v.remBefore > 170);
+      const closing = visits.filter(v => v.remBefore <= 170);
+      const bands = [[2,40],[41,80],[81,120],[121,170]].map(([lo, hi]) => {
+        const inBand = visits.filter(v => v.remBefore >= lo && v.remBefore <= hi);
+        const attempts = inBand.reduce((a, v) => a + (v.dblDarts || 0), 0);
+        const hits = inBand.filter(v => v.checkout).length;
+        return { label: lo + '-' + hi, attempts, hits, pct: attempts ? Math.round(hits / attempts * 100) : null };
+      });
+      const attempts = visits.reduce((a, v) => a + (v.dblDarts || 0), 0);
+      const hits = visits.filter(v => v.checkout).length;
+      const won = legs.filter(l => l.winner === 'user'), lost = legs.filter(l => l.winner === 'bot');
+      return {
+        matches: matches.length, legs: legs.length, visits: visits.length,
+        avg: phaseAvg(visits), first9Avg: phaseAvg(first9), centralAvg: phaseAvg(central), closingAvg: phaseAvg(closing),
+        checkoutPct: attempts ? Math.round(hits / attempts * 100) : null, checkoutHits: hits, checkoutAttempts: attempts,
+        bands,
+        dartsWonLeg: avg(won.map(l => l.userDarts)), dartsLostLeg: avg(lost.map(l => l.userDarts)),
+        legsWon: won.length, legsLost: lost.length,
+        breaks: won.filter(l => l.starter === 'bot').length,
+        breaksSuffered: lost.filter(l => l.starter === 'user').length
+      };
+    }
+    function matchDiagnosis(a) {
+      if (a.legs < 10) return `Campione insufficiente per una diagnosi affidabile: ${a.legs} leg registrati, ne servono circa 10. Le statistiche qui sopra sono descrittive, non ancora una diagnosi.`;
+      const phases = [
+        { name: 'prime 9 frecce', avg: a.first9Avg, tip: 'allenamento: partenze forti, Martello 20 e prime visite a ritmo partita' },
+        { name: 'fase centrale', avg: a.centralAvg, tip: 'allenamento: costanza sul 20/19, Valutazione dello Scambio e visite sopra 60' },
+        { name: 'chiusura (resto 170 in giù)', avg: a.closingAvg, tip: 'allenamento: Route Trainer e Quiz Setup sulle fasce deboli qui sopra' }
+      ].filter(p => p.avg !== null);
+      if (!phases.length || a.avg === null) return 'Dati insufficienti per confrontare le fasi del leg.';
+      const weakest = phases.reduce((w, p) => p.avg < w.avg ? p : w, phases[0]);
+      const diff = Math.round((a.avg - weakest.avg) * 10) / 10;
+      if (diff < 3) return `Nessun calo netto in una fase: le medie per fase sono vicine alla tua media generale (${a.avg}). Il margine è distribuito, non concentrato.`;
+      return `Cali soprattutto in <strong>${weakest.name}</strong>: media ${weakest.avg} contro ${a.avg} generale (${diff} punti in meno a visita). Consiglio mirato: ${weakest.tip}.`;
+    }
+    function renderMatchAnalysis() {
+      const el = document.getElementById('matchAnalysisCard');
+      if (!el) return;
+      const matches = archiveSessions.filter(s => s.mode === 'x01_bot' && s.metrics && s.metrics.matchDetail)
+        .map(s => s.metrics.matchDetail);
+      const cricket = archiveSessions.filter(s => s.mode === 'cricket_bot');
+      if (!matches.length) {
+        el.innerHTML = `<div class="label">📊 Analisi Partita</div>
+          <div style="font-size:0.82rem; color:var(--muted); line-height:1.55;">Nessuna partita con dettaglio registrata ancora. Gioca una partita Vs Bot: da ora i dati si raccolgono da soli, senza tocchi in più, usando la domanda sulle frecce in doppia che già conosci. I dati vecchi in archivio restano intatti.</div>`;
+        return;
+      }
+      const a = computeMatchAnalysis(matches);
+      const f = v => v === null || v === undefined ? '—' : (Math.round(v * 10) / 10);
+      const last10 = archiveSessions.filter(s => s.mode === 'x01_bot').slice(0, 10).reverse();
+      const last10Line = last10.map(s => `${s.metrics.avg3 ?? '—'} (${s.metrics.matchDetail ? s.metrics.matchDetail.legsWon + '-' + s.metrics.matchDetail.legsLost : '?'})`).join(' · ');
+      el.innerHTML = `
+        <div class="label">📊 Analisi Partita (${a.matches} partite · ${a.legs} leg)</div>
+        <div style="font-size:0.85rem; line-height:1.7;">
+          Media generale <strong>${f(a.avg)}</strong> · Prime 9 <strong>${f(a.first9Avg)}</strong> · Fase centrale <strong>${f(a.centralAvg)}</strong> · Chiusura ≤170 <strong>${f(a.closingAvg)}</strong><br>
+          Chiusure <strong>${a.checkoutPct === null ? '—' : a.checkoutPct + '%'}</strong> (${a.checkoutHits}/${a.checkoutAttempts}) ·
+          ${a.bands.map(b => `${b.label}: <strong>${b.pct === null ? '—' : b.pct + '%'}</strong> (${b.hits}/${b.attempts})`).join(' · ')}<br>
+          Frecce medie per leg vinto <strong>${f(a.dartsWonLeg)}</strong> · perso <strong>${f(a.dartsLostLeg)}</strong> ·
+          Leg <strong>${a.legsWon}-${a.legsLost}</strong> · Break fatti <strong>${a.breaks}</strong> · subiti <strong>${a.breaksSuffered}</strong>
+          ${cricket.length ? `<br>Cricket: ${cricket.filter(s => s.metrics && s.metrics.cricketWin).length} vinte su ${cricket.length}` : ''}
+        </div>
+        <div style="margin-top:8px; font-size:0.85rem; line-height:1.55;">🧭 ${matchDiagnosis(a)}</div>
+        <div style="margin-top:8px; font-size:0.78rem; color:var(--muted);">Ultime ${last10.length} partite (media · leg): ${last10Line}</div>`;
+    }
+
     function renderCoach() {
       const el = document.getElementById('coachCard');
       if (!el) return;
