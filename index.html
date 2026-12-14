@@ -1971,6 +1971,7 @@
         </div>
         <div id="x01LegBanner" class="toast-banner hidden" style="margin-top: 0; margin-bottom: 8px; padding: 6px 10px; font-size: 0.76rem;"></div>
         <div id="x01CheckoutHint" class="x01-checkout-banner hidden"></div>
+        <div id="x01SetupAdvice" class="hidden" style="margin-bottom:8px;padding:10px 12px;border-radius:14px;border:2px solid rgba(245,158,11,.65);background:rgba(245,158,11,.14);font-size:.82rem;line-height:1.45;"></div>
         <div id="x01VisitHistory" class="x01-history"></div>
       </div>
 
@@ -4787,7 +4788,7 @@
 
     function x01VisitDetail(score, dblDarts, extra) {
       return Object.assign({ leg: x01LegNumber, starter: getX01StarterForLeg(x01LegNumber),
-        remBefore: x01UserRem, dartsBeforeLeg: x01LegUserDarts, score, dblDarts: dblDarts || 0, doubleTarget: dblDarts > 0 ? pendingDoubleTarget : null, doubleSequence: dblDarts > 0 ? pendingDoubleSequence : null }, extra || {});
+        remBefore: x01UserRem, opponentRemBefore: x01BotRem, dartsBeforeLeg: x01LegUserDarts, score, dblDarts: dblDarts || 0, doubleTarget: dblDarts > 0 ? pendingDoubleTarget : null, doubleSequence: dblDarts > 0 ? pendingDoubleSequence : null }, extra || {});
     }
     function applyUserX01Score(score, dblDarts) {
       const detail = x01VisitDetail(score, dblDarts);
@@ -5086,6 +5087,19 @@
       };
     }
 
+    function x01SetupAdvice(userRem, botRem) {
+      if (userRem < 171 || userRem > 350) return null;
+      const bogey = [159,162,163,165,166,168,169];
+      if (botRem <= 170) {
+        const need = Math.max(0, userRem - 170);
+        return { level: 'immediata', text: `⚠️ Bot a ${botRem}, in chiusura: devi lasciarti una chiusura. Fai almeno ${need} punti e lascia 170 o meno, evitando ${bogey.join('/')}.` };
+      }
+      if (botRem <= 230) {
+        return { level: 'prossima', text: `🟠 Bot a ${botRem}: al prossimo giro può chiudere. Obiettivo lasciare 170 o meno; se non arrivi, lascia 40/32 al giro dopo.` };
+      }
+      const leave = userRem - 40 <= 180 ? 40 : 32;
+      return { level: 'sicura', text: `🟢 Bot a ${botRem}, lontano: setup sicuro. Punta a lasciare ${leave} (${userRem - leave} punti nel giro) sulla tua doppia comoda.` };
+    }
     function updateGameUI() {
       const dartsThrown = throwsLog.length;
       const totalPts = throwsLog.reduce((acc, t) => acc + (t.pts || 0), 0);
@@ -5494,6 +5508,10 @@
         } else {
           hintEl.classList.add('hidden');
         }
+        const setupEl = document.getElementById('x01SetupAdvice');
+        const advice = isUserTurn ? x01SetupAdvice(x01UserRem, x01BotRem) : null;
+        if (setupEl && advice) { setupEl.textContent = advice.text; setupEl.classList.remove('hidden'); }
+        else if (setupEl) setupEl.classList.add('hidden');
         const playerShort = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim() : 'Tu';
         document.getElementById('x01VisitHistory').innerHTML = x01VisitHistory.slice(-6).map(v => {
           const label = v.bust ? 'BUST' : (v.checkout ? `${v.score} ✓` : v.score);
@@ -5828,6 +5846,7 @@
       ];
       const entry = pool[Math.floor(Math.random() * pool.length)];
       quiz.remaining = entry.start; quiz.maxDarts = entry.max; quiz.used = 0;
+      quiz.opponent = [170,121,81,41,230,300][Math.floor(Math.random() * 6)];
       quiz.entry = entry; quiz.phase = 'quiz'; quiz.message = '';
       const correct = [...new Set(entry.seqs.map(seq => seq[0]))];
       quiz.correct = correct;
@@ -5841,6 +5860,19 @@
     function quizStart() {
       quiz = { manche: 1, score: 0, wins: 0, quizCorrect: 0, over: false, history: [] };
       quizNewManche(); renderQuiz();
+    }
+    function quizMessageHtml(message) {
+      if (!message) return '';
+      const ok = message.includes('✅');
+      const bad = message.includes('❌') || message.includes('⚠️');
+      const label = ok ? '✅ GIUSTO' : (bad ? '❌ SBAGLIATO' : '');
+      const style = ok
+        ? 'border:3px solid #10b981;background:rgba(16,185,129,.22);'
+        : 'border:3px solid #ef4444;background:rgba(239,68,68,.20);';
+      return `<div style="${style}border-radius:16px;padding:12px;margin-bottom:10px;text-align:left;">
+        ${label ? `<div style="font-size:1.45rem;font-weight:1000;letter-spacing:.04em;text-align:center;margin-bottom:5px;">${label}</div>` : ''}
+        <div style="font-size:.92rem;line-height:1.5;">${message}</div>
+      </div>`;
     }
     function renderQuiz() {
       if (!quiz) return;
@@ -5856,12 +5888,12 @@
       }
       const left = quiz.maxDarts - quiz.used;
       if (quiz.phase === 'quiz') {
-        info.innerHTML = `Resto <strong>${quiz.remaining}</strong> con <strong>${quiz.entry.darts} ${quiz.entry.darts === 1 ? 'freccia' : 'frecce'}</strong> in mano.<br>Cosa tiri? (max ${quiz.maxDarts} frecce per chiudere)`;
+        info.innerHTML = `Tu <strong>${quiz.remaining}</strong> · Avversario <strong>${quiz.opponent}</strong>${quiz.opponent <= 170 ? ' ⚠️ in chiusura' : ''}<br><strong>${quiz.entry.darts} ${quiz.entry.darts === 1 ? 'freccia' : 'frecce'}</strong> in mano. Cosa tiri? (max ${quiz.maxDarts} frecce per chiudere)`;
         opts.innerHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">` +
           quiz.options.map(tok => `<button type="button" class="hit-btn ${tok.startsWith('T') ? 'btn-triplo' : 'btn-sopra'}" onclick="quizAnswer('${tok}')">${tok}<span>${quizTokenValue(tok)} pt se colpito</span></button>`).join('') + `</div>
           ${quiz.history.length ? '<button type="button" class="btn-secondary" style="width:100%; margin-top:8px;" onclick="undoQuiz()">↩️ Annulla ultima freccia</button>' : ''}`;
       } else {
-        info.innerHTML = `${quiz.message ? quiz.message + '<br>' : ''}Resto <strong>${quiz.remaining}</strong> · frecce rimaste <strong>${left}</strong><br>Dichiara cosa hai colpito:`;
+        info.innerHTML = `${quizMessageHtml(quiz.message)}Resto <strong>${quiz.remaining}</strong> · frecce rimaste <strong>${left}</strong><br>Dichiara cosa hai colpito:`;
         const mult = quiz.mult || 'S';
         const multBtn = (m, label) => `<button type="button" class="hit-btn ${mult === m ? 'btn-triplo' : 'btn-neutral'}" style="padding:12px 2px;" onclick="quizSetMult('${m}')">${label}</button>`;
         const numbers = Array.from({length:20},(_,i)=>20-i).map(n =>
@@ -5888,7 +5920,8 @@
       if (next === 0 && isDouble) return quizMancheEnd(true, `🏆 Chiuso con ${tok}!`);
       if (next <= 1) { quiz.message = `⚠️ Bust con ${tok}: resto invariato a ${quiz.remaining}.`; return quizAfterDart(); }
       quiz.remaining = next;
-      quiz.message = `${tok} colpito: resto ${next}.`;
+      quiz.message = `${quiz.answerMessage ? quiz.answerMessage + '<br>' : ''}${tok} colpito: resto ${next}.`;
+      quiz.answerMessage = '';
       return quizAfterDart();
     }
     function quizAfterDart() {
@@ -5911,7 +5944,7 @@
         renderQuiz(); return;
       }
       quiz.phase = 'between';
-      document.getElementById('quizInfo').innerHTML = `${text}<br>Manche ${quiz.manche}/10 finita · punti ${quiz.score}`;
+      document.getElementById('quizInfo').innerHTML = `${quizMessageHtml(text)}Manche ${quiz.manche}/10 finita · punti ${quiz.score}`;
       document.getElementById('quizOptions').innerHTML =
         `<button type="button" class="btn-primary" style="width:100%;" onclick="quizNextManche()">➡️ Manche ${quiz.manche + 1}/10</button>`;
       document.getElementById('targetDisplay').textContent = quiz.remaining;
@@ -5924,15 +5957,29 @@
       quiz = prev; quiz.history = hist;
       renderQuiz();
     };
+    function quizBogeyWarning(start, tok, dartsInHand) {
+      if (start <= 300) return null;
+      const after = start - quizTokenValue(tok);
+      const bestLeave = after - 60 * (dartsInHand - 1);
+      if (QUIZ_BOGEY.includes(bestLeave)) {
+        return `⚠️ Attenzione, bogey: a ${start} con ${tok} resti a ${after}; anche facendo 60+60 con le altre due frecce lasci ${bestLeave}, numero bogey non chiudibile in 3 frecce.`;
+      }
+      if (bestLeave > 170) {
+        return `⚠️ Attenzione: a ${start} con ${tok} resti a ${after}; anche con 60+60 non lasci una chiusura (resti a ${bestLeave}).`;
+      }
+      return null;
+    }
     window.quizAnswer = function(tok) {
       if (!quiz || quiz.phase !== 'quiz') return;
       quiz.history.push(JSON.stringify({ ...quiz, history: [] }));
       const right = quiz.correct.includes(tok);
-      if (right) { quiz.quizCorrect++; quiz.score += 5; quiz.message = `✅ Giusto: ${tok} (+5 pt).`; }
+      if (right) { quiz.quizCorrect++; const pressureBonus = quiz.opponent <= 170 ? 2 : 0; quiz.score += 5 + pressureBonus; quiz.message = `✅ Giusto: ${tok} (+${5 + pressureBonus} pt${pressureBonus ? ', bonus decisione sotto pressione' : ''}).`; }
       else {
         const seq = quiz.entry.seqs[0].join(' → ');
-        quiz.message = `❌ Secondo tabella: ${quiz.correct.join(' oppure ')} (es. ${seq}). La manche prosegue dalla tua scelta ${tok}.`;
+        const bogeyWarning = quizBogeyWarning(quiz.entry.start, tok, quiz.entry.darts);
+        quiz.message = `${bogeyWarning ? bogeyWarning + '<br>' : ''}❌ Secondo tabella: ${quiz.correct.join(' oppure ')} (es. ${seq}). La manche prosegue dalla tua scelta ${tok}.`;
       }
+      quiz.answerMessage = quiz.message;
       quiz.phase = 'declare';
       quizApplyHit(tok);
     };
@@ -6728,7 +6775,7 @@
             legs: x01LegResults,
             visits: throwsLog.filter(t => t.type === 'user' && t.remBefore !== undefined)
               .map(t => ({ leg: t.leg, starter: t.starter, remBefore: t.remBefore, dartsBeforeLeg: t.dartsBeforeLeg,
-                           score: t.score, dblDarts: t.dblDarts || 0, doubleTarget: t.doubleTarget || null, doubleSequence: t.doubleSequence || null, checkout: !!t.checkout, bust: !!t.bust }))
+                           score: t.score, opponentRemBefore: t.opponentRemBefore, dblDarts: t.dblDarts || 0, doubleTarget: t.doubleTarget || null, doubleSequence: t.doubleSequence || null, checkout: !!t.checkout, bust: !!t.bust }))
           }
         };
         segments = [{ label: `Precisione Chiusura (${x01DoubleHits}/${x01DoubleAttempts})`, pct: uDbl, color: 'var(--green)' }];
@@ -7052,6 +7099,17 @@
         });
       });
       Object.values(doublesMap).forEach(d => d.pct = d.attempts ? Math.round(d.hits / d.attempts * 100) : null);
+      const setupVisits = visits.filter(v => v.remBefore > 170 && v.remBefore <= 350 && typeof v.opponentRemBefore === 'number');
+      const bogeyLeaves = [159,162,163,165,166,168,169];
+      const setupStats = {
+        total: setupVisits.length,
+        pressure: setupVisits.filter(v => v.opponentRemBefore <= 170).length,
+        pressureLeaveFinish: setupVisits.filter(v => v.opponentRemBefore <= 170 && v.remBefore - v.score <= 170 && !bogeyLeaves.includes(v.remBefore - v.score)).length,
+        bogey: setupVisits.filter(v => bogeyLeaves.includes(v.remBefore - v.score)).length,
+        leave40or32: setupVisits.filter(v => [40,32].includes(v.remBefore - v.score)).length
+      };
+      setupStats.pressurePct = setupStats.pressure ? Math.round(setupStats.pressureLeaveFinish / setupStats.pressure * 100) : null;
+      setupStats.bogeyPct = setupStats.total ? Math.round(setupStats.bogey / setupStats.total * 100) : null;
       const attempts = visits.reduce((a, v) => a + (v.dblDarts || 0), 0);
       const hits = visits.filter(v => v.checkout).length;
       const won = legs.filter(l => l.winner === 'user'), lost = legs.filter(l => l.winner === 'bot');
@@ -7063,7 +7121,7 @@
         dartsWonLeg: avg(won.map(l => l.userDarts)), dartsLostLeg: avg(lost.map(l => l.userDarts)),
         legsWon: won.length, legsLost: lost.length,
         breaks: won.filter(l => l.starter === 'bot').length,
-        breaksSuffered: lost.filter(l => l.starter === 'user').length, doublesMap
+        breaksSuffered: lost.filter(l => l.starter === 'user').length, doublesMap, setupStats
       };
     }
     function matchDiagnosis(a) {
@@ -7102,6 +7160,7 @@
           ${a.bands.map(b => `${b.label}: <strong>${b.pct === null ? '—' : b.pct + '%'}</strong> (${b.hits}/${b.attempts})`).join(' · ')}<br>
           Frecce medie per leg vinto <strong>${f(a.dartsWonLeg)}</strong> · perso <strong>${f(a.dartsLostLeg)}</strong> ·
           Leg <strong>${a.legsWon}-${a.legsLost}</strong> · Break fatti <strong>${a.breaks}</strong> · subiti <strong>${a.breaksSuffered}</strong>
+          ${a.setupStats && a.setupStats.total ? `<br>🧩 Setup: sotto pressione lasci chiusura <strong>${a.setupStats.pressurePct === null ? '—' : a.setupStats.pressurePct + '%'}</strong> (${a.setupStats.pressureLeaveFinish}/${a.setupStats.pressure}) · bogey lasciati <strong>${a.setupStats.bogeyPct}%</strong> (${a.setupStats.bogey}/${a.setupStats.total}) · lascia 40/32: ${a.setupStats.leave40or32} volte` : ''}
           ${Object.keys(a.doublesMap).length ? `<br>🗺️ Mappa doppie: ${Object.entries(a.doublesMap).sort((x,y)=>y[1].attempts-x[1].attempts).map(([d,v]) => `${d} <strong>${v.pct}%</strong> (${v.hits}/${v.attempts})`).join(' · ')}` : ''}
           ${cricket.length ? `<br>Cricket: ${cricket.filter(s => s.metrics && s.metrics.cricketWin).length} vinte su ${cricket.length}` : ''}
         </div>
