@@ -1396,7 +1396,7 @@
           </button>
           <button type="button" class="main-menu-btn" id="tabBot" onclick="selectCategory('bot')">
             <span class="mm-icon">🤖</span>
-            <span class="mm-title">Vs Bot (X01)</span>
+            <span class="mm-title">Partita X01 / Cricket</span>
             <span class="mm-sub">Partita 301 / 501 / 701</span>
           </button>
           <button type="button" class="main-menu-btn" id="tabRoutine" onclick="selectCategory('routine')">
@@ -1587,12 +1587,21 @@
       <!-- CATEGORIA 3: VS BOT X01 -->
       <div id="catBotPanel" class="card hidden" style="margin-bottom: 12px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <div class="label" style="margin-bottom: 0;">Vs Bot — scegli il gioco</div>
+          <div class="label" style="margin-bottom: 0;">Partita — scegli il gioco</div>
           <button type="button" class="pill-btn" style="flex: 0; padding: 4px 9px; font-size: 0.72rem; color: #93c5fd; border-color: rgba(59,130,246,0.5);" onclick="openExerciseGuideByMode(event, 'x01_bot')">ℹ️ Guida</button>
         </div>
         <div class="x01-setup-grid cols-2">
           <button type="button" class="x01-tile big active" id="botGameX01" onclick="selectBotGame('x01')">🎯 X01<small>301 / 501 / 701 Double Out</small></button>
           <button type="button" class="x01-tile big" id="botGameCricket" onclick="selectBotGame('cricket')">🏏 Cricket<small>20–15 + Bull · 3 segni</small></button>
+        </div>
+        <div class="label">Avversario</div>
+        <div class="x01-setup-grid cols-2">
+          <button type="button" class="x01-tile big active" id="opponentBot" onclick="selectOpponentType('bot')">🤖 Vs Bot<small>Avversario automatico</small></button>
+          <button type="button" class="x01-tile big" id="opponentHuman" onclick="selectOpponentType('human')">👥 Vs Utente<small>Segnapunti 2 giocatori</small></button>
+        </div>
+        <div id="humanOpponentOptions" class="hidden">
+          <div class="label">Nome Giocatore 2</div>
+          <input id="player2NameInput" class="input-field" type="text" value="Giocatore 2" maxlength="24" oninput="player2Name=this.value.trim()||'Giocatore 2'" />
         </div>
         <div id="x01SetupOptions">
         <div class="label">Punteggio X01</div>
@@ -1615,10 +1624,10 @@
         <div class="label">Chi parte all'inizio?</div>
         <div class="x01-setup-grid cols-2">
           <button type="button" class="x01-tile active" id="x01StarterUser" onclick="selectX01Starter('user')">🎯 Inizia Utente</button>
-          <button type="button" class="x01-tile" id="x01StarterBot" onclick="selectX01Starter('bot')">🤖 Inizia Bot</button>
+          <button type="button" class="x01-tile" id="x01StarterBot" onclick="selectX01Starter('bot')">🤖 Inizia Avversario</button>
         </div>
 
-        <div class="label">Livello Avversario Bot</div>
+        <div id="botLevelOptions"><div class="label">Livello Avversario Bot</div>
         <div class="x01-setup-grid cols-4" style="margin-bottom: 0;">
           <button type="button" class="x01-tile" id="botLevel0" onclick="selectBotLevel(0)">Solo<small>Senza Bot</small></button>
           <button type="button" class="x01-tile" id="botLevel5" onclick="selectBotLevel(5)">Liv. 5<small>Avg 45–55</small></button>
@@ -1627,7 +1636,7 @@
           <button type="button" class="x01-tile" id="botLevel8" onclick="selectBotLevel(8)">Liv. 8<small>Avg 75–85</small></button>
           <button type="button" class="x01-tile" id="botLevel9" onclick="selectBotLevel(9)">Liv. 9<small>Avg 85–95</small></button>
           <button type="button" class="x01-tile" id="botLevel10" onclick="selectBotLevel(10)" style="grid-column: span 2;">Liv. 10 PRO<small>Avg 95–105</small></button>
-        </div>
+        </div></div>
       </div>
 
       <!-- CATEGORIA 4: SESSIONE ALLENAMENTO (3 ESERCIZI) -->
@@ -2565,6 +2574,8 @@
     // X01 Vs Bot
     let x01StartScore = 501;
     let botLevel = 6;
+    let opponentType = 'bot';
+    let player2Name = 'Giocatore 2';
     let x01BestOfLegs = 3;
     let x01FirstStarter = 'user';
     let x01UserLegsWon = 0;
@@ -2595,6 +2606,7 @@
     let x01VisitHistory = [];
     let x01LegResults = [];
     let x01LegUserDarts = 0;
+    let x01BotDarts=0,x01BotScored=0,x01BotFirst9Points=0,x01BotFirst9Darts=0,x01BotDoubleAttempts=0,x01BotDoubleHits=0,x01LegBotDarts=0;
     let x01BotTimers = [];
     let x01BotTurnToken = 0;
 
@@ -3201,6 +3213,13 @@
       document.getElementById('x01StarterBot').classList.toggle('active', who === 'bot');
     };
 
+    window.selectOpponentType=function(type){opponentType=type;document.getElementById('opponentBot').classList.toggle('active',type==='bot');document.getElementById('opponentHuman').classList.toggle('active',type==='human');document.getElementById('humanOpponentOptions').classList.toggle('hidden',type!=='human');document.getElementById('botLevelOptions').classList.toggle('hidden',type==='human');document.getElementById('x01StarterBot').textContent=type==='human'?'👤 Inizia Giocatore 2':'🤖 Inizia Bot';};
+    function isHumanOpponent(){return opponentType==='human';}
+    function opponentDisplayName(){return isHumanOpponent()?(player2Name||'Giocatore 2'):(botLevel>0?`Bot Liv.${botLevel}`:'Solo');}
+    function playerDisplayName(who){return who==='user'?((playerProfile.name||'').trim()||'Utente'):opponentDisplayName();}
+    function isBotTurn(){return !isHumanOpponent()&&botLevel>0&&x01TurnOwner==='bot';}
+    function currentX01Rem(){return x01TurnOwner==='user'?x01UserRem:x01BotRem;}
+    function otherX01Player(who){return who==='user'?'bot':'user';}
     window.selectBotLevel = function(level) {
       botLevel = level;
       [0, 5, 6, 7, 8, 9, 10].forEach(val => {
@@ -3420,7 +3439,7 @@
       x01BotLegsWon = 0;
       x01LegNumber = 1;
       x01TurnOwner = x01FirstStarter;
-      x01InputLocked = botLevel > 0 && x01TurnOwner === 'bot';
+      x01InputLocked = isBotTurn();
       x01UserDarts = 0;
       x01UserScored = 0;
       x01First9Points = 0;
@@ -3434,6 +3453,7 @@
       x01VisitHistory = [];
       x01LegResults = [];
       x01LegUserDarts = 0;
+      x01BotDarts=0;x01BotScored=0;x01BotFirst9Points=0;x01BotFirst9Darts=0;x01BotDoubleAttempts=0;x01BotDoubleHits=0;x01LegBotDarts=0;
       resetX01DoubleAskUI();
       document.getElementById('x01LegBanner')?.classList.add('hidden');
       document.getElementById('x01LegModal')?.classList.add('hidden');
@@ -3496,8 +3516,8 @@
         halve_it: 'HALVE-IT PRO (9 ROUND)',
         shanghai: 'SHANGHAI 10–20',
         route_trainer: `🧭 ROUTE TRAINER (${routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`,
-        x01_bot: botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel}` : `${x01StartScore} SOLO`,
-        cricket_bot: `🏏 CRICKET VS BOT LIV.${botLevel}`,
+        x01_bot: isHumanOpponent() ? `${x01StartScore} VS ${opponentDisplayName().toUpperCase()}` : (botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel}` : `${x01StartScore} SOLO`),
+        cricket_bot: isHumanOpponent() ? `🏏 CRICKET VS ${opponentDisplayName().toUpperCase()}` : `🏏 CRICKET VS BOT LIV.${botLevel}`,
         quiz_setup: '🧩 QUIZ SETUP (10 MANCHE)'
       };
       document.getElementById('headerBadge').textContent = badgeTitles[selectedMode] || 'ALLENAMENTO';
@@ -3519,7 +3539,7 @@
         cricketTimers.forEach(clearTimeout); cricketTimers = [];
         cricket = cricketNewState();
         renderCricket();
-        if (botLevel > 0 && cricket.turn === 'bot') cricketBotVisit();
+        if (!isHumanOpponent() && botLevel > 0 && cricket.turn === 'bot') cricketBotVisit();
       }
 
       if (selectedMode === 'valutazione_scambio') document.getElementById('padValutazioneScambio').classList.remove('hidden');
@@ -3549,15 +3569,15 @@
       else if (selectedMode === 'quiz_setup') { document.getElementById('padQuizSetup').classList.remove('hidden'); quizStart(); }
       else if (selectedMode === 'x01_bot') {
         document.getElementById('padX01Keypad').classList.remove('hidden');
-        document.getElementById('x01BotName').textContent = botLevel > 0 ? `BOT LIV.${botLevel}` : 'SOLO';
+        document.getElementById('x01BotName').textContent = opponentDisplayName().toUpperCase();
         document.getElementById('x01MatchFormatBadge').textContent = x01BestOfLegs === 1 ? '1 LEG SECCO' : `BEST OF ${x01BestOfLegs} LEGS`;
-        if (botLevel > 0 && x01TurnOwner === 'bot') {
+        if (isBotTurn()) {
           document.getElementById('x01BotLastVisit').textContent = 'Leg 1: inizia il Bot...';
           updateGameUI();
           setTimeout(() => triggerBotTurn(), 500);
           return;
         } else {
-          document.getElementById('x01BotLastVisit').textContent = 'Leg 1: inizi tu';
+          document.getElementById('x01BotLastVisit').textContent = `Leg 1: inizia ${playerDisplayName(x01TurnOwner)}`;
         }
       }
 
@@ -4517,7 +4537,7 @@
 
     window.pressX01Digit = function(d) {
       if (x01InputLocked) return;
-      if (botLevel > 0 && x01TurnOwner === 'bot') return;
+      if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
       if (x01TypedBuffer.length >= 3) return;
       x01TypedBuffer += String(d);
@@ -4533,7 +4553,7 @@
 
     window.quickX01Score = function(val) {
       if (x01InputLocked) return;
-      if (botLevel > 0 && x01TurnOwner === 'bot') return;
+      if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
       x01TypedBuffer = String(val);
       document.getElementById('x01TypedDisplay').textContent = x01TypedBuffer;
@@ -4542,21 +4562,22 @@
 
     window.bustX01Visit = function() {
       if (x01InputLocked) return;
-      if (botLevel > 0 && x01TurnOwner === 'bot') return;
+      if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
-      if (botLevel > 0) { x01InputLocked = true; updateGameUI(); }
+      if (!isHumanOpponent() && botLevel > 0) { x01InputLocked = true; updateGameUI(); }
       x01TypedBuffer = '';
       document.getElementById('x01TypedDisplay').textContent = '0';
       showX01Celebration('💥 BUST!', 800);
-      if (x01NeedsDoubleAsk(x01UserRem, 0, 'bust')) {
+      if (x01NeedsDoubleAsk(currentX01Rem(), 0, 'bust')) {
         pendingCheckoutVisitScore = 0;
         pendingCheckoutAttemptScore = 0;
         pendingCheckoutIsBust = true;
         pendingCheckoutIsWin = false;
-        pendingDoubleTarget = x01DeducedDouble(x01UserRem, 0, false);
+        pendingDoubleTarget = x01DeducedDouble(currentX01Rem(), 0, false);
         openX01DoubleAskStep1();
         return;
       }
+      recordX01Bust(0); return;
       x01UserDarts += 3;
       if (x01First9Darts < 9) x01First9Darts += 3;
       throwsLog.push(Object.assign({ type: 'user', bust: true }, x01VisitDetail(0, 0)));
@@ -4568,16 +4589,16 @@
 
     window.noScoreX01Visit = function() {
       if (x01InputLocked) return;
-      if (botLevel > 0 && x01TurnOwner === 'bot') return;
+      if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
-      if (botLevel > 0) { x01InputLocked = true; updateGameUI(); }
+      if (!isHumanOpponent() && botLevel > 0) { x01InputLocked = true; updateGameUI(); }
       x01TypedBuffer = '';
       document.getElementById('x01TypedDisplay').textContent = '0';
-      if (x01NeedsDoubleAsk(x01UserRem, 0, 'noscore')) {
+      if (x01NeedsDoubleAsk(currentX01Rem(), 0, 'noscore')) {
         pendingCheckoutVisitScore = 0;
         pendingCheckoutIsBust = false;
         pendingCheckoutIsWin = false;
-        pendingDoubleTarget = x01DeducedDouble(x01UserRem, 0, false);
+        pendingDoubleTarget = x01DeducedDouble(currentX01Rem(), 0, false);
         openX01DoubleAskStep1();
         return;
       }
@@ -4586,10 +4607,10 @@
 
     window.submitX01Visit = function() {
       if (x01InputLocked) return;
-      if (botLevel > 0 && x01TurnOwner === 'bot') return;
+      if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
       const score = parseInt(x01TypedBuffer || '0', 10);
-      if (botLevel > 0) { x01InputLocked = true; updateGameUI(); }
+      if (!isHumanOpponent() && botLevel > 0) { x01InputLocked = true; updateGameUI(); }
       x01TypedBuffer = '';
       document.getElementById('x01TypedDisplay').textContent = '0';
 
@@ -4597,16 +4618,17 @@
         return;
       }
 
-      const newRem = x01UserRem - score;
+      const newRem = currentX01Rem() - score;
       if (newRem < 0 || newRem === 1) {
-        if (x01NeedsDoubleAsk(x01UserRem, score, 'bust')) {
+        if (x01NeedsDoubleAsk(currentX01Rem(), score, 'bust')) {
           pendingCheckoutVisitScore = 0;
           pendingCheckoutAttemptScore = score;
           pendingCheckoutIsBust = true;
-          pendingDoubleTarget = x01DeducedDouble(x01UserRem, score, false);
+          pendingDoubleTarget = x01DeducedDouble(currentX01Rem(), score, false);
           openX01DoubleAskStep1();
           return;
         }
+        recordX01Bust(0); return;
         x01UserDarts += 3;
         if (x01First9Darts < 9) x01First9Darts += 3;
         throwsLog.push(Object.assign({ type: 'user', bust: true }, x01VisitDetail(0, 0))); x01LegUserDarts += 3;
@@ -4619,16 +4641,16 @@
         pendingCheckoutVisitScore = score;
         pendingCheckoutIsBust = false;
         pendingCheckoutIsWin = true;
-        pendingDoubleTarget = x01DeducedDouble(x01UserRem, score, true);
+        pendingDoubleTarget = x01DeducedDouble(currentX01Rem(), score, true);
         openX01DoubleAskStep1();
         return;
       }
 
-      if (x01NeedsDoubleAsk(x01UserRem, score, 'visit')) {
+      if (x01NeedsDoubleAsk(currentX01Rem(), score, 'visit')) {
         pendingCheckoutVisitScore = score;
         pendingCheckoutIsBust = false;
         pendingCheckoutIsWin = false;
-        pendingDoubleTarget = x01DeducedDouble(x01UserRem, score, false);
+        pendingDoubleTarget = x01DeducedDouble(currentX01Rem(), score, false);
         openX01DoubleAskStep1();
         return;
       }
@@ -4643,7 +4665,7 @@
 
     function showX01LegModal(winner, isMatchOver) {
       const playerName = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim() : 'Tu';
-      const winnerName = winner === 'user' ? playerName : `Bot Liv.${botLevel}`;
+      const winnerName = playerDisplayName(winner);
       const bodyEl = document.getElementById('x01LegModalBody');
       const modalEl = document.getElementById('x01LegModal');
       const legsNeeded = Math.ceil(x01BestOfLegs / 2);
@@ -4652,13 +4674,13 @@
       const scoreCards = `
         <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:stretch; margin:16px 0;">
           <div style="background:linear-gradient(160deg, rgba(16,185,129,0.28), rgba(16,185,129,0.06)); border:2px solid ${winner === 'user' ? '#10b981' : 'rgba(255,255,255,0.14)'}; border-radius:18px; padding:14px 6px;">
-            <div style="font-size:0.78rem; font-weight:900; color:#6ee7b7; text-transform:uppercase;">${playerName}</div>
+            <div style="font-size:0.78rem; font-weight:900; color:#6ee7b7; text-transform:uppercase;" >${playerDisplayName('user')}</div>
             <div style="font-size:3.4rem; font-weight:1000; line-height:1.05; color:#fff;">${x01UserLegsWon}</div>
             <div>${dots(x01UserLegsWon)}</div>
           </div>
           <div style="align-self:center; font-size:1.1rem; font-weight:1000; color:var(--muted);">LEGS</div>
           <div style="background:linear-gradient(160deg, rgba(239,68,68,0.28), rgba(239,68,68,0.06)); border:2px solid ${winner === 'bot' ? '#ef4444' : 'rgba(255,255,255,0.14)'}; border-radius:18px; padding:14px 6px;">
-            <div style="font-size:0.78rem; font-weight:900; color:#fca5a5; text-transform:uppercase;">Bot Liv.${botLevel}</div>
+            <div style="font-size:0.78rem; font-weight:900; color:#fca5a5; text-transform:uppercase;">${opponentDisplayName()}</div>
             <div style="font-size:3.4rem; font-weight:1000; line-height:1.05; color:#fff;">${x01BotLegsWon}</div>
             <div>${dots(x01BotLegsWon)}</div>
           </div>
@@ -4685,7 +4707,7 @@
     window.showX01NextStarterStep = function(nextLegNum) {
       const starter = getX01StarterForLeg(nextLegNum);
       const playerName = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim().toUpperCase() : 'UTENTE';
-      const starterDisplay = starter === 'user' ? playerName : 'BOT';
+      const starterDisplay = playerDisplayName(starter).toUpperCase();
       const bodyEl = document.getElementById('x01LegModalBody');
 
       bodyEl.innerHTML = `
@@ -4703,11 +4725,11 @@
     window.confirmStartNextX01Leg = function(nextLegNum) {
       document.getElementById('x01LegModal').classList.add('hidden');
       x01LegNumber = nextLegNum;
-      x01LegUserDarts = 0;
+      x01LegUserDarts = 0; x01LegBotDarts=0;
       x01UserRem = x01StartScore;
       x01BotRem = x01StartScore;
       x01TurnOwner = getX01StarterForLeg(nextLegNum);
-      x01InputLocked = botLevel > 0 && x01TurnOwner === 'bot';
+      x01InputLocked = isBotTurn();
       pendingCheckoutVisitScore = null;
       pendingCheckoutIsBust = false;
       pendingCheckoutIsWin = false;
@@ -4716,16 +4738,16 @@
       const playerName = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim() : 'Utente';
       const legBanner = document.getElementById('x01LegBanner');
       if (legBanner) {
-        legBanner.textContent = `Leg ${x01LegNumber} · Inizia: ${x01TurnOwner === 'user' ? playerName : 'Bot'} (${x01UserLegsWon} - ${x01BotLegsWon})`;
+        legBanner.textContent = `Leg ${x01LegNumber} · Inizia: ${playerDisplayName(x01TurnOwner)} (${x01UserLegsWon} - ${x01BotLegsWon})`;
         legBanner.classList.remove('hidden');
       }
 
-      if (botLevel > 0 && x01TurnOwner === 'bot') {
+      if (isBotTurn()) {
         document.getElementById('x01BotLastVisit').textContent = `Leg ${x01LegNumber}: inizia il Bot...`;
         updateGameUI();
         setTimeout(() => triggerBotTurn(), 500);
       } else {
-        document.getElementById('x01BotLastVisit').textContent = `Leg ${x01LegNumber}: inizi tu`;
+        document.getElementById('x01BotLastVisit').textContent = `Leg ${x01LegNumber}: inizia ${playerDisplayName(x01TurnOwner)}`;
         updateGameUI();
       }
     };
@@ -4735,79 +4757,16 @@
       finishGame();
     };
 
-    window.confirmX01DoubleDarts = function(dblDarts) {
-      resetX01DoubleAskUI();
-      const sc = pendingCheckoutVisitScore || 0;
-      const wasBust = pendingCheckoutIsBust;
-      const wasWin = pendingCheckoutIsWin;
-      pendingCheckoutVisitScore = null;
-      pendingCheckoutIsBust = false;
-      pendingCheckoutIsWin = false;
-
-      if (wasWin) {
-        const finalDblAttempts = Math.max(1, dblDarts);
-        x01UserRem = 0;
-        x01UserDarts += 3;
-        x01UserScored += sc;
-        if (x01First9Darts < 9) {
-          x01First9Points += sc;
-          x01First9Darts += 3;
-        }
-        x01DoubleAttempts += finalDblAttempts;
-        x01DoubleHits += 1;
-        x01UserLegsWon++;
-        throwsLog.push(Object.assign({ type: 'user', checkout: true }, x01VisitDetail(sc, finalDblAttempts)));
-        x01LegUserDarts += 3;
-        x01LegResults.push({ leg: x01LegNumber, starter: getX01StarterForLeg(x01LegNumber), winner: 'user', userDarts: x01LegUserDarts });
-        x01VisitHistory.push({ who: 'user', score: sc, checkout: true });
-        showX01Celebration('🏆 CHECKOUT!');
-        updateGameUI();
-
-        const legsNeeded = Math.ceil(x01BestOfLegs / 2);
-        if (x01UserLegsWon >= legsNeeded) {
-          showX01LegModal('user', true);
-        } else {
-          showX01LegModal('user', false);
-        }
-        return;
-      }
-
-      if (wasBust) {
-        x01UserDarts += 3;
-        if (x01First9Darts < 9) x01First9Darts += 3;
-        x01DoubleAttempts += dblDarts;
-        throwsLog.push(Object.assign({ type: 'user', bust: true }, x01VisitDetail(0, dblDarts))); x01LegUserDarts += 3;
-        x01VisitHistory.push({ who: 'user', score: 0, bust: true });
-        x01TurnOwner = 'bot';
-        triggerBotTurn();
-        return;
-      }
-
-      applyUserX01Score(sc, dblDarts);
-    };
-
-    function x01VisitDetail(score, dblDarts, extra) {
-      return Object.assign({ leg: x01LegNumber, starter: getX01StarterForLeg(x01LegNumber),
-        remBefore: x01UserRem, opponentRemBefore: x01BotRem, dartsBeforeLeg: x01LegUserDarts, score, dblDarts: dblDarts || 0, doubleTarget: dblDarts > 0 ? pendingDoubleTarget : null, doubleSequence: dblDarts > 0 ? pendingDoubleSequence : null }, extra || {});
-    }
-    function applyUserX01Score(score, dblDarts) {
-      const detail = x01VisitDetail(score, dblDarts);
-      x01LegUserDarts += 3;
-      x01UserRem -= score;
-      x01UserDarts += 3;
-      x01UserScored += score;
-      if (x01First9Darts < 9) {
-        x01First9Points += score;
-        x01First9Darts += 3;
-      }
-      x01DoubleAttempts += dblDarts;
-      throwsLog.push(Object.assign({ type: 'user' }, detail));
-      x01VisitHistory.push({ who: 'user', score });
-      if (score >= 100) showX01Celebration(`🎯 ${score}!`);
-      x01TurnOwner = 'bot';
-      triggerBotTurn();
-    }
-
+    function x01Snapshot(){return {userRem:x01UserRem,botRem:x01BotRem,turn:x01TurnOwner,userLegs:x01UserLegsWon,botLegs:x01BotLegsWon,leg:x01LegNumber,userDarts:x01UserDarts,userScored:x01UserScored,f9p:x01First9Points,f9d:x01First9Darts,dblA:x01DoubleAttempts,dblH:x01DoubleHits,botDarts:x01BotDarts,botScored:x01BotScored,bf9p:x01BotFirst9Points,bf9d:x01BotFirst9Darts,bdblA:x01BotDoubleAttempts,bdblH:x01BotDoubleHits,legUserDarts:x01LegUserDarts,legBotDarts:x01LegBotDarts,history:JSON.parse(JSON.stringify(x01VisitHistory)),legResults:JSON.parse(JSON.stringify(x01LegResults))};}
+    function restoreX01Snapshot(x){x01UserRem=x.userRem;x01BotRem=x.botRem;x01TurnOwner=x.turn;x01UserLegsWon=x.userLegs;x01BotLegsWon=x.botLegs;x01LegNumber=x.leg;x01UserDarts=x.userDarts;x01UserScored=x.userScored;x01First9Points=x.f9p;x01First9Darts=x.f9d;x01DoubleAttempts=x.dblA;x01DoubleHits=x.dblH;x01BotDarts=x.botDarts;x01BotScored=x.botScored;x01BotFirst9Points=x.bf9p;x01BotFirst9Darts=x.bf9d;x01BotDoubleAttempts=x.bdblA;x01BotDoubleHits=x.bdblH;x01LegUserDarts=x.legUserDarts;x01LegBotDarts=x.legBotDarts;x01VisitHistory=x.history;x01LegResults=x.legResults;x01InputLocked=isBotTurn();}
+    function x01VisitDetail(score,dblDarts,extra){const who=x01TurnOwner;return Object.assign({leg:x01LegNumber,starter:getX01StarterForLeg(x01LegNumber),who,playerName:playerDisplayName(who),remBefore:who==='user'?x01UserRem:x01BotRem,opponentRemBefore:who==='user'?x01BotRem:x01UserRem,dartsBeforeLeg:who==='user'?x01LegUserDarts:x01LegBotDarts,score,dblDarts:dblDarts||0,doubleTarget:dblDarts>0?pendingDoubleTarget:null,doubleSequence:dblDarts>0?pendingDoubleSequence:null,x01Snapshot:x01Snapshot()},extra||{});}
+    function addX01Stats(who,score,dblDarts,hit){if(who==='user'){x01UserDarts+=3;x01UserScored+=score;if(x01First9Darts<9){x01First9Points+=score;x01First9Darts+=3;}x01DoubleAttempts+=dblDarts;if(hit)x01DoubleHits++;x01LegUserDarts+=3;}else{x01BotDarts+=3;x01BotScored+=score;if(x01BotFirst9Darts<9){x01BotFirst9Points+=score;x01BotFirst9Darts+=3;}x01BotDoubleAttempts+=dblDarts;if(hit)x01BotDoubleHits++;x01LegBotDarts+=3;}}
+    function recordX01Bust(dblDarts){const who=x01TurnOwner;const detail=x01VisitDetail(0,dblDarts);addX01Stats(who,0,dblDarts,false);throwsLog.push(Object.assign({type:who,bust:true},detail));x01VisitHistory.push({who,score:0,bust:true});x01TurnOwner=otherX01Player(who);triggerBotTurn();}
+    function applyUserX01Score(score,dblDarts){const who=x01TurnOwner;const detail=x01VisitDetail(score,dblDarts);if(who==='user')x01UserRem-=score;else x01BotRem-=score;addX01Stats(who,score,dblDarts,false);throwsLog.push(Object.assign({type:who},detail));x01VisitHistory.push({who,score});if(score>=100)showX01Celebration(`🎯 ${score}!`);x01TurnOwner=otherX01Player(who);triggerBotTurn();}
+    window.confirmX01DoubleDarts=function(dblDarts){resetX01DoubleAskUI();const sc=pendingCheckoutVisitScore||0,wasBust=pendingCheckoutIsBust,wasWin=pendingCheckoutIsWin,who=x01TurnOwner;pendingCheckoutVisitScore=null;pendingCheckoutIsBust=false;pendingCheckoutIsWin=false;
+      if(wasWin){const attempts=Math.max(1,dblDarts),detail=x01VisitDetail(sc,attempts);if(who==='user'){x01UserRem=0;x01UserLegsWon++;}else{x01BotRem=0;x01BotLegsWon++;}addX01Stats(who,sc,attempts,true);throwsLog.push(Object.assign({type:who,checkout:true},detail));x01LegResults.push({leg:x01LegNumber,starter:getX01StarterForLeg(x01LegNumber),winner:who,userDarts:x01LegUserDarts,botDarts:x01LegBotDarts});x01VisitHistory.push({who,score:sc,checkout:true});showX01Celebration('🏆 CHECKOUT!');updateGameUI();const needed=Math.ceil(x01BestOfLegs/2);showX01LegModal(who,(who==='user'?x01UserLegsWon:x01BotLegsWon)>=needed);return;}
+      if(wasBust){recordX01Bust(dblDarts);return;}
+      applyUserX01Score(sc,dblDarts);};
     function cancelBotAnimation() {
       x01BotTurnToken++;
       x01BotTimers.forEach(t => clearTimeout(t));
@@ -4877,6 +4836,7 @@
     }
 
     function triggerBotTurn() {
+      if (isHumanOpponent()) { x01InputLocked=false; updateGameUI(); return; }
       if (botLevel === 0) {
         x01TurnOwner = 'user';
         x01InputLocked = false;
@@ -4915,7 +4875,7 @@
         if (token !== x01BotTurnToken) return;
         if (isCheckout) {
           x01BotRem = 0;
-          x01BotLegsWon++;
+          x01BotLegsWon++; x01BotDarts+=3;x01BotScored+=visitTotal;x01LegBotDarts+=3;
           x01LegResults.push({ leg: x01LegNumber, starter: getX01StarterForLeg(x01LegNumber), winner: 'bot', userDarts: x01LegUserDarts });
           visitEl.textContent = `Chiude il Leg ${x01LegNumber}! (${darts.map(d => d.label).join(' · ')})`;
           throwsLog.push({ type: 'bot', score: 0, win: true, leg: x01LegNumber });
@@ -4925,7 +4885,7 @@
           showX01LegModal('bot', x01BotLegsWon >= legsNeeded);
           return;
         }
-        x01BotRem -= botScore;
+        x01BotRem -= botScore; x01BotDarts+=3;x01BotScored+=botScore;x01LegBotDarts+=3;
         x01VisitHistory.push({ who: 'bot', score: botScore });
         x01TurnOwner = 'user';
         x01InputLocked = false;
@@ -4991,6 +4951,7 @@
     window.undoLastThrow = function() {
       if (throwsLog.length === 0) return;
       const popped = throwsLog.pop();
+      if (selectedMode === 'x01_bot' && popped.x01Snapshot) { cancelBotAnimation(); restoreX01Snapshot(popped.x01Snapshot); }
       if (selectedMode === 'bull_cigno' && popped.snapshot) {
         bullCignoScore = popped.snapshot.score;
         bullCignoPhase = popped.snapshot.phase;
@@ -5092,13 +5053,13 @@
       const bogey = [159,162,163,165,166,168,169];
       if (botRem <= 170) {
         const need = Math.max(0, userRem - 170);
-        return { level: 'immediata', text: `⚠️ Bot a ${botRem}, in chiusura: devi lasciarti una chiusura. Fai almeno ${need} punti e lascia 170 o meno, evitando ${bogey.join('/')}.` };
+        return { level: 'immediata', text: `⚠️ Avversario a ${botRem}, in chiusura: devi lasciarti una chiusura. Fai almeno ${need} punti e lascia 170 o meno, evitando ${bogey.join('/')}.` };
       }
       if (botRem <= 230) {
-        return { level: 'prossima', text: `🟠 Bot a ${botRem}: al prossimo giro può chiudere. Obiettivo lasciare 170 o meno; se non arrivi, lascia 40/32 al giro dopo.` };
+        return { level: 'prossima', text: `🟠 Avversario a ${botRem}: al prossimo giro può chiudere. Obiettivo lasciare 170 o meno; se non arrivi, lascia 40/32 al giro dopo.` };
       }
       const leave = userRem - 40 <= 180 ? 40 : 32;
-      return { level: 'sicura', text: `🟢 Bot a ${botRem}, lontano: setup sicuro. Punta a lasciare ${leave} (${userRem - leave} punti nel giro) sulla tua doppia comoda.` };
+      return { level: 'sicura', text: `🟢 Avversario a ${botRem}, lontano: setup sicuro. Punta a lasciare ${leave} (${userRem - leave} punti nel giro) sulla tua doppia comoda.` };
     }
     function updateGameUI() {
       const dartsThrown = throwsLog.length;
@@ -5483,39 +5444,42 @@
         document.getElementById('x01UserAvg').textContent = uAvg;
         document.getElementById('x01UserF9').textContent = uF9;
         document.getElementById('x01UserDbl').textContent = `${uDbl}%`;
-        const isUserTurn = (x01TurnOwner === 'user' || botLevel === 0) && !x01InputLocked;
+        const isUserTurn = x01TurnOwner === 'user' && !x01InputLocked;
+        const bAvg=x01BotDarts?((x01BotScored/x01BotDarts)*3).toFixed(1):'0.0',bF9=x01BotFirst9Darts?((x01BotFirst9Points/x01BotFirst9Darts)*3).toFixed(1):'0.0',bDbl=x01BotDoubleAttempts?Math.round(x01BotDoubleHits/x01BotDoubleAttempts*100):0;
+        if(isHumanOpponent())document.getElementById('x01BotLastVisit').innerHTML=`Avg: <strong>${bAvg}</strong> · F9: <strong>${bF9}</strong> · Doppia: <strong>${bDbl}%</strong>`;
         const keypad = document.getElementById('padX01Keypad');
         if (keypad) {
           const askOpen = !document.getElementById('x01DoubleAskBox').classList.contains('hidden');
-          keypad.style.opacity = (isUserTurn || askOpen) ? '1' : '0.45';
+          keypad.style.opacity = (!x01InputLocked || askOpen) ? '1' : '0.45';
           keypad.style.pointerEvents = 'auto'; // blocco logico negli handler, mai fisico: la domanda doppia deve restare cliccabile
         }
-        document.getElementById('x01UserCard').classList.toggle('active-turn', isUserTurn);
-        document.getElementById('x01BotCard').classList.toggle('active-turn', !isUserTurn);
-        document.getElementById('x01UserTurn').textContent = isUserTurn ? '🎯 Tocca a te' : '';
-        document.getElementById('x01BotTurn').textContent = !isUserTurn ? '🤖 Tira il Bot' : '';
-        document.getElementById('x01BotCard').classList.toggle('danger', botLevel > 0 && x01BotRem <= 170 && x01BotRem > 0);
+        document.getElementById('x01UserCard').classList.toggle('active-turn', x01TurnOwner==='user');
+        document.getElementById('x01BotCard').classList.toggle('active-turn', x01TurnOwner==='bot');
+        document.getElementById('x01UserTurn').textContent = x01TurnOwner==='user' ? `🎯 Tocca a ${playerDisplayName('user')}` : '';
+        document.getElementById('x01BotTurn').textContent = x01TurnOwner==='bot' ? `${isHumanOpponent()?'🎯':'🤖'} Tocca a ${opponentDisplayName()}` : '';
+        document.getElementById('x01BotCard').classList.toggle('danger', x01BotRem <= 170 && x01BotRem > 0);
+        document.getElementById('x01UserCard').classList.toggle('danger', x01UserRem <= 170 && x01UserRem > 0);
         const legsNeededDots = Math.ceil(x01BestOfLegs / 2);
         const dotsHtml = (won, cls) => Array.from({ length: legsNeededDots }, (_, i) =>
           `<span class="x01-leg-dot${i < won ? ' ' + cls : ''}"></span>`).join('');
         document.getElementById('x01UserLegsDots').innerHTML = dotsHtml(x01UserLegsWon, 'won-user');
         document.getElementById('x01BotLegsDots').innerHTML = dotsHtml(x01BotLegsWon, 'won-bot');
-        const hint = getX01CheckoutHint(x01UserRem);
+        const curRem=currentX01Rem(),hint=getX01CheckoutHint(curRem);
         const hintEl = document.getElementById('x01CheckoutHint');
-        if (hint && x01UserRem > 0) {
-          hintEl.textContent = `🔥 CHIUSURA ${x01UserRem}: ${hint}`;
+        if (hint && curRem > 0 && !x01InputLocked) {
+          hintEl.textContent = `🔥 CHIUSURA ${playerDisplayName(x01TurnOwner)} ${curRem}: ${hint}`;
           hintEl.classList.remove('hidden');
         } else {
           hintEl.classList.add('hidden');
         }
         const setupEl = document.getElementById('x01SetupAdvice');
-        const advice = isUserTurn ? x01SetupAdvice(x01UserRem, x01BotRem) : null;
+        const advice = !x01InputLocked ? x01SetupAdvice(curRem, x01TurnOwner==='user'?x01BotRem:x01UserRem) : null;
         if (setupEl && advice) { setupEl.textContent = advice.text; setupEl.classList.remove('hidden'); }
         else if (setupEl) setupEl.classList.add('hidden');
         const playerShort = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim() : 'Tu';
         document.getElementById('x01VisitHistory').innerHTML = x01VisitHistory.slice(-6).map(v => {
           const label = v.bust ? 'BUST' : (v.checkout ? `${v.score} ✓` : v.score);
-          return `<span class="x01-history-chip ${v.who}${v.score === 180 ? ' max' : ''}">${v.who === 'user' ? playerShort : 'Bot'} ${label}</span>`;
+          return `<span class="x01-history-chip ${v.who}${v.score === 180 ? ' max' : ''}">${playerDisplayName(v.who)} ${label}</span>`;
         }).join('');
       }
 
@@ -5613,7 +5577,7 @@
       if (remaining > 0 && theirs[number] < 3) {
         if (who === 'user') state.userPts += remaining * number; else state.botPts += remaining * number;
       }
-      if (who === 'user') state.userMarksTotal += mult;
+      if (who === 'user') state.userMarksTotal += mult; else state.botMarksTotal=(state.botMarksTotal||0)+mult;
     }
     function cricketWinner(state) {
       const userClosed = CRICKET_NUMBERS.every(n => state.userMarks[n] >= 3);
@@ -5636,21 +5600,22 @@
         </div>`).join('');
       document.getElementById('cricketBoard').innerHTML = `
         <div style="display:grid; grid-template-columns:1fr 64px 1fr; text-align:center; font-weight:900; padding:6px 0;">
-          <div style="color:var(--green);">🎯 TU<br><span style="font-size:1.6rem;">${cricket.userPts}</span> pt</div>
+          <div style="color:var(--green);">🎯 ${playerDisplayName('user').toUpperCase()}<br><span style="font-size:1.6rem;">${cricket.userPts}</span> pt</div>
           <div style="align-self:center; color:var(--muted); font-size:0.72rem;">CRICKET</div>
-          <div style="color:#f87171;">🤖 BOT LIV.${botLevel}<br><span style="font-size:1.6rem;">${cricket.botPts}</span> pt</div>
+          <div style="color:#f87171;">${isHumanOpponent()?'👤':'🤖'} ${opponentDisplayName().toUpperCase()}<br><span style="font-size:1.6rem;">${cricket.botPts}</span> pt</div>
         </div>${rows}`;
       const status = document.getElementById('cricketStatus');
-      if (cricket.over) status.textContent = cricket.winner === 'user' ? '🏆 Hai vinto il Cricket!' : '🤖 Il Bot vince il Cricket';
-      else status.textContent = cricket.turn === 'user'
-        ? `🎯 Tocca a te — freccia ${cricket.dartInVisit + 1} di 3`
+      if (cricket.over) status.textContent = `🏆 ${playerDisplayName(cricket.winner)} vince il Cricket!`;
+      else status.textContent = (cricket.turn === 'user' || isHumanOpponent())
+        ? `🎯 Tocca a ${playerDisplayName(cricket.turn)} — freccia ${cricket.dartInVisit + 1} di 3`
         : '🤖 Tira il Bot...';
       const pad = document.getElementById('padCricket');
       if (cricket.over) {
         pad.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="backToMenu()">🏠 Torna al Menu Principale</button>`;
-      } else if (cricket.turn === 'user') {
+      } else if (cricket.turn === 'user' || isHumanOpponent()) {
+        const curMarks=cricket.turn==='user'?cricket.userMarks:cricket.botMarks;
         if (!cricket.selected || cricket.userMarks[cricket.selected] >= 3 && cricket.botMarks[cricket.selected] >= 3) {
-          cricket.selected = CRICKET_NUMBERS.find(n => cricket.userMarks[n] < 3) || 20;
+          cricket.selected = CRICKET_NUMBERS.find(n => curMarks[n] < 3) || 20;
         }
         const sel = cricket.selected;
         pad.innerHTML = `
@@ -5677,8 +5642,8 @@
       saveSessionToArchive({
         id: Date.now(), date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
         timestamp: Date.now(), mode: 'cricket_bot',
-        title: `🏏 CRICKET VS BOT LIV.${botLevel}`,
-        summary: `${w === 'user' ? 'Vinto' : 'Perso'} ${cricket.userPts}-${cricket.botPts} pt · MPR ${cricket.userDarts ? (cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2) : '—'}`,
+        title: isHumanOpponent()?`🏏 CRICKET VS ${opponentDisplayName().toUpperCase()}`:`🏏 CRICKET VS BOT LIV.${botLevel}`,
+        summary: `${playerDisplayName(w)} vince ${cricket.userPts}-${cricket.botPts} pt · MPR ${cricket.userDarts ? (cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2) : '—'}`,
         metrics: { cricketWin: w === 'user', userPts: cricket.userPts, botPts: cricket.botPts,
                    mpr: cricket.userDarts ? parseFloat((cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2)) : null }
       });
@@ -5704,7 +5669,7 @@
     }
     window.selectCricketNumber = function(n) { if (cricket) { cricket.selected = n; renderCricket(); } };
     window.undoCricket = function() {
-      if (!cricket || !cricket.history.length || cricket.turn !== 'user') return;
+      if (!cricket || !cricket.history.length || (cricket.turn !== 'user' && !isHumanOpponent())) return;
       cricketTimers.forEach(clearTimeout); cricketTimers = [];
       const prev = JSON.parse(cricket.history.pop());
       const hist = cricket.history;
@@ -5712,17 +5677,22 @@
       renderCricket();
     };
     window.recordCricket = function(number, mult) {
-      if (!cricket || cricket.over || cricket.turn !== 'user') return;
+      if (!cricket || cricket.over || (cricket.turn !== 'user' && !isHumanOpponent())) return;
+      const who=cricket.turn;
       cricket.history.push(JSON.stringify(cricket));
-      const wasClosed = number ? cricket.userMarks[number] >= 3 : true;
-      cricketApply(cricket, 'user', number, mult);
-      if (number && !wasClosed && cricket.userMarks[number] >= 3) showX01Celebration(`🔒 ${number === 25 ? 'BULL' : number} CHIUSO!`, 800);
-      cricket.userDarts++;
+      const marks=who==='user'?cricket.userMarks:cricket.botMarks;
+      const wasClosed = number ? marks[number] >= 3 : true;
+      cricketApply(cricket, who, number, mult);
+      if (number && !wasClosed && marks[number] >= 3) showX01Celebration(`🔒 ${number === 25 ? 'BULL' : number} CHIUSO!`, 800);
+      if(who==='user')cricket.userDarts++;else cricket.botDarts=(cricket.botDarts||0)+1;
       cricket.dartInVisit++;
       if (cricketEndIfWon()) return;
       if (cricket.dartInVisit >= 3) {
         cricket.dartInVisit = 0;
-        if (botLevel > 0) { cricket.turn = 'bot'; renderCricket(); cricketBotVisit(); return; }
+        cricket.turn = who==='user'?'bot':'user';
+        cricket.selected=null;
+        if (!isHumanOpponent() && botLevel > 0 && cricket.turn==='bot') { renderCricket(); cricketBotVisit(); return; }
+        if (!isHumanOpponent() && botLevel===0) cricket.turn='user';
       }
       renderCricket();
     };
@@ -6754,10 +6724,10 @@
         const winnerLine = x01UserLegsWon > x01BotLegsWon
           ? `🏆 VITTORIA ${playerName} (${x01UserLegsWon} - ${x01BotLegsWon})`
           : (x01BotLegsWon > x01UserLegsWon
-            ? `🤖 VITTORIA BOT (${x01BotLegsWon} - ${x01UserLegsWon})`
+            ? `🏆 VITTORIA ${opponentDisplayName().toUpperCase()} (${x01BotLegsWon} - ${x01UserLegsWon})`
             : `🤝 PAREGGIO (${x01UserLegsWon} - ${x01BotLegsWon})`);
         const formatLabel = x01BestOfLegs === 1 ? '1 Leg' : `Best of ${x01BestOfLegs}`;
-        modeTitle = botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel} (${formatLabel})` : `${x01StartScore} SOLO (${formatLabel})`;
+        modeTitle = isHumanOpponent() ? `${x01StartScore} VS ${opponentDisplayName().toUpperCase()} (${formatLabel})` : (botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel} (${formatLabel})` : `${x01StartScore} SOLO (${formatLabel})`);
         document.getElementById('sumLbl1').textContent = 'Average';
         document.getElementById('sumLbl2').textContent = 'First 9';
         document.getElementById('sumLbl3').textContent = '% Doppia';
@@ -6770,10 +6740,10 @@
           first9: parseFloat(uF9),
           doublePct: uDbl,
           matchDetail: {
-            startScore: x01StartScore, bestOf: x01BestOfLegs, botLevel,
+            startScore: x01StartScore, bestOf: x01BestOfLegs, botLevel, opponentType, opponentName: opponentDisplayName(),
             legsWon: x01UserLegsWon, legsLost: x01BotLegsWon,
             legs: x01LegResults,
-            visits: throwsLog.filter(t => t.type === 'user' && t.remBefore !== undefined)
+            opponentVisits: throwsLog.filter(t=>t.type==='bot'&&t.remBefore!==undefined).map(t=>({leg:t.leg,remBefore:t.remBefore,score:t.score,dblDarts:t.dblDarts||0,doubleTarget:t.doubleTarget||null,doubleSequence:t.doubleSequence||null,checkout:!!t.checkout,bust:!!t.bust})), visits: throwsLog.filter(t => t.type === 'user' && t.remBefore !== undefined)
               .map(t => ({ leg: t.leg, starter: t.starter, remBefore: t.remBefore, dartsBeforeLeg: t.dartsBeforeLeg,
                            score: t.score, opponentRemBefore: t.opponentRemBefore, dblDarts: t.dblDarts || 0, doubleTarget: t.doubleTarget || null, doubleSequence: t.doubleSequence || null, checkout: !!t.checkout, bust: !!t.bust }))
           }
