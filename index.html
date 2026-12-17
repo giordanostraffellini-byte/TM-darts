@@ -1613,11 +1613,12 @@
 
         <div class="label">Formato Partita (Best of / N° Legs)</div>
         <div class="x01-setup-grid cols-5">
-          <button type="button" class="x01-tile" id="x01BestOf1" onclick="selectX01BestOf(1)">1<small>Leg secco</small></button>
+          <button type="button" class="x01-tile hidden" id="x01BestOf1" onclick="selectX01BestOf(1)">1<small>Leg secco</small></button>
           <button type="button" class="x01-tile active" id="x01BestOf3" onclick="selectX01BestOf(3)">3<small>Best of</small></button>
           <button type="button" class="x01-tile" id="x01BestOf5" onclick="selectX01BestOf(5)">5<small>Best of</small></button>
           <button type="button" class="x01-tile" id="x01BestOf7" onclick="selectX01BestOf(7)">7<small>Best of</small></button>
           <button type="button" class="x01-tile" id="x01BestOf9" onclick="selectX01BestOf(9)">9<small>Best of</small></button>
+          <button type="button" class="x01-tile" id="x01BestOf11" onclick="selectX01BestOf(11)">11<small>Best of · primo a 6</small></button>
         </div>
 
         </div>
@@ -3192,16 +3193,26 @@
       btn.classList.add('active');
     };
 
+    function updateX01BestOfOptions() {
+      const is501 = x01StartScore === 501;
+      document.getElementById('x01BestOf1')?.classList.toggle('hidden', is501);
+      document.getElementById('x01BestOf11')?.classList.toggle('hidden', !is501);
+      if ((is501 && x01BestOfLegs === 1) || (!is501 && x01BestOfLegs === 11)) selectX01BestOf(3);
+    }
+
     window.selectX01Score = function(sc) {
       x01StartScore = sc;
       [301, 501, 701].forEach(val => {
         document.getElementById(`x01Score${val}`).classList.toggle('active', val === sc);
       });
+      updateX01BestOfOptions();
     };
 
     window.selectX01BestOf = function(legs) {
+      if (x01StartScore === 501 && legs === 1) legs = 3;
+      if (x01StartScore !== 501 && legs === 11) legs = 3;
       x01BestOfLegs = legs;
-      [1, 3, 5, 7, 9].forEach(val => {
+      [1, 3, 5, 7, 9, 11].forEach(val => {
         const btn = document.getElementById(`x01BestOf${val}`);
         if (btn) btn.classList.toggle('active', val === legs);
       });
