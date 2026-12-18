@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TM Dart — Mock Camera &amp; Arbitrator (Step 1)</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #182028;
+      --line: #293643;
+      --text: #eaf0f6;
+      --muted: #8ea0b2;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 { font-size: 1.2rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 14px; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 440px) 1fr;
+      gap: 16px;
+      align-items: start;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 0.92rem;
+      margin: 0 0 10px;
+      color: var(--info);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .board-wrap {
+      display: flex;
+      justify-content: center;
+      user-select: none;
+    }
+    svg#dartboard {
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select, input[type="text"] {
+      background: #0d1217;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: #222e3a; }
+    button.primary { background: #14532d; border-color: var(--accent); color: #dcfce7; }
+    button.warn { background: #451a03; border-color: var(--warn); color: #fef3c7; }
+    button.danger { background: #450a0a; border-color: var(--err); color: #fee2e2; }
+    button.active { background: #0c4a6e; border-color: var(--info); color: #e0f2fe; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    label.toggle {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .slot {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #10161c;
+      min-height: 78px;
+    }
+    .slot.review { border-color: var(--warn); }
+    .slot.corrected { border-color: var(--info); }
+    .slot .title { font-size: 0.75rem; color: var(--muted); }
+    .slot .val { font-size: 1.35rem; font-weight: 700; margin: 2px 0; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .badge.ok { border-color: var(--accent); color: #86efac; }
+    .badge.warn { border-color: var(--warn); color: #fde68a; }
+    .badge.voice { border-color: var(--info); color: #7dd3fc; }
+    .cam-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .cam-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: #10161c;
+      font-size: 0.82rem;
+    }
+    pre {
+      margin: 0;
+      padding: 10px;
+      background: #0a0f13;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow-x: auto;
+      max-height: 290px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #c9d8e8;
+    }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.85rem; }
+    .stats strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div style="max-width:1200px;margin:0 auto;">
+    <h1>TM Dart — Mock Camera &amp; Arbitrator (Settimana 1)</h1>
+    <div class="sub">
+      Simula <strong>1, 2 o 3 telecamere</strong>, verifica la fusione pesata e trasmette il contratto JSON v1.0 su
+      <code>BroadcastChannel("tm_dart_vision_v1")</code> verso TM app.
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- COLONNA SINISTRA: Bersaglio interattivo -->
+    <div>
+      <div class="card">
+        <h2>Bersaglio Steel-Tip (clicca per lanciare)</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <span style="font-size:0.84rem;color:var(--muted);">Camere attive:</span>
+          <button id="cam1Btn" class="active" data-cams="1">1 Cam</button>
+          <button id="cam2Btn" data-cams="2">2 Cam</button>
+          <button id="cam3Btn" data-cams="3">3 Cam</button>
+          <label class="toggle">
+            <input type="checkbox" id="noiseToggle" />
+            Simula errore / disaccordo
+          </label>
+        </div>
+        <div class="board-wrap">
+          <svg id="dartboard" viewBox="0 0 400 400" aria-label="Tabellone freccette steel-tip">
+            <circle cx="200" cy="200" r="196" fill="#090c10" stroke="#334155" stroke-width="2" />
+            <g id="segmentsLayer"></g>
+            <g id="numbersLayer"></g>
+            <g id="markersLayer"></g>
+          </svg>
+        </div>
+        <div class="row" style="margin-top:10px;justify-content:space-between;">
+          <button id="missBtn">Fuori / Rimbalzo (MISS)</button>
+          <button id="undoBtn" class="danger">Annulla ultima (undo)</button>
+          <button id="takeoutBtn" class="primary">Takeout / Fine turno</button>
+        </div>
+        <div class="hint" id="boardHint">
+          Pronto per il turno 1 — clicca sul bersaglio (massimo 3 frecce prima del Takeout).
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Stato Active Learning (locale)</h2>
+        <div class="stats" style="margin-bottom:10px;">
+          <div>Eventi salvati: <strong id="logTotal">0</strong></div>
+          <div>Errori AI segnalati: <strong id="logErrors">0</strong></div>
+          <div>Turno corrente: <strong id="turnNum">1</strong></div>
+        </div>
+        <div class="row">
+          <button id="exportBtn">Esporta Log JSON</button>
+          <button id="clearLogBtn" class="warn">Svuota Log</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLONNA DESTRA: Mano corrente, Voti Camere, Correzione e JSON -->
+    <div>
+      <div class="card">
+        <h2>Mano corrente — Totale: <span id="turnTotal">0</span></h2>
+        <div class="slots" id="turnSlots"></div>
+      </div>
+
+      <div class="card">
+        <h2>Simula Correzione (futura Voce / Manuale)</h2>
+        <div class="row">
+          <select id="fixDartIdx" aria-label="Quale freccia correggere">
+            <option value="1">1ª freccia</option>
+            <option value="2">2ª freccia</option>
+            <option value="3">3ª freccia</option>
+          </select>
+          <input type="text" id="fixCode" value="T20" placeholder="es. T20, D16, S5, BULL, 25, MISS" style="width:140px;" />
+          <select id="fixSource" aria-label="Origine correzione">
+            <option value="voice">voce (simulata)</option>
+            <option value="manual">tocco manuale</option>
+          </select>
+          <button id="applyFixBtn" class="warn">Invia Correzione</button>
+        </div>
+        <div class="hint">
+          Codici validi: <code>S1..S20</code>, <code>D1..D20</code>, <code>T1..T20</code>, <code>25</code>, <code>BULL</code>, <code>MISS</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Letture grezze per camera &amp; Arbitrator</h2>
+        <div class="cam-grid" id="camReadings">
+          <div class="cam-box" style="color:var(--muted);">Nessun lancio registrato.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ultimo Payload JSON trasmesso</h2>
+        <pre id="jsonOut">{ "stato": "in attesa di eventi" }</pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="./tm-camera-bridge.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const CX = 200;
+      const CY = 200;
+      const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+
+      // Proporzioni reali WDF/PDC scalate su outer double = 155px (170 mm)
+      const R_INNER_BULL = 6.2;
+      const R_OUTER_BULL = 15.0;
+      const R_TRIPLE_IN  = 90.0;
+      const R_TRIPLE_OUT = 98.0;
+      const R_DOUBLE_IN  = 147.0;
+      const R_DOUBLE_OUT = 155.0;
+      const R_NUMBERS    = 173.0;
+      const WIRE_TOL     = 2.6;
+
+      let activeCams = 1;
+      let turnIndex = 1;
+      let currentTurn = []; // Array di massimo 3 frecce
+
+      const svg = document.getElementById('dartboard');
+      const segLayer = document.getElementById('segmentsLayer');
+      const numLayer = document.getElementById('numbersLayer');
+      const markLayer = document.getElementById('markersLayer');
+      const noiseToggle = document.getElementById('noiseToggle');
+
+      function el(tag, attrs) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const k in attrs) node.setAttribute(k, attrs[k]);
+        return node;
+      }
+
+      function polar(r, degCWFromTop) {
+        const rad = (degCWFromTop - 90) * Math.PI / 180;
+        return { x: CX + r * Math.cos(rad), y: CY + r * Math.sin(rad) };
+      }
+
+      function wedgePath(rIn, rOut, startDeg, endDeg) {
+        const p1 = polar(rOut, startDeg);
+        const p2 = polar(rOut, endDeg);
+        const p3 = polar(rIn, endDeg);
+        const p4 = polar(rIn, startDeg);
+        return [
+          'M', p1.x.toFixed(2), p1.y.toFixed(2),
+          'A', rOut, rOut, 0, 0, 1, p2.x.toFixed(2), p2.y.toFixed(2),
+          'L', p3.x.toFixed(2), p3.y.toFixed(2),
+          'A', rIn, rIn, 0, 0, 0, p4.x.toFixed(2), p4.y.toFixed(2),
+          'Z'
+        ].join(' ');
+      }
+
+      function drawBoard() {
+        segLayer.innerHTML = '';
+        numLayer.innerHTML = '';
+
+        for (let i = 0; i < 20; i++) {
+          const startDeg = i * 18 - 9;
+          const endDeg = i * 18 + 9;
+          const isEven = (i % 2 === 0);
+          const singleColor = isEven ? '#15181c' : '#efe3c6';
+          const ringColor = isEven ? '#d62828' : '#1b7a3d';
+
+          segLayer.appendChild(el('path', { d: wedgePath(R_OUTER_BULL, R_TRIPLE_IN, startDeg, endDeg), fill: singleColor, stroke: '#94a3b8', 'stroke-width': 0.7 }));
+          segLayer.appendChild(el('path', { d: wedgePath(R_TRIPLE_IN, R_TRIPLE_OUT, startDeg, endDeg), fill: ringColor, stroke: '#cbd5e1', 'stroke-width': 0.7 }));
+          segLayer.appendChild(el('path', { d: wedgePath(R_TRIPLE_OUT, R_DOUBLE_IN, startDeg, endDeg), fill: singleColor, stroke: '#94a3b8', 'stroke-width': 0.7 }));
+          segLayer.appendChild(el('path', { d: wedgePath(R_DOUBLE_IN, R_DOUBLE_OUT, startDeg, endDeg), fill: ringColor, stroke: '#cbd5e1', 'stroke-width': 0.7 }));
+
+          const pNum = polar(R_NUMBERS, i * 18);
+          const t = el('text', {
+            x: pNum.x.toFixed(1),
+            y: pNum.y.toFixed(1),
+            fill: '#e2e8f0',
+            'font-size': '14',
+            'font-weight': '700',
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central'
+          });
+          t.textContent = SECTORS[i];
+          numLayer.appendChild(t);
+        }
+
+        segLayer.appendChild(el('circle', { cx: CX, cy: CY, r: R_OUTER_BULL, fill: '#1b7a3d', stroke: '#cbd5e1', 'stroke-width': 0.9 }));
+        segLayer.appendChild(el('circle', { cx: CX, cy: CY, r: R_INNER_BULL, fill: '#d62828', stroke: '#cbd5e1', 'stroke-width': 0.9 }));
+      }
+
+      function hitTest(x, y) {
+        const dx = x - CX;
+        const dy = y - CY;
+        const r = Math.hypot(dx, dy);
+
+        const wireDistances = [R_INNER_BULL, R_OUTER_BULL, R_TRIPLE_IN, R_TRIPLE_OUT, R_DOUBLE_IN, R_DOUBLE_OUT].map(function (rw) {
+          return Math.abs(r - rw);
+        });
+        let nearWire = Math.min.apply(null, wireDistances) <= WIRE_TOL;
+
+        if (r <= R_INNER_BULL) {
+          return { segment: 'BULL', multiplier: 2, sector: 25, score: 50, near_wire: nearWire, x: x, y: y };
+        }
+        if (r <= R_OUTER_BULL) {
+          return { segment: '25', multiplier: 1, sector: 25, score: 25, near_wire: nearWire, x: x, y: y };
+        }
+        if (r > R_DOUBLE_OUT) {
+          return { segment: 'MISS', multiplier: 0, sector: 0, score: 0, near_wire: nearWire, x: x, y: y };
+        }
+
+        let deg = (Math.atan2(dy, dx) * 180 / Math.PI) + 90;
+        deg = (deg + 9 + 360) % 360;
+        const idx = Math.floor(deg / 18);
+        const sector = SECTORS[idx];
+
+        const modAngle = deg % 18;
+        const angDistDeg = Math.min(modAngle, 18 - modAngle);
+        const arcPx = r * (angDistDeg * Math.PI / 180);
+        if (arcPx <= WIRE_TOL) nearWire = true;
+
+        if (r >= R_TRIPLE_IN && r <= R_TRIPLE_OUT) {
+          return { segment: 'T' + sector, multiplier: 3, sector: sector, score: sector * 3, near_wire: nearWire, x: x, y: y };
+        }
+        if (r >= R_DOUBLE_IN && r <= R_DOUBLE_OUT) {
+          return { segment: 'D' + sector, multiplier: 2, sector: sector, score: sector * 2, near_wire: nearWire, x: x, y: y };
+        }
+        return { segment: 'S' + sector, multiplier: 1, sector: sector, score: sector, near_wire: nearWire, x: x, y: y };
+      }
+
+      function makePlausibleMistake(hit) {
+        if (hit.segment === 'BULL') return { segment: '25', multiplier: 1, sector: 25, score: 25 };
+        if (hit.segment === '25') return { segment: 'S20', multiplier: 1, sector: 20, score: 20 };
+        if (hit.segment === 'MISS') return { segment: 'D20', multiplier: 2, sector: 20, score: 40 };
+        // Caso classico single-cam: confonde Triplo/Doppio con Singolo o settore adiacente
+        if (hit.multiplier === 3) {
+          return { segment: 'S' + hit.sector, multiplier: 1, sector: hit.sector, score: hit.sector };
+        }
+        const i = SECTORS.indexOf(hit.sector);
+        const adj = SECTORS[(i + 1) % 20];
+        const prefix = hit.multiplier === 2 ? 'D' : 'S';
+        return { segment: prefix + adj, multiplier: hit.multiplier, sector: adj, score: adj * hit.multiplier };
+      }
+
+      function simulateCameraReadings(trueHit, numCams, injectNoise) {
+        const now = Date.now();
+        const readings = [];
+
+        for (let c = 0; c < numCams; c++) {
+          const isBadCam = injectNoise && c === 0;
+          const pred = isBadCam ? makePlausibleMistake(trueHit) : trueHit;
+          let conf = isBadCam
+            ? 0.56 + Math.random() * 0.08
+            : (trueHit.near_wire ? 0.78 + Math.random() * 0.09 : 0.92 + Math.random() * 0.06);
+
+          readings.push({
+            camera_id: 'cam_' + c,
+            lens_profile: c === 0 ? 'smartphone_main_v1' : 'usb_uvc_mjpg_720p',
+            timestamp_ms: now + c * 18, // leggero jitter reale tra frame
+            segment: pred.segment,
+            multiplier: pred.multiplier,
+            score: pred.score,
+            confidence: Number(conf.toFixed(2)),
+            near_wire: trueHit.near_wire
+          });
+        }
+        return readings;
+      }
+
+      function arbitrate(readings) {
+        const buckets = {};
+        let totalWeight = 0;
+
+        readings.forEach(function (r) {
+          if (!buckets[r.segment]) {
+            buckets[r.segment] = { weight: 0, sample: r, maxConf: 0 };
+          }
+          buckets[r.segment].weight += r.confidence;
+          buckets[r.segment].maxConf = Math.max(buckets[r.segment].maxConf, r.confidence);
+          totalWeight += r.confidence;
+        });
+
+        const keys = Object.keys(buckets);
+        const disagreement = keys.length > 1;
+        keys.sort(function (a, b) { return buckets[b].weight - buckets[a].weight; });
+        const winnerKey = keys[0];
+        const winner = buckets[winnerKey];
+
+        const fusedConfidence = readings.length === 1
+          ? winner.sample.confidence
+          : Number(Math.min(0.99, (winner.weight / totalWeight) * winner.maxConf).toFixed(2));
+
+        const anyNearWire = readings.some(function (r) { return r.near_wire; });
+
+        return {
+          prediction: {
+            segment: winner.sample.segment,
+            multiplier: winner.sample.multiplier,
+            score: winner.sample.score,
+            confidence: fusedConfidence,
+            near_wire: anyNearWire
+          },
+          disagreement: disagreement,
+          needs_review: anyNearWire || disagreement || fusedConfidence < 0.85
+        };
+      }
+
+      function makeThrowId(dartIdx) {
+        const ts = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
+        const rnd = Math.floor(Math.random() * 900 + 100);
+        return ts + '_t' + turnIndex + '_d' + dartIdx + '_' + rnd;
+      }
+
+      function publish(payload) {
+        if (window.TMCameraBridge) {
+          window.TMCameraBridge.emit(payload);
+        }
+        document.getElementById('jsonOut').textContent = JSON.stringify(payload, null, 2);
+        refreshStats();
+      }
+
+      function recordThrow(trueHit) {
+        if (currentTurn.length >= 3) {
+          document.getElementById('boardHint').textContent = '3 frecce già presenti: esegui Takeout prima di tirare di nuovo.';
+          return;
+        }
+        const dartIdx = currentTurn.length + 1;
+        const throwId = makeThrowId(dartIdx);
+        const readings = simulateCameraReadings(trueHit, activeCams, noiseToggle.checked);
+        const fused = arbitrate(readings);
+
+        const aiPred = Object.assign({}, fused.prediction, {
+          x_norm: trueHit.x != null ? Number((trueHit.x / 400).toFixed(4)) : null,
+          y_norm: trueHit.y != null ? Number((trueHit.y / 400).toFixed(4)) : null
+        });
+
+        const payload = {
+          protocol_version: '1.0',
+          event: 'dart_thrown',
+          throw_id: throwId,
+          timestamp_ms: Date.now(),
+          turn_index: turnIndex,
+          dart_index: dartIdx,
+          cameras_active: activeCams,
+          camera_readings: readings,
+          ai_prediction: aiPred,
+          final_value: {
+            segment: aiPred.segment,
+            multiplier: aiPred.multiplier,
+            score: aiPred.score,
+            source: 'ai'
+          },
+          flags: {
+            error_flagged: false,
+            needs_review: fused.needs_review,
+            disagreement: fused.disagreement
+          }
+        };
+
+        currentTurn.push({
+          throw_id: throwId,
+          dart_index: dartIdx,
+          x: trueHit.x,
+          y: trueHit.y,
+          readings: readings,
+          ai_prediction: aiPred,
+          final_value: payload.final_value,
+          flags: payload.flags
+        });
+
+        document.getElementById('fixDartIdx').value = String(dartIdx);
+        publish(payload);
+        renderAll();
+      }
+
+      function renderMarkers() {
+        markLayer.innerHTML = '';
+        currentTurn.forEach(function (d) {
+          if (d.x == null || d.y == null) return;
+          const color = d.final_value.source !== 'ai'
+            ? '#38bdf8'
+            : (d.flags.needs_review ? '#f59e0b' : '#22c55e');
+
+          markLayer.appendChild(el('circle', {
+            cx: d.x, cy: d.y, r: 9,
+            fill: color, stroke: '#090c10', 'stroke-width': 2
+          }));
+          const label = el('text', {
+            x: d.x, y: d.y, fill: '#090c10',
+            'font-size': '11', 'font-weight': '800',
+            'text-anchor': 'middle', 'dominant-baseline': 'central'
+          });
+          label.textContent = String(d.dart_index);
+          markLayer.appendChild(label);
+        });
+      }
+
+      function renderTurnSlots() {
+        const container = document.getElementById('turnSlots');
+        container.innerHTML = '';
+        let total = 0;
+
+        for (let i = 1; i <= 3; i++) {
+          const d = currentTurn[i - 1];
+          const div = document.createElement('div');
+          div.className = 'slot';
+
+          if (!d) {
+            div.innerHTML = '<div class="title">Freccia ' + i + '</div><div class="val" style="color:var(--muted);">—</div>';
+          } else {
+            total += d.final_value.score;
+            if (d.final_value.source !== 'ai') div.className += ' corrected';
+            else if (d.flags.needs_review) div.className += ' review';
+
+            const confBadge = d.flags.needs_review
+              ? '<span class="badge warn">dubbio ' + Math.round(d.ai_prediction.confidence * 100) + '%</span>'
+              : '<span class="badge ok">ok ' + Math.round(d.ai_prediction.confidence * 100) + '%</span>';
+            const srcBadge = d.final_value.source !== 'ai'
+              ? '<span class="badge voice">' + d.final_value.source + '</span>'
+              : '<span class="badge">ai</span>';
+
+            div.innerHTML =
+              '<div class="title">Freccia ' + i + ' · ' + d.final_value.segment + '</div>' +
+              '<div class="val">' + d.final_value.score + '</div>' +
+              '<div>' + confBadge + srcBadge + '</div>';
+          }
+          container.appendChild(div);
+        }
+        document.getElementById('turnTotal').textContent = String(total);
+      }
+
+      function renderCameraReadings() {
+        const box = document.getElementById('camReadings');
+        const last = currentTurn[currentTurn.length - 1];
+        if (!last) {
+          box.innerHTML = '<div class="cam-box" style="color:var(--muted);">Nessun lancio registrato.</div>';
+          return;
+        }
+        box.innerHTML = last.readings.map(function (r) {
+          return '<div class="cam-box">' +
+            '<strong>' + r.camera_id + '</strong> <span style="color:var(--muted);">(' + r.lens_profile + ')</span><br>' +
+            'Esito: <strong>' + r.segment + '</strong> (' + r.score + ')<br>' +
+            'Conf: ' + Math.round(r.confidence * 100) + '%' + (r.near_wire ? ' · <span style="color:var(--warn);">near wire</span>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function refreshStats() {
+        if (!window.TMCameraBridge) return;
+        const log = window.TMCameraBridge.getLearningLog();
+        document.getElementById('logTotal').textContent = String(log.length);
+        document.getElementById('logErrors').textContent = String(
+          log.filter(function (e) { return e.flags && e.flags.error_flagged; }).length
+        );
+        document.getElementById('turnNum').textContent = String(turnIndex);
+      }
+
+      function renderAll() {
+        renderMarkers();
+        renderTurnSlots();
+        renderCameraReadings();
+        refreshStats();
+        document.getElementById('boardHint').textContent =
+          'Turno ' + turnIndex + ' — ' + currentTurn.length + '/3 frecce registrate.';
+      }
+
+      // Click su SVG responsive (desktop + mobile)
+      svg.addEventListener('click', function (evt) {
+        const pt = svg.createSVGPoint();
+        pt.x = evt.clientX;
+        pt.y = evt.clientY;
+        const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+        recordThrow(hitTest(svgP.x, svgP.y));
+      });
+
+      document.getElementById('missBtn').addEventListener('click', function () {
+        recordThrow({ segment: 'MISS', multiplier: 0, sector: 0, score: 0, near_wire: false, x: null, y: null });
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', function () {
+        const removed = currentTurn.pop();
+        if (!removed) return;
+        publish({
+          protocol_version: '1.0',
+          event: 'undo_last',
+          throw_id: removed.throw_id,
+          timestamp_ms: Date.now(),
+          turn_index: turnIndex,
+          dart_index: removed.dart_index,
+          cameras_active: activeCams
+        });
+        renderAll();
+      });
+
+      document.getElementById('takeoutBtn').addEventListener('click', function () {
+        const payload = {
+          protocol_version: '1.0',
+          event: 'turn_takeout',
+          throw_id: 'takeout_t' + turnIndex + '_' + Date.now(),
+          timestamp_ms: Date.now(),
+          turn_index: turnIndex,
+          cameras_active: activeCams,
+          darts_count: currentTurn.length,
+          turn_total: currentTurn.reduce(function (s, d) { return s + d.final_value.score; }, 0)
+        };
+        currentTurn = [];
+        turnIndex += 1;
+        publish(payload);
+        renderAll();
+      });
+
+      document.getElementById('applyFixBtn').addEventListener('click', function () {
+        const idx = parseInt(document.getElementById('fixDartIdx').value, 10);
+        const target = currentTurn[idx - 1];
+        if (!target) {
+          alert('Nessuna freccia presente nello slot ' + idx);
+          return;
+        }
+        const rawCode = document.getElementById('fixCode').value;
+        const parsed = window.TMCameraBridge.parseSegmentCode(rawCode);
+        if (!parsed) {
+          alert('Codice non valido. Usa ad esempio T20, D16, S5, 25, BULL o MISS.');
+          return;
+        }
+        const source = document.getElementById('fixSource').value;
+        const errorFlagged = parsed.segment !== target.ai_prediction.segment;
+
+        target.final_value = {
+          segment: parsed.segment,
+          multiplier: parsed.multiplier,
+          score: parsed.score,
+          source: source
+        };
+        target.flags = Object.assign({}, target.flags, {
+          error_flagged: errorFlagged,
+          needs_review: false
+        });
+
+        publish({
+          protocol_version: '1.0',
+          event: 'dart_corrected',
+          throw_id: target.throw_id,
+          timestamp_ms: Date.now(),
+          turn_index: turnIndex,
+          dart_index: idx,
+          cameras_active: activeCams,
+          ai_prediction: target.ai_prediction,
+          final_value: target.final_value,
+          voice_meta: source === 'voice'
+            ? { raw_transcript: 'simulata: ' + rawCode, match_confidence: 0.96 }
+            : null,
+          flags: target.flags
+        });
+        renderAll();
+      });
+
+      [document.getElementById('cam1Btn'), document.getElementById('cam2Btn'), document.getElementById('cam3Btn')].forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCams = parseInt(btn.getAttribute('data-cams'), 10);
+          document.querySelectorAll('[data-cams]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        });
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', function () {
+        window.TMCameraBridge.exportLearningLog();
+      });
+
+      document.getElementById('clearLogBtn').addEventListener('click', function () {
+        if (confirm('Vuoi svuotare il log locale di Active Learning?')) {
+          window.TMCameraBridge.clearLearningLog();
+          refreshStats();
+        }
+      });
+
+      drawBoard();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
