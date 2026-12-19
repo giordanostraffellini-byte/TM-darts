@@ -1,0 +1,43 @@
+# AGENTS.md — Regole persistenti TM Darts
+
+## Principi
+- Comunicare e documentare in italiano.
+- Modifiche minime, modulari, verificabili. Niente refactoring, rinomine o pulizie non richieste.
+- App statica GitHub/Netlify, compatibile smartphone e desktop.
+- Prima di scrivere codice: obiettivo, file coinvolti, impatto contratti, rischi, piano test. Attendere approvazione, salvo pacchetto già approvato esplicitamente.
+
+## Moduli
+- `index.html`: core ufficiale TM Darts, protetto. Nessuna modifica senza approvazione esplicita per singola modifica. Camera/voce non menzionate finché non verificate e approvate.
+- `mock-camera-companion.html`: sandbox camera/calibrazione/logging, separata dal core.
+- `tm-camera-bridge.js`: adattatore disaccoppiato, contratto eventi versionato e retrocompatibile.
+- `tm-voice-provider.js`: DA CREARE in fase voce; grammatica italiana vincolata it-IT, nessun testo libero applicato al punteggio.
+
+## Architettura
+- Bridge senza accesso a DOM, selettori o variabili interne del core.
+- Comunicazione tramite BroadcastChannel stesso dispositivo/origine o WebSocket dispositivi separati.
+- Eventi validati: tipo, campi, range punteggio, timestamp/ID univoco, sorgente/camera_id.
+- Duplicati, messaggi malformati o fuori sequenza ignorati con log diagnostico.
+- Mock e camera reale usano identico payload.
+- TM Darts manuale deve funzionare integralmente con camera, microfono, mock o bridge spenti/non supportati.
+
+## Voce
+- Web Speech API it-IT, permessi/errori/riavvio controllato.
+- Solo comandi whitelist normalizzati; confidenza insufficiente = nessuna modifica punteggio.
+- Varianti fonetiche documentate da test reali, funzione isolata e testabile.
+- Anti-eco tra microfono e feedback acustico.
+- Correzioni/annullamenti tracciabili e registrabili per active learning.
+
+## Camera e calibrazione
+- Geometria normalizzata indipendente da risoluzione/rotazione.
+- Ogni correzione alimenta registro stimato vs corretto con timestamp e metadati minimi.
+- Integrazione ufficiale solo dopo test personale di Giordy e precisione reale 93–97% o funzionamento perfetto approvato.
+- Clip reali 15–30 secondi per diagnosi calibrazione, luce, prospettiva e voce prima del piano.
+
+## GitHub e Netlify
+- Niente pubblicazione live sperimentale senza approvazione.
+- Niente draft deploy Netlify automatici: valutare crediti, visibilità link e necessità; preferire anteprima in chat o branch controllato.
+- A fine modifica: file toccati/intatti, conferma core, contratti/comandi cambiati, limiti e test sul campo.
+- Nessuna libreria o dipendenza superflua se HTML/CSS/JS nativi bastano.
+
+## Verifica esterna
+- Questo file serve anche a ChatGPT Astra per verificare funzionalità audio/video telecamera senza modificare il core.
