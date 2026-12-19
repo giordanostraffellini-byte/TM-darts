@@ -280,6 +280,8 @@
       let activeCams = 1;
       let turnIndex = 1;
       let currentTurn = []; // Array di massimo 3 frecce
+      let turnTotalOverride = null;
+      let pendingConfirmation = null;
 
       const svg = document.getElementById('dartboard');
       const segLayer = document.getElementById('segmentsLayer');
@@ -658,9 +660,12 @@
           turn_index: turnIndex,
           cameras_active: activeCams,
           darts_count: currentTurn.length,
-          turn_total: currentTurn.reduce(function (s, d) { return s + d.final_value.score; }, 0)
+          turn_total: turnTotalOverride !== null ? turnTotalOverride : currentTurn.reduce(function (s, d) { return s + d.final_value.score; }, 0),
+          total_override: turnTotalOverride
         };
         currentTurn = [];
+        turnTotalOverride = null;
+        pendingConfirmation = null;
         turnIndex += 1;
         publish(payload);
         renderAll();
@@ -760,6 +765,11 @@
         else if (payload.type === 'correct_last') applyVoiceCorrection(payload, currentTurn.length);
         else if (payload.type === 'undo') document.getElementById('undoBtn').click();
         else if (payload.type === 'takeout') document.getElementById('takeoutBtn').click();
+        else if (payload.type === 'override_total') { turnTotalOverride = payload.total; voiceStatus.textContent = 'Totale turno impostato a ' + payload.total + ': passo al turno successivo'; document.getElementById('takeoutBtn').click(); }
+        else if (payload.type === 'confirm') {
+          if (currentTurn.length === 3 || pendingConfirmation === 'takeout') document.getElementById('takeoutBtn').click();
+          else voiceStatus.textContent = 'Ok ricevuto: nessuna conferma pendente';
+        }
         else voiceStatus.textContent = 'Comando ricevuto: ' + payload.type;
       }
       let voiceController = null;
