@@ -39,5 +39,7 @@
 - A fine modifica: file toccati/intatti, conferma core, contratti/comandi cambiati, limiti e test sul campo.
 - Nessuna libreria o dipendenza superflua se HTML/CSS/JS nativi bastano.
 
-## Verifica esterna
+## Contratto vivo e verifica esterna
+- Ogni nuovo comando vocale o campo JSON aggiorna la relativa regola in questo file nello stesso commit.
 - Questo file serve anche a ChatGPT Astra per verificare funzionalità audio/video telecamera senza modificare il core.
+- `CLAUDE.md` rimanda integralmente a questo file: unica fonte di verità.
