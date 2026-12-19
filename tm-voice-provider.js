@@ -74,6 +74,12 @@
       .replace(/\b3\s*per\b/g, 'triplo')
       .replace(/\b2\s*per\b/g, 'doppio')
       .replace(/\bbulla\b|\bbul\b/g, 'bull')
+      .replace(/\bsopravvento\b/g, 'sopra venti')
+      .replace(/^libro\s+(?=\d)/g, 'triplo ')
+      .replace(/^vicolo\s+(?=\d)/g, 'singolo ')
+      .replace(/^guerra\s+/g, 'era ')
+      .replace(/^con\s+reggi(seconda|terza|prima)\b/g, 'correggi $1')
+      .replace(/^come\s+regista\b/g, 'correggi terza')
       .replace(/\btake\s*out\b/g, 'takeout')
       .replace(/\s+/g, ' ')
       .trim();

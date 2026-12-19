@@ -10,7 +10,7 @@
 - `index.html`: core ufficiale TM Darts, protetto. Nessuna modifica senza approvazione esplicita per singola modifica. Camera/voce non menzionate finché non verificate e approvate.
 - `mock-camera-companion.html`: sandbox camera/calibrazione/logging, separata dal core.
 - `tm-camera-bridge.js`: adattatore disaccoppiato, contratto eventi versionato e retrocompatibile.
-- `tm-voice-provider.js`: modulo voce separato; grammatica italiana vincolata it-IT, nessun testo libero applicato al punteggio. Comandi: singolo/doppio/triplo, sopra/sotto, Bull/DB, fuori, totale valido, correzione freccia/ultima, annulla, conferma, takeout esplicito.
+- `tm-voice-provider.js`: modulo voce separato; grammatica italiana vincolata it-IT, nessun testo libero applicato al punteggio. Comandi: singolo/doppio/triplo, sopra/sotto, centro/doppio centro principali (Bull/DB alternative), fuori, totale valido, correzione freccia/ultima, annulla, conferma, takeout esplicito. Varianti reali 2026-12-19: sopravvento, libro+numero, vicolo+numero, guerra iniziale, correzioni spezzate documentate.
 
 ## Architettura
 - Bridge senza accesso a DOM, selettori o variabili interne del core.
