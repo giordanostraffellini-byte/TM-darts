@@ -251,6 +251,7 @@
   </div>
 
   <script src="./tm-camera-bridge.js"></script>
+  <script src="./tm-voice-provider.js"></script>
   <script>
     (function () {
       'use strict';
@@ -722,6 +723,47 @@
           refreshStats();
         }
       });
+
+
+      const voiceStatus = document.getElementById('voiceStatus');
+      const voiceOut = document.getElementById('voiceOut');
+      function voiceCode(payload) {
+        if (payload.segment === 'SB') return '25';
+        if (payload.segment === 'DB') return 'BULL';
+        return payload.segment || null;
+      }
+      function applyVoiceCorrection(payload, idx) {
+        const target = currentTurn[idx - 1];
+        const code = voiceCode(payload);
+        if (!target || !code) { voiceStatus.textContent = 'Correzione non applicata: slot o segmento mancante'; return; }
+        const parsed = window.TMCameraBridge.parseSegmentCode(code);
+        if (!parsed) return;
+        const errorFlagged = parsed.segment !== target.ai_prediction.segment;
+        target.final_value = { segment: parsed.segment, multiplier: parsed.multiplier, score: parsed.score, source: 'voice' };
+        target.flags = Object.assign({}, target.flags, { error_flagged: errorFlagged, needs_review: false });
+        publish({ protocol_version:'1.0', event:'dart_corrected', throw_id:target.throw_id, timestamp_ms:payload.timestamp || Date.now(), turn_index:turnIndex, dart_index:idx, cameras_active:activeCams, ai_prediction:target.ai_prediction, final_value:target.final_value, voice_meta:{ raw_transcript:payload.raw, normalized:payload.normalized, match_confidence:payload.confidence, al_candidate:payload.al_candidate }, flags:target.flags });
+        renderAll();
+      }
+      function onVoiceCommand(payload) {
+        voiceOut.textContent = JSON.stringify(payload, null, 2);
+        if (payload.type === 'dart_score') {
+          const code = voiceCode(payload);
+          const parsed = code && window.TMCameraBridge.parseSegmentCode(code);
+          if (parsed) recordThrow({ segment:parsed.segment, multiplier:parsed.multiplier, sector:payload.number || 0, score:parsed.score, near_wire:false, x:null, y:null });
+        } else if (payload.type === 'correct_dart') applyVoiceCorrection(payload, payload.dartIndex + 1);
+        else if (payload.type === 'correct_last') applyVoiceCorrection(payload, currentTurn.length);
+        else if (payload.type === 'undo') document.getElementById('undoBtn').click();
+        else if (payload.type === 'takeout') document.getElementById('takeoutBtn').click();
+        else voiceStatus.textContent = 'Comando ricevuto: ' + payload.type;
+      }
+      let voiceController = null;
+      if (window.TMVoiceProvider) {
+        voiceStatus.textContent = 'Provider ' + window.TMVoiceProvider.VERSION + ' caricato';
+        voiceController = new window.TMVoiceProvider.VoiceController({ mode:'off', ttsEnabled:false, onCommand:onVoiceCommand,
+          onStatus:function(st){ voiceStatus.textContent = st.message || st.state; },
+          onTranscript:function(t){ if(t.isFinal && !t.matched) voiceOut.textContent = 'Respinto: ' + t.raw; } });
+      } else voiceStatus.textContent = 'ERRORE: tm-voice-provider.js non caricato';
+      document.getElementById('voiceBtn').addEventListener('click', function(){ if (voiceController) voiceController.startManual(); });
 
       drawBoard();
       renderAll();
