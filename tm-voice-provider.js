@@ -80,6 +80,9 @@
       .replace(/^guerra\s+/g, 'era ')
       .replace(/^con\s+reggi(seconda|terza|prima)\b/g, 'correggi $1')
       .replace(/^come\s+regista\b/g, 'correggi terza')
+      .replace(/^spigolo\s+(?=\d)/g, 'singolo ')
+      .replace(/^(correggi\s+(?:prima|seconda|terza))\s+(?:a|al)\s+/g, '$1 ')
+      .replace(/^correggi\s+casa\s+(?:al\s+)?(?=centro\b)/g, 'correggi terza ')
       .replace(/\btake\s*out\b/g, 'takeout')
       .replace(/\s+/g, ' ')
       .trim();
