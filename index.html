@@ -1224,6 +1224,8 @@
     }
 
     .backup-note { border: 1.5px solid #fbbf24; background: rgba(251,191,36,0.13); border-radius: 14px; padding: 12px; margin-bottom: 14px; font-size: 0.86rem; line-height: 1.5; }
+    .ladder-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: 1.12rem; font-weight: 900; }
+    .ladder-hint .pill-btn { flex: none; min-height: 44px; }
     /* I miei progressi */
     .prog-areas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0 12px; }
     .prog-areas button { min-height: 48px; padding: 4px 2px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.24); background: transparent; color: #e2e8f0; font-family: inherit; font-weight: 900; font-size: 0.88rem; cursor: pointer; }
@@ -1675,7 +1677,7 @@
             <div role="button" tabindex="0" class="choice-btn" id="modePiuDieciMenoUno" onclick="selectMode('piu_dieci_meno_uno')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'piu_dieci_meno_uno')">i</span>
               <span>+ 10 - 1</span>
-              <span class="choice-tag">Centro +10 · Errore -1</span>
+              <span class="choice-tag">Chiudi il numero: +10 · Sbagli: −1</span>
             </div>
           </div>
           <div class="mode-grid-top" style="grid-template-columns: 1fr;">
@@ -1971,7 +1973,7 @@
 
         <!-- Opzioni Dedicate + 10 - 1 (Senza selezione doppie) -->
         <div id="p10m1OptionsCard" class="card hidden" style="margin-bottom: 12px;">
-          <div class="label">Opzioni di Partenza (+ 10 - 1)</div>
+          <div class="label">Da quale chiusura parti? 3 frecce per tentativo</div>
           <div class="mode-grid-top" style="margin-bottom: 10px;">
             <button type="button" class="cat-tab active" id="p10m1Start60Btn" onclick="selectP10m1StartMode('60')">
               🎯 Partenza da 60
@@ -1981,7 +1983,7 @@
             </button>
           </div>
           <div id="p10m1CustomInputWrap" class="hidden">
-            <input id="p10m1CustomStartInput" class="input-field" type="number" value="60" placeholder="Inserisci punteggio di partenza (es. 50, 100...)" oninput="setCustomP10m1Start(this.value)" style="margin-bottom: 0;" />
+            <input id="p10m1CustomStartInput" class="input-field" type="number" inputmode="numeric" min="2" max="170" value="60" placeholder="Chiusura di partenza, da 2 a 170" oninput="setCustomP10m1Start(this.value)" style="margin-bottom: 0;" />
           </div>
         </div>
 
@@ -2366,13 +2368,14 @@
 
       <!-- TASTIERINO 6: +10 -1 -->
       <div id="padPiuDieciMenoUno" class="pad-grid-4 hidden">
-        <button type="button" class="hit-btn btn-triplo" onclick="recordThrow('hit')">
-          DOPPIA PRESA
-          <span>+10 Punti</span>
+        <div class="ladder-hint" style="grid-column: 1 / -1;"><span id="p10m1Route"></span><button type="button" class="pill-btn" id="p10m1RouteBtn" onclick="toggleP10m1Route()"></button></div>
+        <button type="button" class="hit-btn btn-triplo" onclick="recordP10m1(true)">
+          CHIUSO
+          <span id="lblP10m1Up"></span>
         </button>
-        <button type="button" class="hit-btn btn-fuori" onclick="recordThrow('miss')">
-          DOPPIA MANCATA
-          <span>-1 Punto</span>
+        <button type="button" class="hit-btn btn-fuori" onclick="recordP10m1(false)">
+          NON CHIUSO
+          <span id="lblP10m1Down"></span>
         </button>
       </div>
 
@@ -2765,6 +2768,7 @@
     let totalAttempts = 15;
     let p10m1StartMode = '60';
     let p10m1StartScore = 60;
+    let p10m1ShowRoute = true;
 
     // 1000 Punti
     let p1000SettingType = 'attempts';
@@ -2962,9 +2966,9 @@
       },
       piu_dieci_meno_uno: {
         title: '+ 10 - 1',
-        objective: 'Creare pressione agonistica premiando la precisione sulla doppia e penalizzando ogni errore.',
-        execution: 'Scegli se partire da 60 oppure decidi tu da dove partire e imposta il numero di tentativi. Ogni centro assegna +10 punti, ogni errore sottrae -1 punto dal punteggio corrente.',
-        stats: 'Restituisce il Punteggio Finale partendo dal valore impostato, il numero totale di centri e la media punti per tentativo.'
+        objective: 'Salire di chiusura in chiusura: la difficoltà si adatta da sola al tuo livello.',
+        execution: 'Parti da 60, oppure scegli tu, e hai 3 frecce per chiudere il numero in doppia. Se chiudi sali di 10, se non chiudi scendi di 1. I numeri che non si possono chiudere in 3 frecce (159, 162, 163, 165, 166, 168 e 169) vengono saltati e il massimo è 170. Puoi mostrare o nascondere la strada consigliata.',
+        stats: 'Chiusura più alta riuscita e record, numero finale, chiusure riuscite sui tentativi. Non entra nella percentuale di doppie, perché ogni tentativo è un giro intero e non una freccia sola.'
       },
       bull_cigno: {
         title: 'Bull Cigno',
@@ -3397,13 +3401,38 @@
       } else {
         wrap.classList.remove('hidden');
         const v = parseInt(document.getElementById('p10m1CustomStartInput').value, 10);
-        p10m1StartScore = isNaN(v) ? 60 : v;
+        p10m1StartScore = p10m1Clean(v);
       }
     };
 
+    // Numeri che non si chiudono in 3 frecce: si salta al primo possibile nella stessa direzione
+    const NO_CHECKOUT = [159, 162, 163, 165, 166, 168, 169];
+    function p10m1Step(n, dir) {
+      n = Math.max(2, Math.min(170, n));
+      while (NO_CHECKOUT.includes(n)) n += dir;
+      return n;
+    }
+    function p10m1Clean(v) { return isNaN(v) ? 60 : p10m1Step(v, -1); }
+    function p10m1Current() { return throwsLog.length ? throwsLog[throwsLog.length - 1].next : p10m1StartScore; }
+    window.toggleP10m1Route = function() { p10m1ShowRoute = !p10m1ShowRoute; renderP10m1(); };
+    window.recordP10m1 = function(closed) {
+      if (selectedMode !== 'piu_dieci_meno_uno') return;
+      const target = p10m1Current(), next = closed ? p10m1Step(target + 10, 1) : p10m1Step(target - 1, -1);
+      throwsLog.push({ target, outcome: closed ? 'closed' : 'non_chiuso', pts: next - target, next });
+      if (throwsLog.length >= totalAttempts) { finishGame(); return; }
+      updateGameUI();
+    };
+    function p10m1Best() { return Math.max(0, ...throwsLog.filter(t => t.outcome === 'closed').map(t => t.target)); }
+    function renderP10m1() {
+      const n = p10m1Current();
+      document.getElementById('p10m1Route').textContent = p10m1ShowRoute ? `🧭 ${getX01CheckoutHint(n) || '—'}` : 'Strada nascosta';
+      document.getElementById('p10m1RouteBtn').textContent = p10m1ShowRoute ? 'Nascondi' : 'Mostra strada';
+      document.getElementById('lblP10m1Up').textContent = n === 170 ? 'Resti a 170' : `Sali a ${p10m1Step(n + 10, 1)}`;
+      document.getElementById('lblP10m1Down').textContent = n === 2 ? 'Resti a 2' : `Scendi a ${p10m1Step(n - 1, -1)}`;
+    }
     window.setCustomP10m1Start = function(val) {
       const v = parseInt(val, 10);
-      p10m1StartScore = isNaN(v) ? 60 : v;
+      p10m1StartScore = p10m1Clean(v);
     };
 
     window.selectVolees = function(n, btn) {
@@ -3993,10 +4022,6 @@
         pts = outcome === 'hit' ? 1 : 0;
         throwsLog.push({ target: selectedDouble, outcome, pts });
         if (throwsLog.length >= totalVolees * 3) { finishGame(); return; }
-      } else if (selectedMode === 'piu_dieci_meno_uno') {
-        pts = outcome === 'hit' ? 10 : -1;
-        throwsLog.push({ target: 'Doppia', outcome, pts });
-        if (throwsLog.length >= totalAttempts) { finishGame(); return; }
       } else if (selectedMode === 'atc') {
         const hit = outcome === 'hit';
         throwsLog.push({ target: currentTarget, outcome, pts: hit ? 1 : 0 });
@@ -5472,7 +5497,9 @@
     // ESITO DI OGNI FRECCIA, FINE GIRO E TRE PALLINI
     // =========================================================================
     // Esercizi in cui si segna una freccia alla volta: qui compaiono i tre pallini
-    const DART_MODES = ['valutazione_scambio', 'fisso', 'scambio', 'punti1000', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno', 'power_bottone_bull', 'atc', 'jdc', 'darts100', 'doubles420', 'halve_it', 'shanghai'];
+    const DART_MODES = ['valutazione_scambio', 'fisso', 'scambio', 'punti1000', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'bull_cigno', 'power_bottone_bull', 'atc', 'jdc', 'darts100', 'doubles420', 'halve_it', 'shanghai'];
+    // Esercizi in cui si segna un tentativo intero
+    const ATTEMPT_MODES = ['bobs27', 'catch40', 'checkout121', 'checkout170', 'route_trainer', 'piu_dieci_meno_uno'];
     let dartsShown = 0, dartMsgTimer = null, dartRoundHold = false;
     // [scritta grande, simbolo nel pallino, tono: good | ok | bad]
     function dartInfo(t) {
@@ -5486,7 +5513,7 @@
       if (m === 'darts100') return [['FUORI', '✕', 'bad'], ['SINGOLO', 'S', 'ok'], ['DOPPIO', 'D', 'good'], ['🎯 TRIPLO!', 'T', 'good']][t.pts];
       if (m === 'jdc' || m === 'shanghai') return !t.pts || o === 'M' ? ['MANCATO', '✕', 'bad'] : { S: ['SINGOLO', 'S', 'ok'], D: ['DOPPIO', 'D', 'good'], T: ['🎯 TRIPLO!', 'T', 'good'] }[o];
       if (m === 'doppia' && o === 'fuori') return ['FUORI', 'F', t.dartInVolee === 0 ? 'good' : 'bad'];
-      if (m === 'piu_dieci_meno_uno') return o === 'hit' ? ['DOPPIA! +10', '✓', 'good'] : ['MANCATA · −1', '✕', 'bad'];
+      if (m === 'piu_dieci_meno_uno') return o === 'closed' ? [`🏆 ${t.target} CHIUSO!`, '', 'good'] : ['NON CHIUSO', '', 'bad'];
       if (m === 'atc') return o === 'hit' ? [`${t.target} COLPITO!`, '✓', 'good'] : ['MANCATO', '✕', 'bad'];
       if (m === 'power_bottone_bull' && o === 'double_bull') return ['ROSSO! TORNI SUL 20', '●', 'good'];
       return {
@@ -5535,7 +5562,7 @@
       const fresh = throwsLog.length > dartsShown;
       dartsShown = throwsLog.length;
       hideDartMsg();
-      if (fresh && (DART_MODES.includes(selectedMode) || ['bobs27', 'catch40', 'checkout121', 'checkout170', 'route_trainer'].includes(selectedMode))) {
+      if (fresh && (DART_MODES.includes(selectedMode) || ATTEMPT_MODES.includes(selectedMode))) {
         const last = throwsLog[throwsLog.length - 1], info = dartInfo(last), r = currentRound(), end = DART_MODES.includes(selectedMode) && r.over ? roundText(r.darts) : '';
         const el = document.getElementById('dartMsg');
         el.className = `dart-msg ${info[2]}`;
@@ -5642,13 +5669,12 @@
         document.getElementById('statPoints').textContent = `${st.curStreakPts} / ${next1000Goal(st.curStreakPts)}`;
         document.getElementById('statAvg').textContent = st.bestStreakPts;
       } else if (selectedMode === 'piu_dieci_meno_uno') {
-        const currentTotalScore = p10m1StartScore + totalPts;
         document.getElementById('lblStat1').textContent = 'Tentativo';
-        document.getElementById('lblStat2').textContent = `Punti (Start ${p10m1StartScore})`;
-        document.getElementById('lblStat3').textContent = 'Doppie Prese';
+        document.getElementById('lblStat2').textContent = 'Chiusi';
+        document.getElementById('lblStat3').textContent = 'Il più alto';
         document.getElementById('statVolee').textContent = `${Math.min(dartsThrown + 1, totalAttempts)} / ${totalAttempts}`;
-        document.getElementById('statPoints').textContent = currentTotalScore;
-        document.getElementById('statAvg').textContent = throwsLog.filter(t => t.outcome === 'hit').length;
+        document.getElementById('statPoints').textContent = throwsLog.filter(t => t.outcome === 'closed').length;
+        document.getElementById('statAvg').textContent = p10m1Best() || '—';
       } else if (selectedMode === 'bull_cigno') {
         document.getElementById('lblStat1').textContent = 'Frecce';
         document.getElementById('lblStat2').textContent = 'Punti';
@@ -5867,8 +5893,9 @@
         document.getElementById('targetSubtitle').textContent = 'BERSAGLIO CHIUSURA';
         document.getElementById('targetDisplay').textContent = selectedDouble;
       } else if (selectedMode === 'piu_dieci_meno_uno') {
-        document.getElementById('targetSubtitle').textContent = `+ 10 - 1 · PARTENZA DA ${p10m1StartScore}`;
-        document.getElementById('targetDisplay').textContent = p10m1StartScore + totalPts;
+        document.getElementById('targetSubtitle').textContent = 'Chiudi in 3 frecce';
+        document.getElementById('targetDisplay').textContent = p10m1Current();
+        renderP10m1();
       } else if (selectedMode === 'bull_cigno') {
         const sub = document.getElementById('targetSubtitle'), big = document.getElementById('targetDisplay'), left = bullCignoGoal - bullCignoScore;
         if (bullCignoPhase === 'bull') {
@@ -7582,23 +7609,20 @@
         plainAdvice = `${labels[selectedMode]} (${selectedDouble}): ${dblPct}%`;
         summaryLine = `${selectedDouble}: ${dblPct}% (${hits}/${totalDarts})`;
       } else if (selectedMode === 'piu_dieci_meno_uno') {
-        const totalDarts = throwsLog.length || 1;
-        const hits = throwsLog.filter(t => t.outcome === 'hit').length;
-        const deltaPts = throwsLog.reduce((a, t) => a + (t.pts || 0), 0);
-        const finalScore = p10m1StartScore + deltaPts;
-        const hitPct = Math.round((hits / totalDarts) * 100);
-        modeTitle = `+ 10 - 1 (START ${p10m1StartScore})`;
-        document.getElementById('sumLbl1').textContent = 'Punteggio Finale';
-        document.getElementById('sumLbl2').textContent = '% Successo';
-        document.getElementById('sumLbl3').textContent = 'Centri';
-        sumPointsVal = finalScore;
-        sumAvgVal = `${hitPct}%`;
-        sumTriplesVal = `${hits}/${throwsLog.length}`;
-        structuredMetrics = { baseLabel: '+ 10 - 1', doublePct: hitPct, doubleHits: hits, doubleAttempts: throwsLog.length };
-        segments = [{ label: `Centri (+10) (${hits}/${throwsLog.length})`, pct: hitPct, color: 'var(--green)' }];
-        adviceBox.innerHTML = `Punteggio finale <strong>+ 10 - 1</strong> (partenza da <strong>${p10m1StartScore}</strong>): <strong>${finalScore} punti</strong> (variazione ${deltaPts >= 0 ? '+' : ''}${deltaPts} pt · ${hits} centri su ${throwsLog.length} tentativi).`;
-        plainAdvice = `+10 -1 (start ${p10m1StartScore}): Finale ${finalScore} pt (${hitPct}%)`;
-        summaryLine = `Finale ${finalScore} pt (start ${p10m1StartScore}) · ${hitPct}%`;
+        const closed = throwsLog.filter(t => t.outcome === 'closed').length, tries = throwsLog.length, best = p10m1Best(), last = p10m1Current();
+        const closedPct = Math.round(closed / Math.max(1, tries) * 100);
+        modeTitle = `+ 10 - 1 (DA ${p10m1StartScore})`;
+        document.getElementById('sumLbl1').textContent = 'Numero finale';
+        document.getElementById('sumLbl2').textContent = 'Più alto chiuso';
+        document.getElementById('sumLbl3').textContent = 'Chiusi';
+        sumPointsVal = last;
+        sumAvgVal = best || '—';
+        sumTriplesVal = `${closed}/${tries}`;
+        structuredMetrics = { baseLabel: '+ 10 - 1', ladderStart: p10m1StartScore, ladderEnd: last, bestClosed: best, closedPct, closed, attempts: tries };
+        segments = [{ label: `Chiusure riuscite (${closed}/${tries})`, pct: closedPct, color: 'var(--green)' }];
+        adviceBox.innerHTML = `<strong>+ 10 - 1:</strong> da <strong>${p10m1StartScore}</strong> a <strong>${last}</strong> · ${closed} chiusure su ${tries} tentativi${best ? ` · la più alta: <strong>${best}</strong>` : ''}`;
+        plainAdvice = `Chiusi: ${throwsLog.filter(t => t.outcome === 'closed').map(t => t.target).join(', ') || 'nessuno'}`;
+        summaryLine = `Da ${p10m1StartScore} a ${last} · Chiusi ${closed}/${tries}${best ? ` · Più alto ${best}` : ''}`;
       } else if (selectedMode === 'bull_cigno') {
         const bullHits = throwsLog.filter(t => t.outcome === 'bull').length;
         const doubleBullHits = throwsLog.filter(t => t.outcome === 'double_bull').length;
@@ -7993,7 +8017,7 @@
         }
         return rows;
       }
-      if (['bobs27', 'catch40', 'checkout121', 'checkout170', 'route_trainer'].includes(s.mode)) return darts.map((d, i) => `${i + 1}. ${d.target}: ${d.o}${d.pts ? ` (${d.pts > 0 ? '+' : ''}${d.pts})` : ''}`);
+      if (ATTEMPT_MODES.includes(s.mode)) return darts.map((d, i) => `${i + 1}. ${d.target}: ${d.o}${d.pts ? ` (${d.pts > 0 ? '+' : ''}${d.pts})` : ''}`);
       for (let i = 0; i < darts.length;) {
         const r = [];
         do r.push(darts[i++]); while (i < darts.length && r.length < 3 && !(s.mode === 'doubles420' && darts[i].target !== r[0].target));
@@ -8191,10 +8215,11 @@
     }
     function doublesOf(x) {
       const m = x.metrics || {};
+      if (x.mode === 'piu_dieci_meno_uno') return null; // un tentativo e' un giro intero, non una freccia in doppia
       if (typeof m.doubleAttempts === 'number') return { h: m.doubleHits || 0, n: m.doubleAttempts };
       const v = x.mode === 'x01_bot' && m.matchDetail && m.matchDetail.visits;
       if (v) return { h: v.filter(t => t.checkout).length, n: v.reduce((a, t) => a + (t.dblDarts || 0), 0) };
-      const n = { doppia: 30, doppia_ritmo: 45, doppia_pausa: 45, piu_dieci_meno_uno: 15 }[x.mode]; // sessioni vecchie: impostazione base
+      const n = { doppia: 30, doppia_ritmo: 45, doppia_pausa: 45 }[x.mode]; // sessioni vecchie: impostazione base
       return n && typeof m.doublePct === 'number' ? { h: m.doublePct * n / 100, n } : null;
     }
     // Per ogni area: livello stimato, margine d'errore e quantita' di frecce usate (ultime sessioni)
@@ -8285,7 +8310,7 @@
         else if (s.mode === 'scambio_guidato' || s.mode === 'prova_regola') add('power', s.mode + (m.first || ''), `${name}${m.first ? ` dal ${m.first}` : ''}`, m.avg3);
         else if (['scambio', 'punti1000', 'power_bottone_bull', 'prova_partenza', 'gioco_libero'].includes(s.mode)) add('power', s.mode, name, m.avg3);
       }
-      const d = ['x01_bot', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bobs27', 'doubles420'].includes(s.mode) && doublesOf(s);
+      const d = ['x01_bot', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'bobs27', 'doubles420'].includes(s.mode) && doublesOf(s);
       if (d && d.n) {
         const target = m.target ? ` su ${m.target}` : '';
         add('doppie', s.mode + (m.target || ''), s.mode === 'x01_bot' ? 'Doppie in partita' : name + target, d.h / d.n * 100, d.h, d.n);
@@ -8470,7 +8495,10 @@
           next = pct(h, n) >= 25 ? EX.route : EX.dpf;
         } else next = other === 'doppia_pausa' ? `${EX.pausa} sulla stessa doppia, per confrontarle` : `${EX.ritmo} sulla stessa doppia, per confrontarle`;
       } else if (selectedMode === 'piu_dieci_meno_uno') {
-        const h = c('hit'); doubleLevel(h, n); history('doublePct', pct(h, n), null, '%'); next = pct(h, n) >= 25 ? EX.route : EX.ritmo;
+        const best = p10m1Best(), old = validSessions().filter(x => x.mode === selectedMode && x.metrics && x.metrics.bestClosed).map(x => x.metrics.bestClosed), rec = Math.max(0, ...old);
+        out.push(!best ? 'Nessuna chiusura riuscita: riparti da un numero più basso, per esempio 40.' : !old.length ? `${best} è il tuo riferimento da battere.` : best > rec ? `🏆 Nuovo record: ${best}, prima era ${rec}.` : best === rec ? `Record eguagliato: ${rec}.` : `Il tuo record resta ${rec}.`);
+        if (n >= 10) out.push(p10m1Current() > p10m1StartScore ? `Sei salito di ${p10m1Current() - p10m1StartScore}: questa partenza è alla tua portata.` : 'Non sei salito: è una partenza impegnativa per te oggi.');
+        next = best ? EX.route : EX.ritmo;
       } else if (selectedMode === 'power_bottone_bull') {
         const wasted = c('out'), back = c('double_bull'), miss = c('fuori');
         history('avg3', pbbScore / 4, null, '');
@@ -8485,7 +8513,7 @@
         out.push(onDouble ? `${onDouble} frecce su ${n} spese sulle doppie per rientrare.` : '✅ Mai uscito dal Bull.');
         next = onDouble > n / 2 ? EX.ritmo : `Bull Cigno, ancora con obiettivo ${bullCignoGoal}`;
       } else return null;
-      if (n < 30 && !['power_bottone_bull', 'bull_cigno'].includes(selectedMode)) out.push(`Sono solo ${n} frecce: prendi queste indicazioni come provvisorie.`);
+      if (n < 30 && !['power_bottone_bull', 'bull_cigno', 'piu_dieci_meno_uno'].includes(selectedMode)) out.push(`Sono solo ${n} frecce: prendi queste indicazioni come provvisorie.`);
       return { lines: out, next };
     }
 
@@ -8727,10 +8755,10 @@
 
       const UNITS = { avg3: 'punti ogni 3 frecce', doublePct: '% di doppie', closedPct: '% di chiusure', bullPct: '% sul Bull', score: 'punti finali' };
       const unitOf = k => ({ scambio_guidato: 'avg3', prova_partenza: 'avg3', prova_regola: 'avg3', gioco_libero: 'avg3', valutazione_scambio: 'avg3', fisso: 'avg3', scambio: 'avg3', punti1000: 'avg3', power_bottone_bull: 'avg3', doppia: 'doublePct', doppia_ritmo: 'doublePct', doppia_pausa: 'doublePct',
-        piu_dieci_meno_uno: 'doublePct', bobs27: 'doublePct', doubles420: 'closedPct', catch40: 'closedPct', route_trainer: 'closedPct', bull_cigno: 'bullPct' })[k] || 'score';
+        piu_dieci_meno_uno: 'closedPct', bobs27: 'doublePct', doubles420: 'closedPct', catch40: 'closedPct', route_trainer: 'closedPct', bull_cigno: 'bullPct' })[k] || 'score';
       const summarizeMode = (k) => {
         const unit = unitOf(k), list = validSessions().filter(s => s.mode === k);
-        const legacy = { bull_cigno: 'doublePct', route_trainer: 'doublePct', doubles420: 'doublePct' }[k]; // nome usato nelle versioni precedenti
+        const legacy = { bull_cigno: 'doublePct', route_trainer: 'doublePct', doubles420: 'doublePct', piu_dieci_meno_uno: 'doublePct' }[k]; // nome usato nelle versioni precedenti
         const vals = list.map(s => (s.metrics || {})[unit] ?? (s.metrics || {})[legacy]).filter(v => typeof v === 'number');
         return { count: list.length, unit, metric: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null };
       };

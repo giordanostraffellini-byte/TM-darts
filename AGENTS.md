@@ -44,6 +44,7 @@
 - `tm_darts_archive`: sessioni. Campi aggiunti il 2026-12-31: `dartLog`, ogni freccia come testo `bersaglio:esito:punti` separato da spazi (Cricket: `U|B:numero:segni`); `note`, testo del report. Assenti nelle sessioni precedenti e in X01, che ha i giri in `metrics.matchDetail`.
 - `tm_darts_backup`: `{ at, snooze }`, ultimo backup e rinvio del promemoria in millisecondi.
 - Bull Cigno (`bull_cigno`): `metrics.cignoGoal`, `darts`, `greens`, `reds`, `outs`, `resumes`. Il record confronta solo prove concluse con lo stesso `cignoGoal`.
+- `+ 10 - 1` (`piu_dieci_meno_uno`), dal 2027-01-01: ogni tentativo è una chiusura in 3 frecce. `metrics.ladderStart`, `ladderEnd`, `bestClosed`, `closedPct`, `closed`, `attempts`. Mai nella percentuale di doppie, nemmeno per le prove precedenti.
 
 ## Contratto vivo e verifica esterna
 - Ogni nuovo comando vocale o campo JSON aggiorna la relativa regola in questo file nello stesso commit.
