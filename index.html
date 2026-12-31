@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TM app — Darts Training & Analytics</title>
   <link rel="icon" type="image/jpeg" href="Ture MT.jpeg" />
-  <link rel="apple-touch-icon" href="Ture MT.jpeg" />
+  <link rel="apple-touch-icon" href="icona-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#090d16" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1103,6 +1104,30 @@
     }
     @keyframes x01Pop { from { transform: scale(0.4) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(-2deg); opacity: 1; } }
 
+    /* Esito di ogni freccia, fine giro e tre pallini */
+    #standardBanner { position: relative; }
+    .dart-msg {
+      position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 12px;
+      background: #14532d; color: #fff; animation: dartIn 0.14s ease-out both;
+    }
+    @keyframes dartIn { from { opacity: 0; } to { opacity: 1; } }
+    .target-big.long { font-size: clamp(1.9rem, 8.6vw, 3.4rem); line-height: 1.12; }
+    .dart-msg strong { font-size: clamp(1.5rem, 7.4vw, 2.6rem); font-weight: 1000; line-height: 1.08; }
+    .dart-msg span { font-size: clamp(0.95rem, 4.1vw, 1.3rem); font-weight: 800; }
+    .dart-msg span:empty { display: none; }
+    .dart-msg.ok { background: #1e3a8a; } .dart-msg.bad { background: #7f1d1d; }
+    .dart-dots { display: flex; justify-content: center; gap: 14px; margin: 0 0 10px; }
+    .dart-dot {
+      width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      border: 2px solid rgba(255,255,255,0.32); color: #fff; font-size: 0.95rem; font-weight: 1000;
+    }
+    .dart-dot.now { border-color: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,0.28); }
+    .dart-dot.good { background: #15803d; border-color: #86efac; }
+    .dart-dot.ok { background: #1d4ed8; border-color: #93c5fd; }
+    .dart-dot.bad { background: #b91c1c; border-color: #fca5a5; }
+    @media (prefers-reduced-motion: reduce) { .dart-msg { animation: none; } }
+
     .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .key-btn {
       background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(0,0,0,0.25)), linear-gradient(145deg, #2b3a52, #131e30);
@@ -1197,6 +1222,16 @@
       border-radius: 12px;
       padding: 11px;
     }
+
+    .backup-note { border: 1.5px solid #fbbf24; background: rgba(251,191,36,0.13); border-radius: 14px; padding: 12px; margin-bottom: 14px; font-size: 0.86rem; line-height: 1.5; }
+    .saved-line { text-align: center; font-size: 0.86rem; font-weight: 800; color: #86efac; margin: 4px 0 8px; }
+    .saved-line.no { color: #fcd34d; }
+    .arch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .arch-row.sel { border-color: #34d399; background: rgba(16,185,129,0.16); }
+    .arch-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; cursor: pointer; min-height: 48px; }
+    .arch-main input { flex: none; width: 24px; height: 24px; accent-color: #10b981; }
+    .arch-darts { flex: 1 0 100%; font-size: 0.8rem; line-height: 1.6; }
+    .arch-darts summary { cursor: pointer; font-weight: 800; color: #93c5fd; padding: 7px 0; }
 
     .toast-banner {
       background: rgba(16, 185, 129, 0.18);
@@ -1500,6 +1535,7 @@
         </div>
 
         <!-- Menu principale: prima si seleziona la categoria, poi si aprono gli esercizi -->
+        <div id="backupReminder" class="hidden"></div>
         <div class="label" id="mainMenuLabel">Cosa vuoi allenare?</div>
         <div class="main-menu-grid" id="mainMenuGrid">
           <button type="button" class="main-menu-btn" id="tabCustom" onclick="selectCategory('custom')">
@@ -1616,7 +1652,7 @@
             <div role="button" tabindex="0" class="choice-btn" id="modeBullCigno" onclick="selectMode('bull_cigno')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'bull_cigno')">i</span>
               <span>🦢 Bull Cigno</span>
-              <span class="choice-tag">Bull +25 · Double Bull +50 · Out = doppia random</span>
+              <span class="choice-tag">Verde 1 · Rosso 2 · vince chi usa meno frecce</span>
             </div>
           </div>
           <div class="mode-grid-top" style="grid-template-columns: 1fr;">
@@ -1853,6 +1889,7 @@
           </div>
           <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importTmBackup(event)" />
           <div style="font-size:0.72rem; color:var(--muted); margin-top:8px;">Il backup contiene profilo e tutto l'archivio sessioni. Conservalo fuori dal telefono: se cambi dispositivo o svuoti la cache, lo reimporti e ritrovi tutto.</div>
+          <div id="installBox" class="hidden" style="font-size:0.84rem; line-height:1.55; margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.18);"></div>
         </div>
         <div id="coachCard" class="card" style="margin-bottom:12px; border-color:rgba(168,85,247,0.55);"></div>
         <div id="matchAnalysisCard" class="card" style="margin-bottom:12px; border-color:rgba(59,130,246,0.55);"></div>
@@ -1928,6 +1965,18 @@
             <button type="button" class="pill-btn" onclick="selectVolees(30, this)">30</button>
           </div>
           <input id="customVoleesInput" class="input-field" type="number" min="1" max="200" placeholder="Oppure inserisci giri personalizzati..." oninput="setCustomVolees(this.value)" style="margin-bottom: 0;" />
+        </div>
+
+        <!-- Bull Cigno: obiettivo punti -->
+        <div id="cignoCard" class="card hidden" style="margin-bottom: 12px;">
+          <div class="label">Obiettivo punti</div>
+          <div class="pill-row" id="cignoGoalRow">
+            <button type="button" class="pill-btn" onclick="selectCignoGoal(5)">5</button>
+            <button type="button" class="pill-btn active" onclick="selectCignoGoal(10)">10</button>
+            <button type="button" class="pill-btn" onclick="selectCignoGoal(15)">15</button>
+            <button type="button" class="pill-btn" onclick="selectCignoGoal(20)">20</button>
+          </div>
+          <div id="cignoRecord" style="font-size:0.8rem; color:var(--muted); margin-top:9px; line-height:1.5;"></div>
         </div>
 
         <!-- Numero Tentativi (+10 -1 / 121 / 170) -->
@@ -2076,7 +2125,9 @@
         <div id="targetSubtitle" class="target-sub">BERSAGLIO</div>
         <div id="targetDisplay" class="target-big">20</div>
         <div id="voleeFeedback" class="toast-banner hidden" style="margin-top: 8px; padding: 6px 10px; font-size: 0.76rem;"></div>
+        <div id="dartMsg" class="dart-msg hidden" role="status"><strong></strong><span></span></div>
       </div>
+      <div id="dartDots" class="dart-dots hidden"></div>
 
       <!-- Stats Bar Standard -->
       <div id="standardStatsBar" class="stats-strip">
@@ -2298,27 +2349,37 @@
       <!-- TASTIERINO 6B: BULL CIGNO -->
       <div id="padBullCigno" class="hidden">
         <div id="bullCignoBullPad" class="pad-grid-3">
-          <button type="button" class="hit-btn btn-sopra" onclick="recordBullCigno('bull')">
-            BULL
-            <span>+25 pt</span>
+          <button type="button" class="hit-btn btn-triplo" onclick="recordBullCigno('bull')">
+            VERDE
+            <span>+1 punto</span>
           </button>
-          <button type="button" class="hit-btn btn-triplo" onclick="recordBullCigno('double_bull')">
-            DOUBLE BULL
-            <span>+50 pt</span>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordBullCigno('double_bull')">
+            ROSSO
+            <span>+2 punti</span>
           </button>
-          <button type="button" class="hit-btn btn-fuori" onclick="recordBullCigno('out')">
-            OUT
-            <span>Fuori dal Bull</span>
+          <button type="button" class="hit-btn btn-neutral" onclick="recordBullCigno('out')">
+            FUORI
+            <span>Vai alla doppia</span>
           </button>
         </div>
         <div id="bullCignoDoublePad" class="pad-grid-4 hidden">
           <button type="button" class="hit-btn btn-triplo" onclick="recordBullCigno('doppia_in')">
-            DOPPIA IN
-            <span id="lblBullCignoIn">Doppia presa · torni al Bull</span>
+            DOPPIA PRESA
+            <span>Torni al Bull</span>
           </button>
           <button type="button" class="hit-btn btn-fuori" onclick="recordBullCigno('doppia_out')">
-            DOPPIA OUT
-            <span id="lblBullCignoOut">Doppia mancata · punteggio dimezzato</span>
+            MANCATA
+            <span id="lblBullCignoOut"></span>
+          </button>
+        </div>
+        <div id="bullCignoChoicePad" class="pad-grid-4 hidden">
+          <button type="button" class="hit-btn btn-sotto" onclick="chooseBullCigno('continua')">
+            CONTINUA
+            <span id="lblBullCignoStay"></span>
+          </button>
+          <button type="button" class="hit-btn btn-sopra" onclick="chooseBullCigno('riprendi')">
+            RIPRENDI DAL BULL
+            <span>Conta come una ripresa</span>
           </button>
         </div>
       </div>
@@ -2517,6 +2578,7 @@
     <!-- ========================================================= -->
     <section id="summaryScreen" class="card hidden">
       <div class="label" id="sumModeTitle">RIEPILOGO SESSIONE</div>
+      <div id="sumSaved"></div>
 
       <div id="sumStatsStrip" class="stats-strip" style="margin-top: 8px;">
         <div class="stat-box">
@@ -2579,7 +2641,20 @@
         </div>
       </div>
 
-      <div id="archiveList" style="display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto;"></div>
+      <div id="archiveSelectRow" class="pill-row" style="margin-bottom: 8px;">
+        <button type="button" class="pill-btn" onclick="selectArchive('oggi')">Oggi</button>
+        <button type="button" class="pill-btn" onclick="selectArchive('settimana')">Ultimi 7 giorni</button>
+        <button type="button" class="pill-btn" onclick="selectArchive('nessuna')">Nessuna</button>
+      </div>
+      <div id="archiveList" style="display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto;"></div>
+      <div id="archiveSendBox" style="margin-top: 10px;">
+        <div id="archiveSendInfo" style="text-align: center; font-size: 0.84rem; font-weight: 800; margin-bottom: 8px;"></div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" id="archiveShareBtn" class="btn-primary" style="flex: 1; padding: 12px 4px;" onclick="sendArchiveReports('share')">📤 Condividi</button>
+          <button type="button" class="btn-secondary" style="flex: 1; padding: 12px 4px;" onclick="sendArchiveReports('mail')">✉️ Email</button>
+          <button type="button" class="btn-secondary" style="flex: 1; padding: 12px 4px;" onclick="sendArchiveReports('copy')">📋 Copia</button>
+        </div>
+      </div>
 
       <button type="button" class="btn-secondary" onclick="backToMenu()" style="margin-top: 12px;">
         🏠 Torna al Menu
@@ -2638,6 +2713,7 @@
     // =========================================================================
     let playerProfile = { name: '', email: '' };
     let archiveSessions = [];
+    let lastSaveOk = true; // esito dell'ultimo salvataggio in archivio
     let gameInterrupted = false; // true se la prova e' stata chiusa con "Termina"
 
     let selectedCategory = null;
@@ -2745,9 +2821,12 @@
     let vsStrategy = 'martello20';
     let scambioAlertTimeout = null;
     // Bull Cigno
+    let bullCignoGoal = 10;
     let bullCignoScore = 0;
-    let bullCignoPhase = 'bull'; // 'bull' | 'double'
+    let bullCignoPhase = 'bull'; // 'bull' | 'double' | 'choice' (dopo 3 doppie mancate)
     let bullCignoDouble = null;
+    let bullCignoMissed = 0; // doppie mancate di fila
+    let bullCignoResumes = 0; // riprese dal Bull senza aver preso la doppia
     // Power Bottone Bull
     let pbbScore = 0;
     let pbbPhase = 'sector'; // 'sector' | 'bull'
@@ -2848,9 +2927,9 @@
       },
       bull_cigno: {
         title: 'Bull Cigno',
-        objective: 'Allenare il Bull singolo e doppio sotto pressione: ogni errore ti costringe a rientrare centrando una doppia casuale.',
-        execution: 'Scegli i giri da 3 frecce (base 10 giri = 30 frecce). Tira sul Bull: Bull vale +25 pt, Double Bull +50 pt. Se fai Out, l’app propone una doppia random da D20 a D1: se la centri (Doppia In) torni a tirare sul Bull, se la manchi (Doppia Out) il punteggio si dimezza e la doppia proposta resta la stessa finché non la centri; una nuova doppia viene randomizzata solo al successivo Out dal Bull. Ogni selezione conta come una freccia.',
-        stats: 'Restituisce punteggio finale, Bull e Double Bull centrati, Out e dimezzamenti subiti.'
+        objective: 'Raggiungere l’obiettivo di punti sul Bull con meno frecce possibile.',
+        execution: 'Scegli l’obiettivo: 5, 10, 15 o 20 punti. Tira sul Bull: il verde vale 1 punto, il rosso 2. Se esci dal Bull devi prendere una doppia scelta a caso per tornarci. Dopo 3 doppie mancate di fila decidi tu: continuare sulla stessa doppia oppure riprendere dal Bull. Ogni ripresa viene contata.',
+        stats: 'Frecce usate per arrivare all’obiettivo e record, verdi e rossi, percentuale sul Bull, doppie prese e riprese. Il record si confronta solo con prove dello stesso obiettivo.'
       },
       power_bottone_bull: {
         title: 'Power Bottone Bull',
@@ -3027,6 +3106,7 @@
       });
       document.getElementById('mainMenuHint').classList.remove('hidden');
       document.getElementById('mainMenuGrid').classList.remove('hidden');
+      renderBackupReminder();
       document.getElementById('mainMenuLabel').classList.remove('hidden');
       document.getElementById('backToMainMenuBtn').classList.add('hidden');
     }
@@ -3083,6 +3163,7 @@
       });
       document.getElementById('mainMenuHint').classList.add('hidden');
       document.getElementById('mainMenuGrid').classList.add('hidden');
+      document.getElementById('backupReminder').classList.add('hidden');
       document.getElementById('mainMenuLabel').classList.add('hidden');
       document.getElementById('backToMainMenuBtn').classList.remove('hidden');
       if (tabs[cat]) {
@@ -3204,7 +3285,7 @@
       const usesSingleSelector = mode === 'fisso';
       const usesDoubleSelector = ['doppia', 'doppia_ritmo', 'doppia_pausa'].includes(mode);
       const usesP10m1Options = mode === 'piu_dieci_meno_uno';
-      const usesVoleeCard = ['fisso', 'scambio', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'bull_cigno'].includes(mode);
+      const usesVoleeCard = ['fisso', 'scambio', 'doppia', 'doppia_ritmo', 'doppia_pausa'].includes(mode);
       const usesAttemptsCard = ['piu_dieci_meno_uno', 'checkout121', 'checkout170'].includes(mode);
 
       document.getElementById('singleSectorCard').classList.toggle('hidden', !usesSingleSelector);
@@ -3234,11 +3315,21 @@
       if (mode === 'valutazione_scambio') renderVsStrategyProgress();
 
 
-      if (mode === 'bull_cigno') {
-        totalVolees = 10;
-        document.getElementById('customVoleesInput').value = '';
-        document.querySelectorAll('#voleeCard .pill-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
-      }
+      document.getElementById('cignoCard').classList.toggle('hidden', mode !== 'bull_cigno');
+      if (mode === 'bull_cigno') selectCignoGoal(bullCignoGoal);
+    };
+
+    // Prove concluse con lo stesso obiettivo: frecce usate, dalla piu' recente
+    function cignoHistory(goal) {
+      return validSessions().filter(x => x.mode === 'bull_cigno' && x.metrics && x.metrics.cignoGoal === goal).map(x => x.metrics.darts);
+    }
+    window.selectCignoGoal = function(goal) {
+      bullCignoGoal = goal;
+      document.querySelectorAll('#cignoGoalRow .pill-btn').forEach(b => b.classList.toggle('active', Number(b.textContent) === goal));
+      const old = cignoHistory(goal);
+      document.getElementById('cignoRecord').innerHTML = old.length
+        ? `🏆 Il tuo record con obiettivo ${goal}: <strong style="color:#fff;">${Math.min(...old)} frecce</strong> (${old.length} ${old.length === 1 ? 'prova' : 'prove'})`
+        : `Nessuna prova con obiettivo ${goal}: la prima sarà il tuo riferimento.`;
     };
 
     // Parametri selettori
@@ -3507,6 +3598,8 @@
             <option value="81-100">81–100</option>
             <option value="101-130">101–130</option>
             <option value="131-170">131–170</option>`;
+        } else if (dMode === 'bull_cigno') {
+          dParam.innerHTML = [5, 10, 15, 20].map(g => `<option value="${g}" ${g === 10 ? 'selected' : ''}>Obiettivo ${g} punti</option>`).join('');
         } else if (dMode === 'piu_dieci_meno_uno') {
           dParam.innerHTML = `<option value="15" selected>15 tentativi</option><option value="20">20 tentativi</option>`;
         } else {
@@ -3563,7 +3656,7 @@
         } else if (step.mode === 'route_trainer') {
           routeBand = step.param || 'mista';
         } else if (step.mode === 'bull_cigno') {
-          totalVolees = 10;
+          bullCignoGoal = parseInt(step.param, 10) || 10;
         }
       } else if (step.type === 'match') {
         x01StartScore = step.score;
@@ -3597,6 +3690,7 @@
       stopP1000Timer();
       clearScambioAlert();
       throwsLog = [];
+      dartsShown = 0;
       currentTarget = selectedMode === 'checkout121'
         ? 121
         : (selectedMode === 'atc' ? 1 : (selectedMode === 'fisso' ? selectedSingleSector : 20));
@@ -3643,6 +3737,8 @@
       bullCignoScore = 0;
       bullCignoPhase = 'bull';
       bullCignoDouble = null;
+      bullCignoMissed = 0;
+      bullCignoResumes = 0;
       pbbScore = 0;
       pbbPhase = 'sector';
       checkoutHitsCount = 0;
@@ -3682,7 +3778,7 @@
         doppia_ritmo: `DOPPIA A RITMO (${selectedDouble})`,
         doppia_pausa: `DOPPIA CON PAUSA (${selectedDouble})`,
         piu_dieci_meno_uno: '+ 10 - 1',
-        bull_cigno: `BULL CIGNO (${totalVolees} GIRI · ${totalVolees * 3} FR.)`,
+        bull_cigno: `BULL CIGNO (${bullCignoGoal} PT)`,
         power_bottone_bull: '🐂 POWER BOTTONE BULL (12 FR. · OBIETTIVO 360)',
         atc: `ATC (${atcVariant.toUpperCase()})`,
         bobs27: "BOB'S 27",
@@ -3788,7 +3884,6 @@
     // REGISTRAZIONE LANCI
     // =========================================================================
     window.recordThrow = function(outcome) {
-      if (outcome === 'triplo') showX01Celebration('🎯 TRIPLO!', 650);
       let pts = 0;
 
       if (selectedMode === 'valutazione_scambio') {
@@ -3847,7 +3942,7 @@
         const before1000 = compute1000PuntiStats(throwsLog).curStreakPts;
         throwsLog.push({ target: 20, outcome, pts });
         const goal1000 = pts > 0 && [...GOALS_1000].reverse().find(g => before1000 < g && before1000 + pts >= g);
-        if (goal1000) showX01Celebration(goal1000 === 1000 ? '🏆 1000 PUNTI!' : `🎯 TRAGUARDO ${goal1000}!`, 1400);
+        if (goal1000) throwsLog[throwsLog.length - 1].note = goal1000 === 1000 ? '🏆 1000 PUNTI!' : `🎯 TRAGUARDO ${goal1000}!`;
 
         if (p1000SettingType === 'attempts' && throwsLog.length >= p1000Attempts * 3) {
           finishGame();
@@ -4201,7 +4296,6 @@
       let pts = 0;
       if (result === 'closed') {
         pts = 3 + (dartsUsed < routeDartsAvail ? 1 : 0) + (routeKnown ? 1 : 0);
-        showX01Celebration('🏆 CHIUSA!', 800);
       }
       routeScore += pts;
       throwsLog.push({ target, route: getX01CheckoutHint(target), known: routeKnown, result, dartsUsed: dartsUsed || null, pts, snapshot });
@@ -5160,33 +5254,40 @@
       }, 450 + darts.length * 550 + 250));
     }
 
-    // BULL CIGNO: Bull +25, Double Bull +50, Out -> doppia random per rientrare
+    // BULL CIGNO: verde 1, rosso 2, fuori -> doppia a caso per rientrare. Vince chi arriva all'obiettivo con meno frecce.
     window.recordBullCigno = function(outcome) {
       if (selectedMode !== 'bull_cigno') return;
-      const snapshot = { score: bullCignoScore, phase: bullCignoPhase, dbl: bullCignoDouble };
+      const snapshot = { score: bullCignoScore, phase: bullCignoPhase, dbl: bullCignoDouble, missed: bullCignoMissed, resumes: bullCignoResumes };
       let pts = 0;
       if (bullCignoPhase === 'bull') {
-        if (outcome === 'bull') { pts = 25; bullCignoScore += 25; }
-        else if (outcome === 'double_bull') { pts = 50; bullCignoScore += 50; }
+        if (outcome === 'bull') pts = 1;
+        else if (outcome === 'double_bull') pts = 2;
         else if (outcome === 'out') {
           bullCignoPhase = 'double';
           bullCignoDouble = Math.floor(Math.random() * 20) + 1;
+          bullCignoMissed = 0;
         } else return;
-      } else {
+        bullCignoScore += pts;
+      } else if (bullCignoPhase === 'double') {
         if (outcome === 'doppia_in') {
           bullCignoPhase = 'bull';
           bullCignoDouble = null;
         } else if (outcome === 'doppia_out') {
-          // La doppia random resta la stessa finche' non viene colpita:
-          // una nuova doppia viene randomizzata solo al prossimo Out dal Bull.
-          bullCignoScore = Math.floor(bullCignoScore / 2);
+          if (++bullCignoMissed >= 3) bullCignoPhase = 'choice';
         } else return;
-      }
+      } else return; // prima va scelto se continuare o riprendere
       throwsLog.push({ target: snapshot.phase === 'bull' ? 'BULL' : `D${snapshot.dbl}`, outcome, pts, snapshot });
-      if (throwsLog.length >= totalVolees * 3) {
+      if (bullCignoScore >= bullCignoGoal) {
         finishGame();
         return;
       }
+      updateGameUI();
+    };
+    window.chooseBullCigno = function(choice) {
+      if (selectedMode !== 'bull_cigno' || bullCignoPhase !== 'choice') return;
+      bullCignoMissed = 0;
+      if (choice === 'riprendi') { bullCignoPhase = 'bull'; bullCignoDouble = null; bullCignoResumes++; }
+      else bullCignoPhase = 'double';
       updateGameUI();
     };
 
@@ -5266,6 +5367,8 @@
         bullCignoScore = popped.snapshot.score;
         bullCignoPhase = popped.snapshot.phase;
         bullCignoDouble = popped.snapshot.dbl;
+        bullCignoMissed = popped.snapshot.missed;
+        bullCignoResumes = popped.snapshot.resumes;
       }
       if (selectedMode === 'power_bottone_bull' && popped.snapshot) {
         pbbScore = popped.snapshot.score;
@@ -5323,6 +5426,85 @@
       }
       updateGameUI();
     };
+
+    // =========================================================================
+    // ESITO DI OGNI FRECCIA, FINE GIRO E TRE PALLINI
+    // =========================================================================
+    // Esercizi in cui si segna una freccia alla volta: qui compaiono i tre pallini
+    const DART_MODES = ['valutazione_scambio', 'fisso', 'scambio', 'punti1000', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bull_cigno', 'power_bottone_bull', 'atc', 'jdc', 'darts100', 'doubles420', 'halve_it', 'shanghai'];
+    let dartsShown = 0, dartMsgTimer = null, dartRoundHold = false;
+    // [scritta grande, simbolo nel pallino, tono: good | ok | bad]
+    function dartInfo(t) {
+      const o = t.outcome ?? t.res, m = selectedMode;
+      if (m === 'bobs27') return [t.hits ? `${t.hits} ${t.hits === 1 ? 'DOPPIA' : 'DOPPIE'} · +${t.delta}` : `NESSUNA DOPPIA · ${t.delta}`, '', t.hits ? 'good' : 'bad'];
+      if (m === 'catch40') return t.pts ? [`CHIUSO! +${t.pts}`, '', 'good'] : ['NON CHIUSO', '', 'bad'];
+      if (m === 'checkout121' || m === 'checkout170') return t.success ? ['🏆 CHIUSO!', '', 'good'] : ['NON CHIUSO', '', 'bad'];
+      if (m === 'route_trainer') return t.result === 'closed' ? [`🏆 CHIUSO! +${t.pts}`, '', 'good'] : [t.result === 'bust' ? 'BUST' : 'NON CHIUSO', '', 'bad'];
+      if (m === 'doubles420') return t.hit ? ['DOPPIA PRESA!', '✓', 'good'] : ['MANCATA', '✕', 'bad'];
+      if (m === 'halve_it') return t.pts ? [`+${t.pts}`, t.pts, 'good'] : ['MANCATO', '✕', 'bad'];
+      if (m === 'darts100') return [['FUORI', '✕', 'bad'], ['SINGOLO', 'S', 'ok'], ['DOPPIO', 'D', 'good'], ['🎯 TRIPLO!', 'T', 'good']][t.pts];
+      if (m === 'jdc' || m === 'shanghai') return !t.pts || o === 'M' ? ['MANCATO', '✕', 'bad'] : { S: ['SINGOLO', 'S', 'ok'], D: ['DOPPIO', 'D', 'good'], T: ['🎯 TRIPLO!', 'T', 'good'] }[o];
+      if (m === 'doppia' && o === 'fuori') return ['FUORI', 'F', t.dartInVolee === 0 ? 'good' : 'bad'];
+      if (m === 'piu_dieci_meno_uno') return o === 'hit' ? ['DOPPIA! +10', '✓', 'good'] : ['MANCATA · −1', '✕', 'bad'];
+      if (m === 'atc') return o === 'hit' ? [`${t.target} COLPITO!`, '✓', 'good'] : ['MANCATO', '✕', 'bad'];
+      if (m === 'power_bottone_bull' && o === 'double_bull') return ['ROSSO! TORNI SUL 20', '●', 'good'];
+      return {
+        triplo: ['🎯 TRIPLO!', 'T', 'good'], t20: ['🎯 TRIPLO!', 'T', 'good'], sopra: ['SOPRA', '↑', 'ok'], sotto: ['SOTTO', '↓', 'ok'],
+        singolo: ['SINGOLO', 'S', 'ok'], s20: ['SINGOLO', 'S', 'ok'], doppio: ['DOPPIO', 'D', 'good'], d20: ['DOPPIO', 'D', 'good'],
+        hit: ['DOPPIA PRESA!', '✓', 'good'], inside: ['SFIORATA', '~', 'ok'], miss: ['MANCATA', '✕', 'bad'],
+        dentro_doppia: ['DOPPIA PRESA!', '✓', 'good'], settore_singolo: ['SINGOLO', 'S', 'ok'], settore_errato: ['SETTORE ERRATO', '✕', 'bad'],
+        bull: ['VERDE! +1', '1', 'good'], double_bull: ['ROSSO! +2', '2', 'good'], out: ['FUORI', '✕', 'bad'],
+        doppia_in: ['DOPPIA PRESA!', '✓', 'good'], doppia_out: ['MANCATA', '✕', 'bad']
+      }[o] || ['FUORI', '✕', 'bad'];
+    }
+    // Frecce del giro in corso, oppure dell'ultimo giro se e' appena finito
+    function currentRound() {
+      const n = throwsLog.length, last = throwsLog[n - 1];
+      if (!n) return { darts: [], over: false };
+      if (selectedMode === 'doubles420') return { darts: throwsLog.slice(n - last.dartNumber), over: last.hit || last.dartNumber >= 3 };
+      return { darts: throwsLog.slice(n - (n % 3 || 3)), over: n % 3 === 0 };
+    }
+    function roundText(darts) {
+      const m = selectedMode, last = darts[darts.length - 1], sum = darts.reduce((a, t) => a + (t.pts || 0), 0), hits = darts.filter(t => t.outcome === 'hit').length;
+      if (m === 'doubles420') return last.hit ? '' : 'Tre frecce finite, doppia persa';
+      const tail = m === 'halve_it' ? (last.halved ? `a vuoto, punteggio dimezzato: ${halveScore}` : `${last.roundPts} punti`)
+        : m === 'shanghai' && last.shanghai ? '🏆 SHANGHAI! +100'
+        : m === 'doppia_ritmo' || m === 'doppia_pausa' ? `${hits} su 3`
+        : m === 'atc' ? `${hits} su 3`
+        : m === 'bull_cigno' ? `sei a ${bullCignoScore} su ${bullCignoGoal}`
+        : `${sum} ${Math.abs(sum) === 1 ? 'punto' : 'punti'}`;
+      return `Fine giro · ${tail}`;
+    }
+    function hideDartMsg() {
+      clearTimeout(dartMsgTimer); dartRoundHold = false;
+      document.getElementById('dartMsg').classList.add('hidden');
+    }
+    function renderDartDots() {
+      const el = document.getElementById('dartDots'), on = DART_MODES.includes(selectedMode);
+      el.classList.toggle('hidden', !on);
+      if (!on) return;
+      const r = currentRound(), darts = r.over && !dartRoundHold ? [] : r.darts;
+      el.innerHTML = [0, 1, 2].map(i => {
+        const d = darts[i] && dartInfo(darts[i]);
+        return d ? `<div class="dart-dot ${d[2]}" aria-label="Freccia ${i + 1}: ${d[0]}">${d[1]}</div>` : `<div class="dart-dot${i === darts.length ? ' now' : ''}" aria-label="Freccia ${i + 1}"></div>`;
+      }).join('');
+    }
+    // Chiamata a ogni aggiornamento: parla solo se e' entrata una freccia nuova
+    function announceDart() {
+      const fresh = throwsLog.length > dartsShown;
+      dartsShown = throwsLog.length;
+      hideDartMsg();
+      if (fresh && (DART_MODES.includes(selectedMode) || ['bobs27', 'catch40', 'checkout121', 'checkout170', 'route_trainer'].includes(selectedMode))) {
+        const last = throwsLog[throwsLog.length - 1], info = dartInfo(last), r = currentRound(), end = DART_MODES.includes(selectedMode) && r.over ? roundText(r.darts) : '';
+        const el = document.getElementById('dartMsg');
+        el.className = `dart-msg ${info[2]}`;
+        el.children[0].textContent = last.note || info[0];
+        el.children[1].textContent = end;
+        dartRoundHold = r.over;
+        dartMsgTimer = setTimeout(() => { hideDartMsg(); renderDartDots(); }, end || last.note ? 1300 : 650);
+      }
+      renderDartDots();
+    }
 
     // =========================================================================
     // AGGIORNAMENTO INTERFACCIA LIVE IN GIOCO
@@ -5427,13 +5609,12 @@
         document.getElementById('statPoints').textContent = currentTotalScore;
         document.getElementById('statAvg').textContent = throwsLog.filter(t => t.outcome === 'hit').length;
       } else if (selectedMode === 'bull_cigno') {
-        const effCurVolee = Math.min(Math.floor(dartsThrown / 3) + 1, totalVolees);
-        document.getElementById('lblStat1').textContent = 'Giro';
-        document.getElementById('lblStat2').textContent = 'Punteggio';
-        document.getElementById('lblStat3').textContent = 'Frecce';
-        document.getElementById('statVolee').textContent = `${effCurVolee} / ${totalVolees}`;
-        document.getElementById('statPoints').textContent = bullCignoScore;
-        document.getElementById('statAvg').textContent = `${dartsThrown} / ${totalVolees * 3}`;
+        document.getElementById('lblStat1').textContent = 'Frecce';
+        document.getElementById('lblStat2').textContent = 'Punti';
+        document.getElementById('lblStat3').textContent = 'Riprese';
+        document.getElementById('statVolee').textContent = dartsThrown;
+        document.getElementById('statPoints').textContent = `${bullCignoScore} / ${bullCignoGoal}`;
+        document.getElementById('statAvg').textContent = bullCignoResumes;
       } else if (selectedMode === 'power_bottone_bull') {
         document.getElementById('lblStat1').textContent = 'Frecce Rimaste';
         document.getElementById('lblStat2').textContent = 'Punteggio';
@@ -5648,17 +5829,20 @@
         document.getElementById('targetSubtitle').textContent = `+ 10 - 1 · PARTENZA DA ${p10m1StartScore}`;
         document.getElementById('targetDisplay').textContent = p10m1StartScore + totalPts;
       } else if (selectedMode === 'bull_cigno') {
+        const sub = document.getElementById('targetSubtitle'), big = document.getElementById('targetDisplay'), left = bullCignoGoal - bullCignoScore;
         if (bullCignoPhase === 'bull') {
-          document.getElementById('targetSubtitle').textContent = '🦢 BULL CIGNO — TIRA SUL BULL';
-          document.getElementById('targetDisplay').textContent = 'BULL';
+          sub.textContent = `🦢 Tira sul Bull · ${left === 1 ? 'manca 1 punto' : `mancano ${left} punti`}`;
+          big.textContent = 'BULL';
+        } else if (bullCignoPhase === 'double') {
+          sub.textContent = 'Fuori! Prendi la doppia per tornare al Bull';
+          big.textContent = `D${bullCignoDouble}`;
+          document.getElementById('lblBullCignoOut').textContent = `Mancate finora: ${bullCignoMissed} su 3`;
         } else {
-          document.getElementById('targetSubtitle').textContent = 'OUT! CENTRA LA DOPPIA PER RIENTRARE SUL BULL';
-          document.getElementById('targetDisplay').textContent = `D${bullCignoDouble}`;
-          document.getElementById('lblBullCignoIn').textContent = `D${bullCignoDouble} presa · torni al Bull`;
-          document.getElementById('lblBullCignoOut').textContent = `D${bullCignoDouble} mancata · punteggio dimezzato`;
+          sub.textContent = '3 doppie mancate: continui o riprendi?';
+          big.textContent = `D${bullCignoDouble}`;
+          document.getElementById('lblBullCignoStay').textContent = `Ancora sul D${bullCignoDouble}`;
         }
-        document.getElementById('bullCignoBullPad').classList.toggle('hidden', bullCignoPhase !== 'bull');
-        document.getElementById('bullCignoDoublePad').classList.toggle('hidden', bullCignoPhase !== 'double');
+        [['bullCignoBullPad', 'bull'], ['bullCignoDoublePad', 'double'], ['bullCignoChoicePad', 'choice']].forEach(([id, ph]) => document.getElementById(id).classList.toggle('hidden', bullCignoPhase !== ph));
       } else if (selectedMode === 'power_bottone_bull') {
         if (pbbPhase === 'sector') {
           document.getElementById('targetSubtitle').textContent = `🐂 POWER BOTTONE BULL — SETTORE 20 · ${PBB_TOTAL_DARTS - dartsThrown} FRECCE RIMASTE`;
@@ -5799,6 +5983,9 @@
 
       document.getElementById('undoBtn').disabled = dartsThrown === 0;
       document.getElementById('undoBtn').style.opacity = dartsThrown === 0 ? '0.4' : '1';
+      const big = document.getElementById('targetDisplay');
+      big.classList.toggle('long', big.textContent.length > 6);
+      announceDart();
     }
 
     // =========================================================================
@@ -5927,7 +6114,7 @@
         : '🤖 Tira il Bot...';
       const pad = document.getElementById('padCricket');
       if (cricket.over) {
-        pad.innerHTML = `${cricketStatsHtml()}
+        pad.innerHTML = `${savedLine()}${cricketStatsHtml()}
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
             <button type="button" class="btn-primary" style="grid-column:1 / -1;" onclick="restartSameMode()">🔄 Rigioca</button>
             <button type="button" class="btn-secondary" onclick="copyReportToClipboard();showX01Celebration('✅ Report copiato', 1200)">📋 Copia Report</button>
@@ -6431,20 +6618,67 @@
     }
 
     // ===== BACKUP DATI =====
-    function renderBackupStatus() {
-      const el = document.getElementById('backupStatus');
-      if (el) el.textContent = `${archiveSessions.length} sessioni in archivio · profilo ${playerProfile.name || 'non registrato'}`;
+    // tm_darts_backup: { at: ultimo backup, snooze: non ricordarlo prima di }
+    function backupState() { try { return JSON.parse(localStorage.getItem('tm_darts_backup')) || {}; } catch (e) { return {}; } }
+    function saveBackupState(x) { try { localStorage.setItem('tm_darts_backup', JSON.stringify(Object.assign(backupState(), x))); } catch (e) {} }
+    // Sessioni fatte dopo l'ultimo backup: si ricorda a 10 sessioni, o quando la piu' vecchia ha 14 giorni
+    function backupMissing() {
+      const at = backupState().at || 0, list = archiveSessions.filter(x => !x.isDemo && (x.timestamp || 0) > at);
+      return { n: list.length, days: list.length ? Math.floor((Date.now() - Math.min(...list.map(x => x.timestamp))) / 864e5) : 0 };
     }
-    window.exportTmBackup = function() {
-      const data = { app: 'TM Darts', version: 1, exportedAt: new Date().toISOString(),
+    function renderBackupReminder() {
+      const el = document.getElementById('backupReminder'), m = backupMissing(), due = (m.n >= 10 || m.days >= 14) && Date.now() >= (backupState().snooze || 0);
+      el.classList.toggle('hidden', !due);
+      if (due) el.innerHTML = `<div class="backup-note"><strong>💾 Metti al sicuro i tuoi dati</strong>
+        <div>${m.n === 1 ? 'Una sessione è' : `${m.n} sessioni sono`} solo su questo dispositivo: se si cancellano i dati del browser le perdi.</div>
+        <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:8px; margin-top:9px;">
+          <button type="button" class="btn-primary" style="padding:12px 6px;" onclick="exportTmBackup()">⬇️ Esporta backup</button>
+          <button type="button" class="btn-secondary" style="padding:12px 6px;" onclick="snoozeBackup()">Tra 3 giorni</button>
+        </div></div>`;
+    }
+    window.snoozeBackup = function() { saveBackupState({ snooze: Date.now() + 3 * 864e5 }); renderBackupReminder(); };
+    function renderBackupStatus() {
+      const el = document.getElementById('backupStatus'), at = backupState().at, n = backupMissing().n;
+      if (el) el.textContent = `${archiveSessions.length} sessioni in archivio · profilo ${playerProfile.name || 'non registrato'} · ${at ? `ultimo backup ${new Date(at).toLocaleDateString('it-IT')}` : 'nessun backup fatto'}${n ? ` · ${n} da salvare` : ''}`;
+      renderInstallBox();
+    }
+    window.exportTmBackup = async function() {
+      const now = Date.now(), name = `tm-darts-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const data = { app: 'TM Darts', version: 1, exportedAt: new Date(now).toISOString(),
                      profile: playerProfile, archive: archiveSessions };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `tm-darts-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      let shared = false;
+      // App aggiunta alla Home su iPhone: lo scaricamento diretto non e' affidabile, si passa dal menu Condividi
+      if (navigator.standalone && navigator.canShare) {
+        const file = new File([blob], name, { type: 'application/json' });
+        if (navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); shared = true; } catch (e) { if (e.name === 'AbortError') return; }
+        }
+      }
+      if (!shared) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+      saveBackupState({ at: now, snooze: 0 });
+      renderBackupReminder();
+      renderBackupStatus();
     };
+    // App sulla schermata Home, anche senza rete
+    let installPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; renderInstallBox(); });
+    window.addEventListener('appinstalled', () => { installPrompt = null; renderInstallBox(); });
+    window.installTmApp = async function() { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; renderInstallBox(); };
+    function renderInstallBox() {
+      const el = document.getElementById('installBox');
+      const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+      el.classList.toggle('hidden', installed || (!ios && !installPrompt));
+      if (ios) el.innerHTML = '<strong>📲 TM Darts sulla schermata Home, anche senza rete</strong><br/>1. Tocca <strong>Esporta backup</strong> qui sopra: su iPhone la nuova app parte con l’archivio vuoto.<br/>2. In Safari tocca Condividi, poi “Aggiungi alla schermata Home”.<br/>3. Apri la nuova app e tocca <strong>Importa backup</strong>.';
+      else el.innerHTML = '<strong>📲 TM Darts sulla schermata Home, anche senza rete</strong><button type="button" class="btn-primary" style="width:100%; margin-top:8px;" onclick="installTmApp()">Installa l’app</button>';
+    }
     window.importTmBackup = function(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -6461,6 +6695,9 @@
           if (data.profile && data.profile.name && !playerProfile.name) playerProfile = data.profile;
           localStorage.setItem('tm_darts_archive', JSON.stringify(archiveSessions));
           localStorage.setItem('tm_darts_profile', JSON.stringify(playerProfile));
+          // Le sessioni appena importate sono gia' nel file: non vanno ricordate
+          const upTo = Date.parse(data.exportedAt) || 0;
+          if (added.length === archiveSessions.length && upTo > (backupState().at || 0)) saveBackupState({ at: upTo });
           renderBackupStatus();
           renderAnalyticsPanel();
           alert(`Importazione completata: ${added.length} sessioni aggiunte, totale ${archiveSessions.length}.`);
@@ -6549,7 +6786,7 @@
       const info = document.getElementById('quizInfo');
       const opts = document.getElementById('quizOptions');
       if (quiz.over) {
-        info.innerHTML = `Sessione finita: <strong>${quiz.score} punti</strong> · manche vinte ${quiz.wins}/10 · quiz giusti ${quiz.quizCorrect}/10`;
+        info.innerHTML = `${savedLine()}Sessione finita: <strong>${quiz.score} punti</strong> · manche vinte ${quiz.wins}/10 · quiz giusti ${quiz.quizCorrect}/10`;
         opts.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="backToMenu()">🏠 Torna al Menu Principale</button>`;
         return;
       }
@@ -7325,24 +7562,28 @@
         const bullHits = throwsLog.filter(t => t.outcome === 'bull').length;
         const doubleBullHits = throwsLog.filter(t => t.outcome === 'double_bull').length;
         const outCount = throwsLog.filter(t => t.outcome === 'out').length;
-        const halvedCount = throwsLog.filter(t => t.outcome === 'doppia_out').length;
+        const dblIn = throwsLog.filter(t => t.outcome === 'doppia_in').length;
+        const dblDarts = dblIn + throwsLog.filter(t => t.outcome === 'doppia_out').length;
         const bullDarts = bullHits + doubleBullHits + outCount;
         const bullPct = bullDarts > 0 ? Math.round(((bullHits + doubleBullHits) / bullDarts) * 100) : 0;
-        modeTitle = `BULL CIGNO (${totalVolees} GIRI · ${totalVolees * 3} FR.)`;
-        document.getElementById('sumLbl1').textContent = 'Punteggio Finale';
+        const dblPct = dblDarts > 0 ? Math.round(dblIn / dblDarts * 100) : 0;
+        modeTitle = `BULL CIGNO (OBIETTIVO ${bullCignoGoal})`;
+        document.getElementById('sumLbl1').textContent = 'Frecce usate';
         document.getElementById('sumLbl2').textContent = '% Bull';
-        document.getElementById('sumLbl3').textContent = 'Double Bull';
-        sumPointsVal = bullCignoScore;
+        document.getElementById('sumLbl3').textContent = 'Riprese';
+        sumPointsVal = throwsLog.length;
         sumAvgVal = `${bullPct}%`;
-        sumTriplesVal = doubleBullHits;
-        structuredMetrics = { baseLabel: 'Bull Cigno', bullPct, ptsPerRound: parseFloat((bullCignoScore / Math.max(1, totalVolees)).toFixed(1)) };
+        sumTriplesVal = bullCignoResumes;
+        structuredMetrics = { baseLabel: 'Bull Cigno', cignoGoal: bullCignoGoal, score: bullCignoScore, darts: throwsLog.length, bullPct, greens: bullHits, reds: doubleBullHits, outs: outCount, resumes: bullCignoResumes, doubleHits: dblIn, doubleAttempts: dblDarts };
         segments = [
           { label: `Bull centrati (${bullHits + doubleBullHits}/${bullDarts})`, pct: bullPct, color: 'var(--green)' },
-          { label: `Double Bull (${doubleBullHits})`, pct: bullDarts > 0 ? Math.round((doubleBullHits / bullDarts) * 100) : 0, color: 'var(--amber)' }
+          { label: `Doppie prese (${dblIn}/${dblDarts})`, pct: dblPct, color: 'var(--amber)' }
         ];
-        adviceBox.innerHTML = `<strong>🦢 Bull Cigno:</strong> punteggio finale <strong>${bullCignoScore} pt</strong> in ${totalVolees * 3} frecce · Bull ${bullHits} · Double Bull ${doubleBullHits} · Out ${outCount} · dimezzamenti ${halvedCount}.`;
-        plainAdvice = `Bull Cigno: ${bullCignoScore} pt (Bull ${bullHits}, Double Bull ${doubleBullHits}, Out ${outCount}, dimezzamenti ${halvedCount})`;
-        summaryLine = `${bullCignoScore} pt · Bull ${bullHits} · DBull ${doubleBullHits} · Out ${outCount}`;
+        const cignoEnd = gameInterrupted ? `fermo a ${bullCignoScore} punti su ${bullCignoGoal} dopo ${throwsLog.length} frecce` : `${bullCignoGoal} punti raggiunti in ${throwsLog.length} frecce`;
+        const cignoMore = `Verdi ${bullHits} · Rossi ${doubleBullHits} · Fuori ${outCount} · Doppie ${dblIn}/${dblDarts} · Riprese ${bullCignoResumes}`;
+        adviceBox.innerHTML = `<strong>🦢 Bull Cigno:</strong> <strong>${cignoEnd}</strong><br/>${cignoMore}`;
+        plainAdvice = cignoMore;
+        summaryLine = `${gameInterrupted ? `${bullCignoScore}/${bullCignoGoal} pt in ${throwsLog.length} frecce` : `${throwsLog.length} frecce per ${bullCignoGoal} pt`} · Bull ${bullPct}% · Doppie ${dblIn}/${dblDarts} · Riprese ${bullCignoResumes}`;
       } else if (selectedMode === 'power_bottone_bull') {
         const tripli = throwsLog.filter(t => t.outcome === 'triplo').length;
         const doppi = throwsLog.filter(t => t.outcome === 'doppio').length;
@@ -7622,7 +7863,8 @@
         mode: selectedMode,
         title: modeTitle,
         summary: summaryLine,
-        metrics: structuredMetrics
+        metrics: structuredMetrics,
+        note: ['x01_bot', 'cricket_bot'].includes(selectedMode) ? undefined : plainAdvice.slice(0, 700)
       });
 
       lastReportText = `TM app — Report di ${playerProfile.name}\nEsercizio: ${modeTitle}\nRisultato: ${summaryLine}\nNote: ${plainAdvice}`;
@@ -7658,17 +7900,130 @@
     // =========================================================================
     function saveSessionToArchive(entry) {
       if (gameInterrupted) entry.interrupted = true;
+      if (entry.mode === selectedMode) { const log = buildDartLog(); if (log) entry.dartLog = log; }
       archiveSessions.unshift(entry);
       if (archiveSessions.length > 1000) archiveSessions.pop();
       let archiveNote = archiveSessions.length >= 950 ? `Archivio quasi pieno (${archiveSessions.length}/1000): esporta un backup prima che le sessioni più vecchie vengano eliminate.` : '';
       try {
         localStorage.setItem('tm_darts_archive', JSON.stringify(archiveSessions));
-      } catch (e) { archiveNote = 'Questa sessione non è stata salvata: la memoria del browser è piena o bloccata. Esporta un backup.'; }
+        lastSaveOk = true;
+      } catch (e) { lastSaveOk = false; archiveNote = 'Questa sessione non è stata salvata: la memoria del browser è piena o bloccata. Esporta un backup.'; }
       if (archiveNote) { const t = document.getElementById('summaryToast'); t.textContent = '⚠️ ' + archiveNote; t.classList.remove('hidden'); }
+      document.getElementById('sumSaved').innerHTML = savedLine();
       applyPlayerToUI();
     }
+    function savedLine() {
+      return lastSaveOk ? '<div class="saved-line">✅ Salvato in archivio</div>' : '<div class="saved-line no">⚠️ Non salvato: esporta un backup</div>';
+    }
+
+    // ===== OGNI FRECCIA IN ARCHIVIO =====
+    // Testo compatto "bersaglio:esito:punti" separato da spazi. Nel Cricket davanti c'e' U (tu) o B (avversario).
+    // Le partite X01 hanno gia' i punti di ogni giro in metrics.matchDetail.
+    function buildDartLog() {
+      const w = v => String(v ?? '-').replace(/[\s:]+/g, '_');
+      if (selectedMode === 'cricket_bot') return cricket.log.map(d => `${d.who === 'user' ? 'U' : 'B'}:${d.number ? ['', 'S', 'D', 'T'][d.mult] + d.number : 'fuori'}:${d.marks}`).join(' ');
+      if (selectedMode === 'x01_bot' || selectedMode === 'quiz_setup') return '';
+      return throwsLog.map(t => {
+        const o = t.outcome ?? t.res ?? t.result ?? (t.hits !== undefined ? `${t.hits}_${t.hits === 1 ? 'doppia' : 'doppie'}` : t.dartsUsed !== undefined ? (t.dartsUsed ? `chiuso_in_${t.dartsUsed === 5 ? '4-6' : t.dartsUsed}` : 'non_chiuso')
+          : t.success !== undefined ? (t.success ? 'chiuso' : 'non_chiuso') : t.hit !== undefined ? (t.hit ? 'presa' : 'mancata') : '-');
+        return `${w(t.target)}:${w(o)}:${t.pts ?? t.delta ?? 0}`;
+      }).join(' ');
+    }
+    // Dettaglio leggibile dei giri di una sessione, per l'archivio
+    function sessionRounds(s) {
+      const md = s.mode === 'x01_bot' && s.metrics && s.metrics.matchDetail;
+      if (md && (md.visits || []).length) {
+        const legs = [...new Set([...md.visits, ...(md.opponentVisits || [])].map(v => v.leg))].sort((a, b) => a - b);
+        const line = (list, leg) => (list || []).filter(v => v.leg === leg).map(v => v.bust ? 'bust' : v.checkout ? `${v.score} ✓` : v.score).join(' · ');
+        return legs.flatMap(l => [`Leg ${l} · tu: ${line(md.visits, l) || '—'}`, ...(md.opponentVisits || []).length ? [`Leg ${l} · ${md.opponentName}: ${line(md.opponentVisits, l) || '—'}`] : []]);
+      }
+      if (!s.dartLog) return [];
+      const NAMES = { S: 'singolo', D: 'doppio', T: 'triplo', M: 'fuori', hit: 'presa', inside: 'sfiorata', miss: 'mancata', s20: 'singolo', d20: 'doppio', t20: 'triplo', bull: 'verde', double_bull: 'rosso', out: 'fuori', doppia_in: 'presa', doppia_out: 'mancata', double_missed: 'doppia mancata', setup_missed: 'preparazione mancata', closed: 'chiuso' };
+      const darts = s.dartLog.split(' ').map(x => { const [target, o, pts] = x.split(':'); return { target: target.replace(/_/g, ' '), o: (NAMES[o] || o).replace(/_/g, ' '), pts: Number(pts) || 0 }; });
+      const sum = a => a.reduce((t, d) => t + d.pts, 0), rows = [];
+      if (s.mode === 'cricket_bot') {
+        const count = { U: 0, B: 0 };
+        for (let i = 0; i < darts.length;) {
+          const who = darts[i].target, r = [];
+          while (i < darts.length && darts[i].target === who && r.length < 3) r.push(darts[i++]);
+          rows.push(`${who === 'U' ? 'Tu' : 'Avversario'}, giro ${++count[who]}: ${r.map(d => d.o).join(' · ')} = ${sum(r)} segni`);
+        }
+        return rows;
+      }
+      if (['bobs27', 'catch40', 'checkout121', 'checkout170', 'route_trainer'].includes(s.mode)) return darts.map((d, i) => `${i + 1}. ${d.target}: ${d.o}${d.pts ? ` (${d.pts > 0 ? '+' : ''}${d.pts})` : ''}`);
+      for (let i = 0; i < darts.length;) {
+        const r = [];
+        do r.push(darts[i++]); while (i < darts.length && r.length < 3 && !(s.mode === 'doubles420' && darts[i].target !== r[0].target));
+        rows.push(`Giro ${rows.length + 1}: ${r.map(d => s.mode === 'darts100' ? `${d.target} ${['fuori', 'singolo', 'doppio', 'triplo'][d.pts]}` : `${d.target} ${d.o === '-' ? (d.pts ? '+' + d.pts : 'fuori') : d.o}`).join(' · ')} = ${sum(r)}`);
+      }
+      return rows;
+    }
+
+    // ===== INVIO DEI REPORT DALL'ARCHIVIO =====
+    let archiveSelected = new Set();
+    // Gli esercizi classici hanno per titolo la sigla interna: in elenco e nel report si usa il nome
+    function sessionTitle(s) {
+      const names = { atc: 'Around the Clock', checkout121: '121 Checkout', checkout170: 'Checkout 170', jdc: 'JDC Challenge', darts100: '100 Frecce' };
+      return s.title === String(s.mode).toUpperCase() ? (names[s.mode] || EXERCISE_CATALOG.find(x => x.key === s.mode)?.label || s.title) : s.title;
+    }
+    function sessionReport(s) {
+      const when = s.timestamp && !s.isDemo ? new Date(s.timestamp).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : s.date;
+      return [`${when} · ${sessionTitle(s)}${s.interrupted ? ' (interrotta)' : ''}`, s.summary, x01ArchivedOpponentLine(s), (s.note || '').startsWith(s.title + ':') ? s.note.split('\n').slice(1).join('\n') : s.note].filter(Boolean).join('\n');
+    }
+    function archiveReportText() {
+      const list = archiveSessions.filter(s => archiveSelected.has(String(s.id)));
+      return `TM app — Report di ${playerProfile.name || 'Ospite'}\n${list.length} ${list.length === 1 ? 'sessione' : 'sessioni'}\n\n${list.map(sessionReport).join('\n\n')}`;
+    }
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    function updateArchiveSend(msg) {
+      const n = archiveSelected.size;
+      document.getElementById('archiveSendInfo').textContent = msg || (n ? `${n} ${n === 1 ? 'sessione selezionata' : 'sessioni selezionate'}` : 'Tocca una sessione per selezionarla e inviarla');
+      document.querySelectorAll('#archiveSendBox button').forEach(b => { b.disabled = !n; b.style.opacity = n ? '1' : '0.45'; });
+      document.getElementById('archiveShareBtn').classList.toggle('hidden', !navigator.share);
+    }
+    window.toggleArchive = function(id, box) {
+      if (box.checked) archiveSelected.add(String(id)); else archiveSelected.delete(String(id));
+      box.closest('.arch-row').classList.toggle('sel', box.checked);
+      updateArchiveSend();
+    };
+    window.selectArchive = function(which) {
+      const day = new Date(); day.setHours(0, 0, 0, 0);
+      const from = which === 'oggi' ? day.getTime() : Date.now() - 7 * 864e5;
+      archiveSelected = new Set(which === 'nessuna' ? [] : archiveSessions.filter(s => !s.isDemo && s.timestamp >= from).map(s => String(s.id)));
+      renderArchiveList();
+      if (which !== 'nessuna' && !archiveSelected.size) updateArchiveSend(which === 'oggi' ? 'Nessuna sessione oggi' : 'Nessuna sessione negli ultimi 7 giorni');
+    };
+    window.sendArchiveReports = async function(how) {
+      if (!archiveSelected.size) return;
+      const text = archiveReportText();
+      if (how === 'share') {
+        try { await navigator.share({ title: 'TM app — Report', text }); }
+        catch (e) { if (e.name !== 'AbortError') updateArchiveSend(copyText(text) ? '✅ Condivisione non disponibile: report copiato, incollalo dove vuoi' : '⚠️ Condivisione non riuscita'); }
+      } else if (how === 'copy') {
+        updateArchiveSend(copyText(text) ? '✅ Report copiato: incollalo dove vuoi' : '⚠️ Copia non riuscita');
+      } else {
+        let body = encodeURIComponent(text);
+        // Un indirizzo email troppo lungo viene tagliato da molti telefoni: in quel caso il testo si incolla
+        if (body.length > 1900) {
+          const ok = copyText(text);
+          updateArchiveSend(ok ? '✅ Report lungo: è già copiato, incollalo nella email' : '⚠️ Report troppo lungo per l’email: seleziona meno sessioni');
+          if (!ok) return;
+          body = encodeURIComponent('(Incolla qui il report: è già copiato)');
+        }
+        window.location.href = `mailto:${playerProfile.email || ''}?subject=${encodeURIComponent(`TM app — Report Allenamenti (${playerProfile.name || 'Ospite'})`)}&body=${body}`;
+      }
+    };
 
     window.openArchiveScreen = function() {
+      archiveSelected = new Set();
       hideAllScreens();
       document.getElementById('archiveScreen').classList.remove('hidden');
       document.getElementById('headerBadge').textContent = 'ARCHIVIO';
@@ -7678,25 +8033,41 @@
 
     function renderArchiveList() {
       const listEl = document.getElementById('archiveList');
-      if (archiveSessions.length === 0) {
+      const none = archiveSessions.length === 0;
+      document.getElementById('archiveSelectRow').classList.toggle('hidden', none);
+      document.getElementById('archiveSendBox').classList.toggle('hidden', none);
+      if (none) {
         listEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px; font-size:0.85rem;">Nessuna sessione salvata finora.</div>`;
         return;
       }
-      listEl.innerHTML = archiveSessions.map(s => `
-        <div class="compare-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <div style="font-size:0.7rem; color:var(--muted);">${s.date}${s.interrupted ? ' · ⏸️ interrotta, esclusa dai confronti' : ''}</div>
-            <div style="font-size:0.86rem; font-weight:800;">${s.title}</div>
-            <div style="font-size:0.78rem; color:var(--green);">${s.summary}</div>
-            ${x01ArchivedOpponentLine(s) ? `<div style="font-size:0.78rem; color:#fca5a5;">${x01ArchivedOpponentLine(s)}</div>` : ''}
-          </div>
-          <button type="button" class="pill-btn" style="flex:0; padding:6px 9px; color:#fca5a5;" onclick="deleteArchiveItem(${s.id})">✕</button>
-        </div>
-      `).join('');
+      listEl.innerHTML = archiveSessions.map(s => {
+        const sel = archiveSelected.has(String(s.id));
+        return `
+        <div class="compare-box arch-row${sel ? ' sel' : ''}">
+          <label class="arch-main">
+            <input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleArchive(${s.id}, this)" />
+            <div>
+              <div style="font-size:0.74rem; color:var(--muted);">${s.date}${s.interrupted ? ' · ⏸️ interrotta, esclusa dai confronti' : ''}</div>
+              <div style="font-size:0.86rem; font-weight:800;">${sessionTitle(s)}</div>
+              <div style="font-size:0.78rem; color:var(--green);">${s.summary}</div>
+              ${x01ArchivedOpponentLine(s) ? `<div style="font-size:0.78rem; color:#fca5a5;">${x01ArchivedOpponentLine(s)}</div>` : ''}
+            </div>
+          </label>
+          <button type="button" class="pill-btn" aria-label="Elimina sessione" style="flex:none; min-width:44px; min-height:44px; color:#fca5a5;" onclick="deleteArchiveItem(${s.id})">✕</button>
+          ${s.dartLog || (s.mode === 'x01_bot' && s.metrics?.matchDetail?.visits?.length) ? `<details class="arch-darts" ontoggle="showArchiveDarts(${s.id}, this)"><summary>🎯 Vedi i giri</summary><div></div></details>` : ''}
+        </div>`;
+      }).join('');
+      updateArchiveSend();
     }
+    window.showArchiveDarts = function(id, el) {
+      if (!el.open || el.lastElementChild.childElementCount) return;
+      const s = archiveSessions.find(x => x.id === id);
+      sessionRounds(s).forEach(t => { const d = document.createElement('div'); d.textContent = t; el.lastElementChild.appendChild(d); });
+    };
 
     window.deleteArchiveItem = function(id) {
       archiveSessions = archiveSessions.filter(s => s.id !== id);
+      archiveSelected.delete(String(id));
       try { localStorage.setItem('tm_darts_archive', JSON.stringify(archiveSessions)); } catch (e) {}
       applyPlayerToUI();
       renderArchiveList();
@@ -7712,6 +8083,7 @@
 
     window.confirmClearArchive = function() {
       archiveSessions = [];
+      archiveSelected = new Set();
       try { localStorage.removeItem('tm_darts_archive'); } catch (e) {}
       applyPlayerToUI();
       cancelClearArchive();
@@ -7907,8 +8279,16 @@
         history('avg3', pbbScore / 4, null, '');
         out.push(miss ? `⚠️ ${miss} ${miss === 1 ? 'uscita' : 'uscite'} dal 20 e ${wasted + back} frecce spese per rientrare: ogni uscita costa molto più dei punti persi.` : '✅ Nessuna uscita dal 20.');
         next = miss >= 2 ? EX.p1000 : EX.fisso;
+      } else if (selectedMode === 'bull_cigno') {
+        const old = cignoHistory(bullCignoGoal), best = old.length ? Math.min(...old) : 0, onDouble = c('doppia_in') + c('doppia_out');
+        if (!old.length) out.push(`Prima prova con obiettivo ${bullCignoGoal}: ${n} frecce è il tuo riferimento.`);
+        else if (n < best) out.push(`🏆 Nuovo record: ${n} frecce, prima erano ${best}.`);
+        else out.push(n === best ? `Record eguagliato: ${best} frecce.` : `Record da battere: ${best} frecce, stavolta ${n - best} in più.`);
+        if (old.length >= 5) { const last = old.slice(0, 10); out.push(`Media delle ultime ${last.length} prove: ${Math.round(last.reduce((a, b) => a + b, 0) / last.length)} frecce.`); }
+        out.push(onDouble ? `${onDouble} frecce su ${n} spese sulle doppie per rientrare.` : '✅ Mai uscito dal Bull.');
+        next = onDouble > n / 2 ? EX.ritmo : `Bull Cigno, ancora con obiettivo ${bullCignoGoal}`;
       } else return null;
-      if (n < 30 && selectedMode !== 'power_bottone_bull') out.push(`Sono solo ${n} frecce: prendi queste indicazioni come provvisorie.`);
+      if (n < 30 && !['power_bottone_bull', 'bull_cigno'].includes(selectedMode)) out.push(`Sono solo ${n} frecce: prendi queste indicazioni come provvisorie.`);
       return { lines: out, next };
     }
 
@@ -8250,6 +8630,8 @@
       } catch (e) {}
       applyPlayerToUI();
       updateRoutineStepOptions();
+      // Copia dell'app per usarla senza rete (sw.js). Se non e' disponibile l'app funziona come sempre.
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
     })();
   </script>
 </body>

@@ -8,6 +8,7 @@
 
 ## Moduli
 - `index.html`: core ufficiale TM Darts, protetto. Nessuna modifica senza approvazione esplicita per singola modifica. Camera/voce non menzionate finché non verificate e approvate.
+- `sw.js`, `manifest.webmanifest`, `icona-192.png`, `icona-512.png`: uso senza rete e installazione. La pagina si chiede sempre prima al sito; la copia salvata serve solo senza rete. Cambiare `CACHE` in `sw.js` solo se cambiano foto o icone.
 - `mock-camera-companion.html`: sandbox camera/calibrazione/logging, separata dal core.
 - `tm-camera-bridge.js`: adattatore disaccoppiato, contratto eventi versionato e retrocompatibile.
 - `tm-voice-provider.js`: modulo voce separato; grammatica italiana vincolata it-IT, nessun testo libero applicato al punteggio. Comandi: singolo/doppio/triplo, sopra/sotto, centro/doppio centro principali (Bull/DB alternative), fuori, totale valido, correzione freccia/ultima, annulla, conferma, takeout esplicito. Varianti reali 2026-12-19: sopravvento, libro+numero, vicolo/spigolo+numero, guerra iniziale, correzioni spezzate e filler a/al documentati.
@@ -38,6 +39,11 @@
 - Niente draft deploy Netlify automatici: valutare crediti, visibilità link e necessità; preferire anteprima in chat o branch controllato.
 - A fine modifica: file toccati/intatti, conferma core, contratti/comandi cambiati, limiti e test sul campo.
 - Nessuna libreria o dipendenza superflua se HTML/CSS/JS nativi bastano.
+
+## Dati salvati (localStorage)
+- `tm_darts_archive`: sessioni. Campi aggiunti il 2026-12-31: `dartLog`, ogni freccia come testo `bersaglio:esito:punti` separato da spazi (Cricket: `U|B:numero:segni`); `note`, testo del report. Assenti nelle sessioni precedenti e in X01, che ha i giri in `metrics.matchDetail`.
+- `tm_darts_backup`: `{ at, snooze }`, ultimo backup e rinvio del promemoria in millisecondi.
+- Bull Cigno (`bull_cigno`): `metrics.cignoGoal`, `darts`, `greens`, `reds`, `outs`, `resumes`. Il record confronta solo prove concluse con lo stesso `cignoGoal`.
 
 ## Contratto vivo e verifica esterna
 - Ogni nuovo comando vocale o campo JSON aggiorna la relativa regola in questo file nello stesso commit.
