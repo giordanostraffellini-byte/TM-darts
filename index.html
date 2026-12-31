@@ -1224,6 +1224,31 @@
     }
 
     .backup-note { border: 1.5px solid #fbbf24; background: rgba(251,191,36,0.13); border-radius: 14px; padding: 12px; margin-bottom: 14px; font-size: 0.86rem; line-height: 1.5; }
+    /* I miei progressi */
+    .prog-areas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0 12px; }
+    .prog-areas button { min-height: 48px; padding: 4px 2px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.24); background: transparent; color: #e2e8f0; font-family: inherit; font-weight: 900; font-size: 0.88rem; cursor: pointer; }
+    .prog-areas button[aria-pressed="true"] { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
+    .prog-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .prog-row select { flex: 1; min-width: 0; margin: 0; }
+    .prog-row button { flex: none; min-height: 44px; }
+    .prog-verdict { font-size: 1.18rem; font-weight: 900; line-height: 1.35; }
+    .prog-unit { font-size: 0.82rem; color: #cbd5e1; margin: 3px 0 6px; }
+    .prog-plot { width: 100%; display: block; touch-action: pan-y; cursor: pointer; outline-offset: 3px; }
+    .prog-plot text { fill: #cbd5e1; font-size: 12px; font-weight: 600; }
+    .prog-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 0.78rem; color: #cbd5e1; }
+    .prog-legend i { display: inline-block; vertical-align: middle; margin-right: 5px; }
+    .prog-pick { min-height: 1.5rem; font-size: 0.92rem; font-weight: 800; margin: 9px 0; }
+    .prog-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .prog-tiles div { border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 10px 12px; }
+    .prog-tiles span { display: block; font-size: 0.8rem; color: #cbd5e1; } .prog-tiles strong { font-size: 1.5rem; font-weight: 900; }
+    .prog-h { font-size: 0.92rem; font-weight: 900; margin: 16px 0 7px; }
+    .prog-bar { display: grid; grid-template-columns: 78px 1fr 46px; gap: 9px; align-items: center; font-size: 0.84rem; margin-bottom: 7px; }
+    .prog-bar > span:first-child { color: #cbd5e1; } .prog-bar b { text-align: right; }
+    .prog-track { height: 14px; border-radius: 4px; background: rgba(255,255,255,0.10); overflow: hidden; }
+    .prog-track div { height: 100%; background: #338ced; border-radius: 0 4px 4px 0; }
+    .prog-empty { text-align: center; color: #cbd5e1; line-height: 1.6; padding: 22px 8px; font-size: 0.94rem; }
+    .prog-mini { width: 100%; text-align: left; margin-top: 10px; padding: 11px 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: transparent; color: #fff; font-family: inherit; font-size: 0.86rem; cursor: pointer; }
+
     .saved-line { text-align: center; font-size: 0.86rem; font-weight: 800; color: #86efac; margin: 4px 0 8px; }
     .saved-line.no { color: #fcd34d; }
     .arch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1562,6 +1587,11 @@
             <span class="mm-icon">🔄</span>
             <span class="mm-title">Valutazione dello Scambio</span>
             <span class="mm-sub">30 frecce · Strategia 20 ↔ 19 → 18</span>
+          </button>
+          <button type="button" class="main-menu-btn wide" id="tabProgress" onclick="openProgress()">
+            <span class="mm-icon">🏅</span>
+            <span class="mm-title">I miei progressi</span>
+            <span class="mm-sub">Partita, First 9, Power e Doppie nel tempo</span>
           </button>
           <button type="button" class="main-menu-btn wide" id="tabAnalytics" onclick="selectCategory('analytics')">
             <span class="mm-icon">📈</span>
@@ -2598,6 +2628,7 @@
       <div id="sumBarsContainer" style="margin-top: 10px;"></div>
 
       <div id="adviceBox" class="advice-box"></div>
+      <div id="sumProgress"></div>
 
       <div id="summaryToast" class="toast-banner hidden"></div>
 
@@ -2659,6 +2690,16 @@
       <button type="button" class="btn-secondary" onclick="backToMenu()" style="margin-top: 12px;">
         🏠 Torna al Menu
       </button>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 6: I MIEI PROGRESSI                                -->
+    <!-- ========================================================= -->
+    <section id="progressScreen" class="card hidden">
+      <div class="label">🏅 I miei progressi</div>
+      <div id="progAreas" class="prog-areas"></div>
+      <div id="progBody"></div>
+      <button type="button" class="btn-secondary" onclick="backToMenu()" style="margin-top: 14px;">🏠 Torna al Menu</button>
     </section>
 
     <!-- ========================================================= -->
@@ -3079,7 +3120,7 @@
     function hideAllScreens() {
       document.body.classList.remove('x01-live', 'lab-live');
       labVoiceStop();
-      ['loginScreen', 'setupScreen', 'gameScreen', 'summaryScreen', 'archiveScreen'].forEach(id => {
+      ['loginScreen', 'setupScreen', 'gameScreen', 'summaryScreen', 'archiveScreen', 'progressScreen'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
     }
@@ -7867,6 +7908,8 @@
         note: ['x01_bot', 'cricket_bot'].includes(selectedMode) ? undefined : plainAdvice.slice(0, 700)
       });
 
+      renderSummaryProgress();
+
       lastReportText = `TM app — Report di ${playerProfile.name}\nEsercizio: ${modeTitle}\nRisultato: ${summaryLine}\nNote: ${plainAdvice}`;
     };
 
@@ -8219,6 +8262,160 @@
         return { title: '🔄 Scambio, Fase 2: quando scambiare', why: `Le tue tre aree sono in equilibrio e conosci i tuoi settori: ora scopri quando ti conviene lasciare il ${start}.`, action: "coachGo('valutazione', 'scambio_guidato', null)" };
       }
       return { title: '🏋️ Sessione completa', why: `Le tre aree sono in equilibrio: ${keys.map(k => `${COACH_AREAS[k].name} circa ${Math.round(idx[k].level)}`).join(', ')}. Una sessione bilanciata le mantiene tutte.`, action: "coachGo('routine', null, null)" };
+    }
+
+    // ===== I MIEI PROGRESSI =====
+    // Ogni grafico contiene solo prove dello stesso esercizio con le stesse impostazioni, concluse e non dimostrative.
+    const PROG_AREAS = { partita: 'Partita', first9: 'First 9', power: 'Power', doppie: 'Doppie' };
+    let progArea = 'partita', progKey = {}, progAll = false;
+    const progEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // Punti che una sessione aggiunge ai grafici: { area, key, label, v, h, n }. h su n solo per le doppie.
+    function progPoints(s) {
+      const m = s.metrics || {}, out = [], num = x => typeof x === 'number' && isFinite(x), add = (area, key, label, v, h, n) => out.push({ area, key, label, v, h, n, s });
+      if (s.mode === 'x01_bot') {
+        const start = (m.matchDetail && m.matchDetail.startScore) || parseInt(s.title, 10) || 501;
+        if (num(m.avg3) && m.avg3 > 0) add('partita', 'x' + start, `Partite ${start}`, m.avg3);
+        if (num(m.first9) && m.first9 > 0) add('first9', 'x' + start, `Partite ${start}`, m.first9);
+      }
+      const name = (EXERCISE_CATALOG.find(x => x.key === s.mode) || {}).label;
+      if (num(m.avg3)) {
+        if (s.mode === 'fisso') { const sec = m.sector || (s.title || '').match(/\((\d+)\)/)?.[1] || 20; add('power', 'fisso' + sec, `Alto basso sul ${sec}`, m.avg3); }
+        else if (s.mode === 'darts100') { if (m.sector && m.sector !== 'BULL') add('power', 'd100' + m.sector, `100 Frecce sul ${m.sector}`, m.avg3); }
+        else if (s.mode === 'valutazione_scambio') { if (m.strategy) add('power', 'vs' + m.strategy, { martello20: 'Martello 20', scambia_non_triplo: 'Scambia se non triplo', rotazione: 'Rotazione 20-19-18' }[m.strategy] || m.strategy, m.avg3); }
+        else if (s.mode === 'scambio_guidato' || s.mode === 'prova_regola') add('power', s.mode + (m.first || ''), `${name}${m.first ? ` dal ${m.first}` : ''}`, m.avg3);
+        else if (['scambio', 'punti1000', 'power_bottone_bull', 'prova_partenza', 'gioco_libero'].includes(s.mode)) add('power', s.mode, name, m.avg3);
+      }
+      const d = ['x01_bot', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'piu_dieci_meno_uno', 'bobs27', 'doubles420'].includes(s.mode) && doublesOf(s);
+      if (d && d.n) {
+        const target = m.target ? ` su ${m.target}` : '';
+        add('doppie', s.mode + (m.target || ''), s.mode === 'x01_bot' ? 'Doppie in partita' : name + target, d.h / d.n * 100, d.h, d.n);
+      }
+      return out;
+    }
+    // Serie di un'area, dalla piu' ricca di prove; punti dal piu' vecchio al piu' recente
+    function progSeries(area) {
+      const map = new Map();
+      validSessions().filter(s => !s.isDemo).flatMap(progPoints).filter(p => p.area === area).forEach(p => {
+        if (!map.has(p.key)) map.set(p.key, { key: p.key, label: p.label, pts: [] });
+        map.get(p.key).pts.push(p);
+      });
+      return [...map.values()].map(x => ({ ...x, pts: x.pts.reverse().sort((a, b) => (a.s.timestamp || 0) - (b.s.timestamp || 0)) })).sort((a, b) => b.pts.length - a.pts.length);
+    }
+    // Nelle doppie pesa ogni freccia tirata, non ogni prova
+    function progMean(pts) {
+      const n = pts.reduce((a, p) => a + (p.n || 0), 0);
+      return n ? pts.reduce((a, p) => a + p.h, 0) / n * 100 : pts.reduce((a, p) => a + p.v, 0) / Math.max(1, pts.length);
+    }
+    // Confronto tra le prime e le ultime prove: "cambiato" solo se supera la normale oscillazione
+    function progCompare(pts) {
+      const k = Math.min(10, Math.floor(pts.length / 2)), a = pts.slice(0, k), b = pts.slice(-k), from = progMean(a), to = progMean(b);
+      const tot = (x, f) => x.reduce((t, p) => t + (p[f] || 0), 0);
+      let real;
+      if (pts[0] && pts[0].n) real = Math.abs(twoRatesZ(tot(b, 'h'), tot(b, 'n'), tot(a, 'h'), tot(a, 'n'))) >= 2;
+      else {
+        const vr = (x, m) => x.reduce((t, p) => t + (p.v - m) ** 2, 0) / Math.max(1, x.length - 1), se = Math.sqrt(vr(a, from) / k + vr(b, to) / k);
+        real = Math.abs(to - from) >= 1 && Math.abs(to - from) > [2.31, 2.23, 2.18, 2.14, 2.12, 2.1][k - 5] * se;
+      }
+      return { k, a, b, from, to, real, d: to - from };
+    }
+    function progDate(s) { return s.timestamp ? new Date(s.timestamp).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: '2-digit' }) : s.date || ''; }
+    function progPlot(pts, unit, mini) {
+      const W = 380, H = mini ? 74 : 230, L = mini ? 8 : 36, R = W - 12, T = 14, B = mini ? H - 10 : 198, n = pts.length, v = pts.map(p => p.v);
+      let lo = Math.min(...v), hi = Math.max(...v); const gap = Math.max(hi - lo, 4) * 0.12;
+      lo = Math.max(0, lo - gap); hi += gap;
+      const x = i => n === 1 ? (L + R) / 2 : L + 6 + i * (R - L - 12) / (n - 1), y = q => B - (q - lo) / (hi - lo) * (B - T), f = q => q.toFixed(1);
+      let g = '';
+      if (!mini) {
+        const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(q => q * mag).find(q => q >= raw);
+        for (let q = Math.ceil(lo / step) * step; q <= hi + 1e-9; q += step) g += `<line x1="${L}" x2="${R}" y1="${f(y(q))}" y2="${f(y(q))}" stroke="rgba(255,255,255,0.13)"/><text x="${L - 6}" y="${f(y(q) + 4)}" text-anchor="end">${parseFloat(q.toFixed(1))}</text>`;
+        g += `<text x="${L}" y="221">${progEsc(progDate(pts[0].s))}</text>${n > 1 ? `<text x="${R}" y="221" text-anchor="end">${progEsc(progDate(pts[n - 1].s))}</text>` : ''}`;
+      }
+      const w = n > 60 ? Math.max(10, Math.round(n / 20)) : 5, best = v.lastIndexOf(Math.max(...v));
+      g += pts.map((p, i) => `<circle cx="${f(x(i))}" cy="${f(y(p.v))}" r="${n > 60 ? 2.2 : 4}" fill="${mini && i === n - 1 ? '#fff' : '#94a3b8'}"/>`).join('');
+      if (n > w) g += `<polyline fill="none" stroke="#338ced" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((_, i) => i < w - 1 ? '' : `${f(x(i))},${f(y(progMean(pts.slice(i - w + 1, i + 1))))}`).join(' ').trim()}"/>`;
+      if (!mini) g += `<circle cx="${f(x(best))}" cy="${f(y(v[best]))}" r="8" fill="none" stroke="#338ced" stroke-width="2.4"/><line id="progCursor" x1="0" x2="0" y1="${T - 6}" y2="${B}" stroke="#fff" stroke-width="1" visibility="hidden"/>`;
+      return { svg: g, W, H, L, R, x, w, best };
+    }
+    function progBars(rows) {
+      const max = Math.max(1, ...rows.map(r => r[1]));
+      return rows.map(([l, p]) => `<div class="prog-bar"><span>${progEsc(l)}</span><div class="prog-track"><div style="width:${Math.round(p / max * 100)}%"></div></div><b>${Math.round(p)}%</b></div>`).join('');
+    }
+    // Il perche' del cambiamento: stessa misura nelle prime e nelle ultime prove
+    function progWhy(area, c) {
+      const labels = [`Prime ${c.k}`, `Ultime ${c.k}`], both = f => { const r = [f(c.a), f(c.b)]; return r.some(q => q === null) ? null : r; };
+      const block = (title, r) => r ? `<div class="prog-h">${title}</div>${progBars(labels.map((l, i) => [l, r[i]]))}` : '';
+      if (area === 'power') return block('Frecce nel triplo', both(x => x.every(p => typeof p.s.metrics.triplePct === 'number') ? x.reduce((t, p) => t + p.s.metrics.triplePct, 0) / x.length : null));
+      if (area === 'doppie') return '';
+      const visits = x => x.flatMap(p => p.s.metrics.matchDetail?.visits || []).filter(q => area === 'partita' || q.dartsBeforeLeg < 9);
+      const share = test => both(x => { const q = visits(x); return q.length ? q.filter(test).length / q.length * 100 : null; });
+      const head = area === 'first9' ? ' nei primi 3 giri' : '';
+      return block(`Giri da 100 o più${head}`, share(q => q.score >= 100)) + block(`Giri sotto 40${head}`, share(q => q.score < 40 && !q.checkout))
+        + (area === 'partita' ? block('Doppie prese', both(x => { const d = x.map(p => doublesOf(p.s)).filter(Boolean), t = d.reduce((a, q) => a + q.n, 0); return t ? d.reduce((a, q) => a + q.h, 0) / t * 100 : null; })) : '');
+    }
+    // Resa di ogni doppia, da esercizi e partite: solo doppie con almeno 15 frecce
+    function progDoubles() {
+      const t = {}, add = (d, h, n) => { const k = String(d).toUpperCase(); (t[k] = t[k] || { h: 0, n: 0 }).h += h; t[k].n += n; };
+      validSessions().filter(s => !s.isDemo).forEach(s => {
+        const m = s.metrics || {}, d = m.target && doublesOf(s);
+        if (d && d.n) add(m.target, d.h, d.n);
+        // Se in un giro sono state provate doppie diverse non si sa a quale assegnare gli errori: il giro non conta
+        if (s.mode === 'x01_bot') (m.matchDetail?.visits || []).forEach(v => { if (v.dblDarts && v.doubleTarget && !v.doubleSequence) add(v.doubleTarget, v.checkout ? 1 : 0, v.dblDarts); });
+      });
+      const rows = Object.entries(t).filter(([, q]) => q.n >= 15).sort((a, b) => b[1].h / b[1].n - a[1].h / a[1].n).slice(0, 8);
+      return rows.length ? `<div class="prog-h">Le tue doppie, in esercizio e in partita</div>${progBars(rows.map(([k, q]) => [`${k} (${q.n})`, q.h / q.n * 100]))}<div class="prog-unit">Tra parentesi le frecce tirate. Con meno di 60 il dato è provvisorio.</div>` : '';
+    }
+    window.openProgress = function(area, key) {
+      hideAllScreens();
+      document.getElementById('progressScreen').classList.remove('hidden');
+      document.getElementById('headerBadge').textContent = 'PROGRESSI';
+      if (area) { progArea = area; progKey[area] = key; }
+      renderProgress();
+      window.scrollTo(0, 0);
+    };
+    window.setProgArea = function(a) { progArea = a; renderProgress(); };
+    window.setProgKey = function(k) { progKey[progArea] = k; renderProgress(); };
+    window.toggleProgAll = function() { progAll = !progAll; renderProgress(); };
+    function renderProgress() {
+      document.getElementById('progAreas').innerHTML = Object.entries(PROG_AREAS).map(([k, l]) => `<button type="button" aria-pressed="${k === progArea}" onclick="setProgArea('${k}')">${l}</button>`).join('');
+      const el = document.getElementById('progBody'), list = progSeries(progArea), cur = list.find(x => x.key === progKey[progArea]) || list[0];
+      const what = { partita: 'una partita X01', first9: 'una partita X01', power: 'un esercizio di Power Scoring', doppie: 'un esercizio sulle doppie o una partita X01' }[progArea];
+      if (!cur) { el.innerHTML = `<div class="prog-empty">Qui vedrai i tuoi progressi.<br/>Per iniziare completa ${what}.</div>`; return; }
+      const total = cur.pts.length, pts = progAll ? cur.pts : cur.pts.slice(-20), n = pts.length, pct = progArea === 'doppie', dec = q => pct ? `${Math.round(q)}%` : q.toFixed(1);
+      const unit = { partita: 'Media ogni 3 frecce in partita', first9: 'Media ogni 3 frecce nelle prime 9 di ogni leg', power: 'Media ogni 3 frecce nell’esercizio', doppie: 'Doppie prese ogni 100 frecce' }[progArea];
+      const c = n >= 10 ? progCompare(pts) : null, word = progArea === 'partita' || progArea === 'first9' || cur.key.startsWith('x01') ? 'partite' : 'prove';
+      const verdict = !c ? `${n === 1 ? (word === 'partite' ? '1 partita' : '1 prova') : `${n} ${word}`}: il giudizio arriva a 10`
+        : !c.real ? '➡️ Sei stabile: la differenza può essere solo caso' : c.d > 0 ? '📈 Stai migliorando' : '📉 Sei in calo rispetto alle prime';
+      const plot = progPlot(pts, unit);
+      el.innerHTML = `<div class="prog-row"><select class="vs-select" aria-label="Esercizio" onchange="setProgKey(this.value)">${list.map(x => `<option value="${progEsc(x.key)}" ${x === cur ? 'selected' : ''}>${progEsc(x.label)} (${x.pts.length})</option>`).join('')}</select>
+          ${total > 20 ? `<button type="button" class="pill-btn" onclick="toggleProgAll()">${progAll ? 'Solo ultime 20' : `Tutte (${total})`}</button>` : ''}</div>
+        <div class="prog-verdict">${verdict}</div><div class="prog-unit">${unit}</div>
+        <svg id="progPlot" class="prog-plot" viewBox="0 0 ${plot.W} ${plot.H}" role="img" tabindex="0" aria-label="${progEsc(`${cur.label}, ${unit}. ${n} ${word}, prima ${dec(pts[0].v)}, ultima ${dec(pts[n - 1].v)}, record ${dec(pts[plot.best].v)}. Usa le frecce per leggere ogni valore.`)}">${plot.svg}</svg>
+        <div class="prog-legend"><span><i style="width:8px;height:8px;border-radius:50%;background:#94a3b8;"></i>Ogni ${word === 'partite' ? 'partita' : 'prova'}</span>${n > plot.w ? `<span><i style="width:18px;height:3px;background:#338ced;"></i>Tendenza (media di ${plot.w})</span>` : ''}<span><i style="width:11px;height:11px;border-radius:50%;border:2px solid #338ced;box-sizing:border-box;"></i>Migliore</span></div>
+        <div id="progPick" class="prog-pick" aria-live="polite"></div>
+        ${c ? `<div class="prog-tiles"><div><span>Prime ${c.k} ${word}</span><strong>${dec(c.from)}</strong></div><div><span>Ultime ${c.k} ${word}</span><strong>${dec(c.to)}</strong></div></div>${progWhy(progArea, c)}` : ''}
+        ${progArea === 'doppie' ? progDoubles() : ''}`;
+      const svg = document.getElementById('progPlot'), pick = document.getElementById('progPick'), cursor = document.getElementById('progCursor');
+      let at = plot.best;
+      const show = (i, mark) => {
+        at = Math.max(0, Math.min(n - 1, i)); const p = pts[at];
+        pick.textContent = `${at === plot.best ? '🏆 Migliore · ' : ''}${progDate(p.s)}: ${dec(p.v)}${p.n ? ` (${Math.round(p.h)} su ${Math.round(p.n)})` : ''}`;
+        cursor.setAttribute('x1', plot.x(at)); cursor.setAttribute('x2', plot.x(at)); cursor.setAttribute('visibility', mark ? 'visible' : 'hidden');
+      };
+      const near = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * plot.W; show(n === 1 ? 0 : Math.round((px - plot.x(0)) / (plot.x(1) - plot.x(0))), true); };
+      svg.onpointerdown = near; svg.onpointermove = near;
+      svg.onkeydown = e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); show(at + k, true); } };
+      show(at, false);
+    }
+    // Grafico piccolo a fine esercizio: le ultime 10 prove uguali a quella appena fatta
+    function renderSummaryProgress() {
+      const el = document.getElementById('sumProgress'), s = archiveSessions[0];
+      el.innerHTML = '';
+      if (gameInterrupted || !s) return;
+      const mine = progPoints(s)[0]; // in partita: la media
+      const serie = mine && progSeries(mine.area).find(x => x.key === mine.key);
+      if (!serie || serie.pts.length < 3) return;
+      const pts = serie.pts.slice(-10), pl = progPlot(pts, '', true);
+      el.innerHTML = `<button type="button" class="prog-mini" onclick="openProgress('${mine.area}', '${progEsc(mine.key)}')"><strong>🏅 Le tue ultime ${pts.length}: ${progEsc(serie.label)}</strong><svg class="prog-plot" viewBox="0 0 ${pl.W} ${pl.H}" aria-hidden="true">${pl.svg}</svg><span style="color:#93c5fd; font-weight:800;">Vedi i progressi ›</span></button>`;
     }
 
     // ===== LETTURA DEL RISULTATO A FINE ESERCIZIO =====
