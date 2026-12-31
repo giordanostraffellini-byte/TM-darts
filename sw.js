@@ -24,7 +24,8 @@ async function cacheFirst(req) {
   return res;
 }
 async function networkFirst(e, key) {
-  const net = fetch(e.request).then(res => { e.waitUntil(Promise.resolve(store(key, res))); return res; });
+  // 'no-cache': il browser chiede sempre al sito se c'e' una versione nuova, invece di riusare la sua copia recente
+  const net = fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { e.waitUntil(Promise.resolve(store(key, res))); return res; });
   net.catch(() => {});
   const saved = await caches.match(key);
   if (!saved) return net;

@@ -45,6 +45,10 @@
 - `tm_darts_backup`: `{ at, snooze }`, ultimo backup e rinvio del promemoria in millisecondi.
 - Bull Cigno (`bull_cigno`): `metrics.cignoGoal`, `darts`, `greens`, `reds`, `outs`, `resumes`. Il record confronta solo prove concluse con lo stesso `cignoGoal`.
 - `+ 10 - 1` (`piu_dieci_meno_uno`), dal 2027-01-01: ogni tentativo è una chiusura in 3 frecce. `metrics.ladderStart`, `ladderEnd`, `bestClosed`, `closedPct`, `closed`, `attempts`. Mai nella percentuale di doppie, nemmeno per le prove precedenti.
+- JDC (`jdc`), dal 2027-01-01 regole ufficiali: `metrics.jdcRules: 2`, `level`, `shanghai`. Le sessioni senza `jdcRules` non si confrontano con le nuove.
+- `double_split` (Doppia spezzata): `closed`, `rounds`, `first`, `inside`, `saved`, `singles`, `singlesOk`, `doubleHits`, `doubleAttempts`. `out201` (201 in 9 frecce): `legsWon`, `legsLost`, `visitAvg`, `bestClosed`.
+- `power_bottone_bull`: `pbbGoal`, `score`. `atc`: `variant`, `darts`. `checkout121`: `bestClosed`.
+- Fuori dal menu ma ancora leggibili in archivio: `checkout170`, `valutazione_scambio`. Non cancellarne i dati.
 
 ## Contratto vivo e verifica esterna
 - Ogni nuovo comando vocale o campo JSON aggiorna la relativa regola in questo file nello stesso commit.

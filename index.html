@@ -1649,7 +1649,7 @@
             <div role="button" tabindex="0" class="choice-btn" id="modePowerBottoneBull" onclick="selectMode('power_bottone_bull')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'power_bottone_bull')">i</span>
               <span>🐂 Power Bottone Bull</span>
-              <span class="choice-tag">12 frecce · Obiettivo 360 · Fuori settore = Double Bull per rientrare</span>
+              <span class="choice-tag">12 frecce sul 20 · Fuori settore = Double Bull per rientrare</span>
             </div>
           </div>
         </div>
@@ -1664,23 +1664,16 @@
             </div>
             <div role="button" tabindex="0" class="choice-btn" id="modeDoppiaRitmo" onclick="selectMode('doppia_ritmo')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'doppia_ritmo')">i</span>
-              <span>Doppia a ritmo</span>
-              <span class="choice-tag">Continuità di tiro</span>
+              <span>Doppia a ritmo o con pausa</span>
+              <span class="choice-tag">Stessa doppia, due modi di tirare</span>
             </div>
           </div>
           <div class="mode-grid-top">
-            <div role="button" tabindex="0" class="choice-btn" id="modeDoppiaPausa" onclick="selectMode('doppia_pausa')">
-              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'doppia_pausa')">i</span>
-              <span>Doppia con pausa</span>
-              <span class="choice-tag">Reset &amp; concentrazione</span>
-            </div>
             <div role="button" tabindex="0" class="choice-btn" id="modePiuDieciMenoUno" onclick="selectMode('piu_dieci_meno_uno')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'piu_dieci_meno_uno')">i</span>
               <span>+ 10 - 1</span>
               <span class="choice-tag">Chiudi il numero: +10 · Sbagli: −1</span>
             </div>
-          </div>
-          <div class="mode-grid-top" style="grid-template-columns: 1fr;">
             <div role="button" tabindex="0" class="choice-btn" id="modeBullCigno" onclick="selectMode('bull_cigno')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'bull_cigno')">i</span>
               <span>🦢 Bull Cigno</span>
@@ -1735,7 +1728,7 @@
             <div role="button" tabindex="0" class="choice-btn" id="modeJdc" onclick="selectMode('jdc')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'jdc')">i</span>
               <span>JDC Challenge</span>
-              <span class="choice-tag">Shanghai + Doppie + Punti</span>
+              <span class="choice-tag">Prova di livello ufficiale</span>
             </div>
             <div role="button" tabindex="0" class="choice-btn" id="modeDarts100" onclick="selectMode('darts100')">
               <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'darts100')">i</span>
@@ -1761,10 +1754,17 @@
               <span>Shanghai 10–20</span>
               <span class="choice-tag">S+D+T = bonus +100</span>
             </div>
-            <div role="button" tabindex="0" class="choice-btn" id="modeCheckout170" onclick="selectMode('checkout170')">
-              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'checkout170')">i</span>
-              <span>Checkout 170</span>
-              <span class="choice-tag">Big Fish in 3 frecce</span>
+            <div role="button" tabindex="0" class="choice-btn" id="modeOut201" onclick="selectMode('out201')">
+              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'out201')">i</span>
+              <span>201 in 9 frecce</span>
+              <span class="choice-tag">Chiudi il leg in 3 giri</span>
+            </div>
+          </div>
+          <div class="mode-grid-top" style="grid-template-columns: 1fr;">
+            <div role="button" tabindex="0" class="choice-btn" id="modeDoubleSplit" onclick="selectMode('double_split')">
+              <span class="choice-info-icon" title="Guida esercizio" onclick="openExerciseGuideByMode(event, 'double_split')">i</span>
+              <span>Doppia spezzata</span>
+              <span class="choice-tag">Doppie dispari: recupera dopo il singolo</span>
             </div>
           </div>
         </div>
@@ -1850,7 +1850,7 @@
         <div style="font-size: 0.74rem; font-weight: 800; color: var(--green); margin-bottom: 4px;">STEP 1 · POWER SCORING</div>
         <div class="routine-inline-row" style="margin-bottom: 8px;">
           <select id="rtPowerMode" class="vs-select" onchange="updateRoutineStepOptions()">
-            <option value="valutazione_scambio">Valutazione dello Scambio (30 fr.)</option>
+            <option value="scambio_guidato">Scambio · Fase 2 (30 fr.)</option>
             <option value="power_bottone_bull">🐂 Power Bottone Bull (12 fr.)</option>
             <option value="fisso">Alto basso sul settore</option>
             <option value="scambio">Scambio obbligatorio</option>
@@ -1872,6 +1872,7 @@
             <option value="doubles420">420 Doubles Ladder</option>
             <option value="bull_cigno">🦢 Bull Cigno</option>
             <option value="bobs27">Bob's 27</option>
+            <option value="double_split">Doppia spezzata</option>
           </select>
           <select id="rtDoubleParam" class="vs-select"></select>
         </div>
@@ -1999,6 +2000,44 @@
           <input id="customVoleesInput" class="input-field" type="number" min="1" max="200" placeholder="Oppure inserisci giri personalizzati..." oninput="setCustomVolees(this.value)" style="margin-bottom: 0;" />
         </div>
 
+        <!-- Doppia: a ritmo o con pausa -->
+        <div id="doppiaStyleCard" class="card hidden" style="margin-bottom: 12px;">
+          <div class="label">Come tiri</div>
+          <div class="mode-grid-top">
+            <button type="button" class="cat-tab" id="styleRitmo" onclick="selectMode('doppia_ritmo')">🎵 A ritmo<br/><small>Tre frecce senza fermarti</small></button>
+            <button type="button" class="cat-tab" id="stylePausa" onclick="selectMode('doppia_pausa')">⏸️ Con pausa<br/><small>Respiro prima di ogni freccia</small></button>
+          </div>
+        </div>
+
+        <!-- Power Bottone Bull: obiettivo -->
+        <div id="pbbCard" class="card hidden" style="margin-bottom: 12px;">
+          <div class="label">Obiettivo in 12 frecce</div>
+          <div class="pill-row" id="pbbGoalRow">
+            <button type="button" class="pill-btn" onclick="selectPbbGoal(60)">60</button>
+            <button type="button" class="pill-btn active" onclick="selectPbbGoal(120)">120</button>
+            <button type="button" class="pill-btn" onclick="selectPbbGoal(180)">180</button>
+            <button type="button" class="pill-btn" onclick="selectPbbGoal(240)">240</button>
+            <button type="button" class="pill-btn" onclick="selectPbbGoal(360)">360</button>
+          </div>
+        </div>
+
+        <!-- Doppia spezzata e 201: lunghezza -->
+        <div id="splitCard" class="card hidden" style="margin-bottom: 12px;">
+          <div class="label">Tentativi da 3 frecce</div>
+          <div class="pill-row" id="splitRow">
+            <button type="button" class="pill-btn active" onclick="selectSplitRounds(10)">10</button>
+            <button type="button" class="pill-btn" onclick="selectSplitRounds(20)">20</button>
+          </div>
+        </div>
+        <div id="out201Card" class="card hidden" style="margin-bottom: 12px;">
+          <div class="label">Al meglio di</div>
+          <div class="pill-row" id="out201Row">
+            <button type="button" class="pill-btn active" onclick="selectOut201Legs(5)">5 leg</button>
+            <button type="button" class="pill-btn" onclick="selectOut201Legs(7)">7 leg</button>
+            <button type="button" class="pill-btn" onclick="selectOut201Legs(11)">11 leg</button>
+          </div>
+        </div>
+
         <!-- Bull Cigno: obiettivo punti -->
         <div id="cignoCard" class="card hidden" style="margin-bottom: 12px;">
           <div class="label">Obiettivo punti</div>
@@ -2078,7 +2117,7 @@
         <div id="catch40OptionsCard" class="card hidden" style="margin-bottom: 12px;">
           <div class="label">Catch 40 (Chiusure da 61 a 100 · Max 6 frecce per target)</div>
           <div style="font-size: 0.78rem; color: var(--muted);">
-            3 pt se chiudi in 2 frecce, 2 pt in 3 frecce, 1 pt in 4–6 frecce.
+            3 pt se chiudi in 2 frecce, 2 pt in 3 frecce, 1 pt in 4–6 frecce. Il 99 in 3 frecce vale 3 pt.
           </div>
         </div>
 
@@ -2102,7 +2141,6 @@
             </div>
           </div>
           <div id="labProgress" style="font-size:0.84rem; line-height:1.5;"></div>
-          <button type="button" class="pill-btn" id="labTileOld" style="width:100%; margin:10px 0;" onclick="selectMode('valutazione_scambio')">Strategie singole (versione precedente)</button>
           <div id="vsOldBox">
           <div class="label">Scegli la strategia:</div>
           <div class="pill-row" style="margin-bottom: 8px;">
@@ -2117,7 +2155,8 @@
         <!-- Opzioni Route Trainer -->
         <div id="routeOptionsCard" class="card hidden" style="margin-bottom: 12px;">
           <div class="label">Fascia chiusure (20 target casuali)</div>
-          <div class="pill-row" style="margin-bottom: 10px;">
+          <div id="routeBandRow" class="pill-row" style="margin-bottom: 10px;">
+            <button type="button" class="pill-btn hidden" id="routeOneDart">Doppie da D1 a D20 e Bull</button>
             <button type="button" class="pill-btn" onclick="selectRouteBand('41-60', this)">41–60</button>
             <button type="button" class="pill-btn" onclick="selectRouteBand('61-80', this)">61–80</button>
             <button type="button" class="pill-btn" onclick="selectRouteBand('81-100', this)">81–100</button>
@@ -2471,8 +2510,8 @@
 
       <!-- TASTIERINO 9: CATCH 40 -->
       <div id="padCatch40" class="pad-grid-4 hidden">
-        <button type="button" class="hit-btn btn-triplo" onclick="recordCatch40(2)">CHIUSA IN 2 FR. (+3 pt)</button>
-        <button type="button" class="hit-btn btn-sopra" onclick="recordCatch40(3)">CHIUSA IN 3 FR. (+2 pt)</button>
+        <button type="button" class="hit-btn btn-triplo" id="catch40Two" onclick="recordCatch40(2)">CHIUSA IN 2 FR. (+3 pt)</button>
+        <button type="button" class="hit-btn btn-sopra" id="catch40Three" onclick="recordCatch40(3)">CHIUSA IN 3 FR. (+2 pt)</button>
         <button type="button" class="hit-btn btn-sotto" onclick="recordCatch40(5)">CHIUSA IN 4-6 FR. (+1 pt)</button>
         <button type="button" class="hit-btn btn-fuori" onclick="recordCatch40(0)">NON CHIUSA (0 pt)</button>
       </div>
@@ -2490,19 +2529,32 @@
       </div>
 
       <!-- TASTIERINO 11: JDC CHALLENGE -->
-      <div id="padJdc" class="pad-grid-3 hidden">
-        <button type="button" class="hit-btn btn-sopra" onclick="recordJdcHit('S')">SINGOLO</button>
-        <button type="button" class="hit-btn btn-sotto" onclick="recordJdcHit('D')">DOPPIO</button>
-        <button type="button" class="hit-btn btn-triplo" onclick="recordJdcHit('T')">TRIPLO</button>
-        <button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordJdcHit('M')">MANCATO (0 pt)</button>
+      <div id="padJdc" class="hidden">
+        <div id="jdcNumberPad" class="pad-grid-3">
+          <button type="button" class="hit-btn btn-sopra" onclick="recordJdcHit('S')">SINGOLO</button>
+          <button type="button" class="hit-btn btn-sotto" onclick="recordJdcHit('D')">DOPPIO</button>
+          <button type="button" class="hit-btn btn-triplo" onclick="recordJdcHit('T')">TRIPLO</button>
+          <button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordJdcHit('M')">MANCATO (0 pt)</button>
+        </div>
+        <div id="jdcDoublePad" class="pad-grid-4 hidden">
+          <button type="button" class="hit-btn btn-triplo" onclick="recordJdcHit('D')"><b id="lblJdcHit"></b><span id="lblJdcPts"></span></button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordJdcHit('M')">MANCATO<span>0 punti</span></button>
+        </div>
       </div>
 
       <!-- TASTIERINO 12: 100 FRECCE -->
-      <div id="padDarts100" class="pad-grid-4 hidden">
-        <button type="button" class="hit-btn btn-sopra" onclick="recordDarts100(1)">SINGOLO (1 pt)</button>
-        <button type="button" class="hit-btn btn-sotto" onclick="recordDarts100(2)">DOPPIO (2 pt)</button>
-        <button type="button" class="hit-btn btn-triplo" onclick="recordDarts100(3)">TRIPLO (3 pt)</button>
-        <button type="button" class="hit-btn btn-fuori" onclick="recordDarts100(0)">FUORI (0 pt)</button>
+      <div id="padDarts100" class="hidden">
+        <div id="d100Number" class="pad-grid-4">
+          <button type="button" class="hit-btn btn-sopra" onclick="recordDarts100(1)">SINGOLO (1 pt)</button>
+          <button type="button" class="hit-btn btn-sotto" onclick="recordDarts100(2)">DOPPIO (2 pt)</button>
+          <button type="button" class="hit-btn btn-triplo" onclick="recordDarts100(3)">TRIPLO (3 pt)</button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordDarts100(0)">FUORI (0 pt)</button>
+        </div>
+        <div id="d100Bull" class="pad-grid-3 hidden">
+          <button type="button" class="hit-btn btn-triplo" onclick="recordDarts100(1)">VERDE<span>1 punto</span></button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordDarts100(2)">ROSSO<span>2 punti</span></button>
+          <button type="button" class="hit-btn btn-neutral" onclick="recordDarts100(0)">FUORI<span>0 punti</span></button>
+        </div>
       </div>
 
       <!-- TASTIERINO: 420 DOUBLES LADDER -->
@@ -2514,6 +2566,33 @@
       <!-- TASTIERINO: HALVE-IT (dinamico) -->
       <div id="padHalveIt" class="hidden">
         <div id="halveItButtons" class="pad-grid-4"></div>
+      </div>
+
+      <!-- TASTIERINO: DOPPIA SPEZZATA -->
+      <div id="padSplit" class="hidden">
+        <div id="splitDoublePad" class="pad-grid-4">
+          <button type="button" class="hit-btn btn-triplo" onclick="recordSplit('presa')">DOPPIA PRESA<span id="lblSplitPts"></span></button>
+          <button type="button" class="hit-btn btn-sotto" id="splitInsideBtn" onclick="recordSplit('dentro')">NEL SINGOLO<span id="lblSplitInside"></span></button>
+          <button type="button" class="hit-btn btn-neutral" onclick="recordSplit('fuori')">FUORI<span>Resti sulla doppia</span></button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordSplit('altro')">ALTRO NUMERO<span>Tentativo perso</span></button>
+        </div>
+        <div id="splitSinglePad" class="pad-grid-4 hidden">
+          <button type="button" class="hit-btn btn-triplo" onclick="recordSplit('giusto')">SINGOLO PRESO<span id="lblSplitNext"></span></button>
+          <button type="button" class="hit-btn btn-fuori" onclick="recordSplit('altro')">MANCATO<span>Tentativo perso</span></button>
+        </div>
+      </div>
+
+      <!-- TASTIERINO: 201 IN 9 FRECCE -->
+      <div id="padOut201" class="hidden">
+        <div class="ladder-hint"><span id="out201Route"></span><strong id="out201Typed" style="font-size:1.9rem;">0</strong></div>
+        <div class="keypad-grid">
+          <button type="button" class="key-btn" onclick="typeOut201(1)">1</button><button type="button" class="key-btn" onclick="typeOut201(2)">2</button><button type="button" class="key-btn" onclick="typeOut201(3)">3</button>
+          <button type="button" class="key-btn" onclick="typeOut201(4)">4</button><button type="button" class="key-btn" onclick="typeOut201(5)">5</button><button type="button" class="key-btn" onclick="typeOut201(6)">6</button>
+          <button type="button" class="key-btn" onclick="typeOut201(7)">7</button><button type="button" class="key-btn" onclick="typeOut201(8)">8</button><button type="button" class="key-btn" onclick="typeOut201(9)">9</button>
+          <button type="button" class="key-btn key-clear" onclick="typeOut201(null)">CANC</button><button type="button" class="key-btn" onclick="typeOut201(0)">0</button><button type="button" class="key-btn key-ok" onclick="submitOut201()">OK ✓</button>
+          <button type="button" class="key-btn" id="out201Close" style="grid-column: 1 / -1;" onclick="recordOut201(out201.rest)"></button>
+          <button type="button" class="key-btn key-bust" style="grid-column: 1 / -1;" onclick="recordOut201('bust')">SBALLATO</button>
+        </div>
       </div>
 
       <!-- TASTIERINO: SHANGHAI -->
@@ -2876,7 +2955,8 @@
     let pbbScore = 0;
     let pbbPhase = 'sector'; // 'sector' | 'bull'
     const PBB_TOTAL_DARTS = 12;
-    const PBB_TARGET = 360;
+    const PBB_GOALS = [60, 120, 180, 240, 360];
+    let pbbGoal = 120;
     let activeRoutine = null;
     let lastReportText = '';
 
@@ -2979,8 +3059,8 @@
       power_bottone_bull: {
         title: 'Power Bottone Bull',
         objective: 'Power scoring sul settore 20 sotto pressione: ogni errore ti blocca e devi rientrare centrando il Double Bull.',
-        execution: 'Hai 12 frecce e obiettivo 360 punti. Tira sul settore 20: Singolo +20 pt, Doppio +40 pt, Triplo +60 pt, con punteggio aggiornato a ogni freccia. Se fai Fuori settore, la schermata passa a Double Bull / Out: il Double Bull non dà punti ma sblocca il ritorno al 20, mentre ogni Out consuma una freccia e resti sul Double Bull finché non lo centri o finiscono le frecce. Ogni selezione conta come una freccia delle 12.',
-        stats: 'Restituisce punteggio finale su 360, obiettivo raggiunto o mancato, tripli, fuori settore, Double Bull di rientro e Out.'
+        execution: 'Hai 12 frecce e un obiettivo a scelta: 60, 120, 180, 240 o 360 punti. Tira sul settore 20: Singolo +20 pt, Doppio +40 pt, Triplo +60 pt, con punteggio aggiornato a ogni freccia. Se fai Fuori settore, la schermata passa a Double Bull / Out: il Double Bull non dà punti ma sblocca il ritorno al 20, mentre ogni Out consuma una freccia e resti sul Double Bull finché non lo centri o finiscono le frecce. Ogni selezione conta come una freccia delle 12.',
+        stats: 'Restituisce punteggio finale, obiettivo raggiunto o mancato, tripli, fuori settore, Double Bull di rientro e Out.'
       },
       atc: {
         title: 'Around the Clock',
@@ -2997,7 +3077,7 @@
       catch40: {
         title: 'Catch 40',
         objective: 'Allenare tutte le combinazioni di chiusura da 61 a 100 con un massimo di 6 frecce per target.',
-        execution: 'Affronti in sequenza i 40 checkout dal 61 al 100. Ottieni 3 punti se chiudi in 2 frecce, 2 punti se chiudi in 3 frecce, 1 punto se chiudi in 4–6 frecce e 0 punti se non chiudi.',
+        execution: 'Affronti in sequenza i 40 checkout dal 61 al 100. Ottieni 3 punti se chiudi in 2 frecce, 2 punti se chiudi in 3 frecce, 1 punto se chiudi in 4–6 frecce e 0 punti se non chiudi. Il 99 non si può chiudere in 2 frecce: in 3 vale 3 punti.',
         stats: 'Restituisce il Punteggio Catch totale (su 120 massimi) e il numero di chiusure completate su 40.'
       },
       checkout121: {
@@ -3008,15 +3088,15 @@
       },
       jdc: {
         title: 'JDC Challenge',
-        objective: 'Valutare il livello completo del giocatore unendo punteggio, Shanghai e giro delle doppie.',
-        execution: 'Diviso in 3 fasi: Shanghai dal 10 al 15 (3 frecce per numero con bonus +100 se fai S+D+T), giro delle doppie da D1 a D20 + Bull (1 freccia ciascuna) e Shanghai dal 15 al 20.',
-        stats: 'Restituisce il Punteggio totale JDC ufficiale da confrontare nel tempo.'
+        objective: 'Misurare il livello completo con la prova di valutazione della Junior Darts Corporation.',
+        execution: '57 frecce in tre parti. Parte 1: 3 frecce per ogni numero da 10 a 15, con +100 se nello stesso giro fai singolo, doppio e triplo. Parte 2: una sola freccia per ogni doppia da D1 a D20, 50 punti l’una, e una al Bull rosso, 100 punti. Parte 3: come la prima, da 15 a 20.',
+        stats: 'Punteggio ufficiale su un massimo di 3380, livello a colori (Bianco, Viola, Giallo, Verde, Blu, Rosso, Nero, Oro) e record. Nelle accademie il livello si calcola sulla media di più prove. Le prove fatte prima di questa versione usavano regole diverse e non entrano nel record.'
       },
       darts100: {
         title: '100 Frecce',
-        objective: 'Misurare la costanza pura e la resistenza tecnica su un singolo settore per 100 tiri consecutivi.',
-        execution: 'Scegli il settore (20, 19, 18 o Bull) e tira 100 frecce registrando Singolo (1 pt), Doppio (2 pt), Triplo (3 pt) o Fuori (0 pt).',
-        stats: 'Restituisce il Punteggio totale su 100 frecce e la media punti per freccia.'
+        objective: 'Misurare la costanza su un solo bersaglio per 100 frecce di fila.',
+        execution: 'Scegli 20, 19, 18 o Bull e tira 100 frecce. Sui numeri: singolo 1 punto, doppio 2, triplo 3, fuori 0. Sul Bull: verde 1 punto, rosso 2, fuori 0.',
+        stats: 'Punteggio totale, percentuale di frecce a bersaglio e record per ogni bersaglio.'
       },
       checkout170: {
         title: 'Checkout 170',
@@ -3047,6 +3127,30 @@
         objective: 'Imparare le route di chiusura a memoria e chiudere in una visita sotto pressione.',
         execution: '20 chiusure casuali nella fascia scelta, con 3, 2 o 1 freccia disponibile. Prima dichiara la route: se la sai a memoria tira senza aiuto (+1 pt), altrimenti mostra la route consigliata e poi tira. Chiusa = 3 pt, +1 pt bonus se ti avanza una freccia. Se non chiudi registra il tipo di errore: doppia mancata, treble/setup mancato o bust.',
         stats: 'Restituisce punti, % chiusure, % route conosciute senza aiuto, errori per tipo e doppie finali affrontate.'
+      },
+      double_split: {
+        title: 'Doppia spezzata',
+        objective: 'Imparare a recuperare quando la freccia sulla doppia finisce nel singolo.',
+        execution: 'Ogni tentativo parte da una doppia dispari sorteggiata e hai 3 frecce. Se la freccia finisce nel singolo di quel numero, l’app ti dice quale singolo tirare per tornare su una doppia comoda. Esempio: D7, finisci nel 7, tiri il singolo 3 e poi D2. Fuori dal bersaglio resti sulla stessa doppia. Se colpisci un altro numero il tentativo è perso.',
+        stats: '3 punti se chiudi alla prima freccia, 2 alla seconda, 1 alla terza. In più: quante volte recuperi dopo il singolo e quanti singoli di sistemazione centri.'
+      },
+      out201: {
+        title: '201 in 9 frecce',
+        objective: 'Allenare la parte finale del leg sapendo di avere solo tre giri.',
+        execution: 'Il primo leg parte da 201 e hai 9 frecce per chiudere in doppia. Se chiudi vinci il leg, altrimenti lo vince l’avversario invisibile. Ogni leg parte da un punto in più: 202, 203 e così via. Segna il totale di ogni giro. Se sballi, il giro vale 0. Vince chi arriva per primo alla metà più uno dei leg.',
+        stats: 'Leg vinti e persi, media ogni 3 frecce, chiusura più alta e leg persi quando eri già in zona doppia.'
+      },
+      cricket_bot: {
+        title: 'Cricket',
+        objective: 'Chiudere 20, 19, 18, 17, 16, 15 e Bull prima dell’avversario, con almeno gli stessi punti.',
+        execution: 'Per chiudere un numero servono 3 segni: singolo 1, doppio 2, triplo 3. Il Bull verde vale 1 segno, il rosso 2. Quando un numero è chiuso da te e ancora aperto per l’avversario, ogni altro segno ti dà punti. Scegli il numero in alto e segna una freccia alla volta.',
+        stats: 'Segni per giro (MPR), frecce e tripli utili, giro migliore, giri a vuoto e a quale giro hai chiuso ogni numero.'
+      },
+      quiz_setup: {
+        title: 'Quiz Setup',
+        objective: 'Imparare quale bersaglio scegliere per lasciarti una chiusura possibile nel giro dopo.',
+        execution: '10 manche. L’app ti dà il tuo punteggio, quello dell’avversario e le frecce in mano: scegli il bersaglio giusto secondo le tabelle di Andrea Micheletti. Poi la manche continua fino alla chiusura: tiri e dichiari cosa hai colpito.',
+        stats: 'Risposte giuste su 10, manche vinte e punti. Ogni risposta giusta vale 5 punti, 7 se l’avversario è già in zona chiusura. Una manche vinta vale 10 punti, più 1 per ogni freccia avanzata.'
       },
       x01_bot: {
         title: 'Partita X01 Vs Bot',
@@ -3237,7 +3341,7 @@
         document.getElementById('customGroupChiusure').classList.add('hidden');
         document.getElementById('modeValutazioneScambio')?.classList.remove('active');
       } else if (cat === 'mdt') {
-        if (!['atc', 'bobs27', 'catch40', 'checkout121', 'jdc', 'darts100', 'checkout170', 'doubles420', 'halve_it', 'shanghai'].includes(selectedMode)) {
+        if (!['atc', 'bobs27', 'catch40', 'checkout121', 'jdc', 'darts100', 'out201', 'double_split', 'doubles420', 'halve_it', 'shanghai'].includes(selectedMode)) {
           selectMode('atc');
         } else {
           selectMode(selectedMode);
@@ -3301,7 +3405,7 @@
         punti1000: 'mode1000Punti',
         doppia: 'modeDoppia',
         doppia_ritmo: 'modeDoppiaRitmo',
-        doppia_pausa: 'modeDoppiaPausa',
+        doppia_pausa: 'modeDoppiaRitmo',
         piu_dieci_meno_uno: 'modePiuDieciMenoUno',
         bull_cigno: 'modeBullCigno',
         power_bottone_bull: 'modePowerBottoneBull',
@@ -3311,7 +3415,8 @@
         checkout121: 'modeCheckout121',
         jdc: 'modeJdc',
         darts100: 'modeDarts100',
-        checkout170: 'modeCheckout170',
+        out201: 'modeOut201',
+        double_split: 'modeDoubleSplit',
         doubles420: 'modeDoubles420',
         halve_it: 'modeHalveIt',
         shanghai: 'modeShanghai',
@@ -3354,14 +3459,81 @@
       document.getElementById('labTile3').classList.toggle('active', inPhase3);
       document.getElementById('labKindRule').classList.toggle('active', mode === 'prova_regola');
       document.getElementById('labKindFree').classList.toggle('active', mode === 'gioco_libero');
-      document.getElementById('labTileOld').classList.toggle('active', mode === 'valutazione_scambio');
       if (isLab && mode !== 'prova_partenza') { if (!labFirstChosen) labFirst = labBestStart().start; labMarkStart(); }
       document.getElementById('labProgress').innerHTML = isLab ? labResultsHtml(mode) : '';
       if (mode === 'valutazione_scambio') renderVsStrategyProgress();
 
 
       document.getElementById('cignoCard').classList.toggle('hidden', mode !== 'bull_cigno');
+      document.getElementById('doppiaStyleCard').classList.toggle('hidden', !['doppia_ritmo', 'doppia_pausa'].includes(mode));
+      document.getElementById('styleRitmo').classList.toggle('active', mode === 'doppia_ritmo');
+      document.getElementById('stylePausa').classList.toggle('active', mode === 'doppia_pausa');
+      document.getElementById('pbbCard').classList.toggle('hidden', mode !== 'power_bottone_bull');
+      document.getElementById('splitCard').classList.toggle('hidden', mode !== 'double_split');
+      document.getElementById('out201Card').classList.toggle('hidden', mode !== 'out201');
+      if (mode === 'route_trainer') renderRouteBands();
       if (mode === 'bull_cigno') selectCignoGoal(bullCignoGoal);
+    };
+
+    window.selectPbbGoal = function(goal) { pbbGoal = goal; pickPill('pbbGoalRow', goal); };
+    window.selectSplitRounds = function(n) { splitRounds = n; pickPill('splitRow', n); };
+    window.selectOut201Legs = function(n) { out201BestOf = n; pickPill('out201Row', n); };
+    function pickPill(row, value) { document.querySelectorAll(`#${row} .pill-btn`).forEach(b => b.classList.toggle('active', parseInt(b.textContent, 10) === value)); }
+
+    // ===== DOPPIA SPEZZATA =====
+    // Tentativi da 3 frecce su doppie dispari. Nel singolo: si tira il singolo che lascia 2, 4, 8 o 16.
+    let splitRounds = 10, splitList = [], split = null;
+    function splitStart() {
+      const odd = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19], mix = () => [...odd].sort(() => Math.random() - 0.5);
+      splitList = splitRounds > 10 ? [...mix(), ...mix()] : mix();
+      split = { round: 0, rest: splitList[0] * 2, dart: 1 };
+    }
+    function splitSingle(rest) { let keep = 2; while (keep * 2 < rest) keep *= 2; return rest - keep; }
+    window.recordSplit = function(outcome) {
+      if (selectedMode !== 'double_split' || !split) return;
+      const snapshot = { ...split }, onDouble = split.rest % 2 === 0;
+      if (onDouble ? outcome === 'giusto' : !['giusto', 'altro'].includes(outcome)) return;
+      const target = onDouble ? `D${split.rest / 2}` : `S${splitSingle(split.rest)}`;
+      let pts = 0, over = false;
+      if (outcome === 'presa') { pts = 4 - split.dart; over = true; }
+      else if (outcome === 'altro') over = true;
+      else if (outcome === 'dentro') { split.rest /= 2; if (split.rest === 1) over = true; } // resta 1: non si chiude piu'
+      else if (outcome === 'giusto') split.rest -= splitSingle(split.rest);
+      if (split.dart >= 3) over = true;
+      throwsLog.push({ target, outcome, pts, dartNumber: split.dart, over, snapshot });
+      if (over) {
+        split = { round: split.round + 1, rest: (splitList[split.round + 1] || 0) * 2, dart: 1 };
+        if (split.round >= splitRounds) { finishGame(); return; }
+      } else split.dart++;
+      updateGameUI();
+    };
+    function splitStats(log) {
+      const rounds = []; log.forEach(t => { if (t.dartNumber === 1) rounds.push([]); rounds[rounds.length - 1].push(t); });
+      const c = f => rounds.filter(f).length, has = (r, o) => r.some(t => t.outcome === o), dbl = log.filter(t => t.target[0] === 'D'), sing = log.filter(t => t.target[0] === 'S');
+      return { rounds: rounds.length, closed: c(r => has(r, 'presa')), first: c(r => r[0].outcome === 'presa'), inside: c(r => has(r, 'dentro')), saved: c(r => has(r, 'dentro') && has(r, 'presa')),
+        singles: sing.length, singlesOk: sing.filter(t => t.outcome === 'giusto').length, doubleHits: dbl.filter(t => t.outcome === 'presa').length, doubleAttempts: dbl.length, score: log.reduce((a, t) => a + t.pts, 0) };
+    }
+
+    // ===== 201 IN 9 FRECCE =====
+    let out201BestOf = 5, out201 = null, out201Typed = '';
+    window.typeOut201 = function(d) {
+      out201Typed = d === null ? '' : (out201Typed + d).replace(/^0+(?=\d)/, '').slice(0, 3);
+      document.getElementById('out201Typed').textContent = out201Typed || '0';
+    };
+    window.submitOut201 = function() { recordOut201(parseInt(out201Typed || '0', 10)); };
+    window.recordOut201 = function(score) {
+      if (selectedMode !== 'out201' || !out201) return;
+      const impossible = score !== 'bust' && (score > 180 || [163, 166, 169, 172, 173, 175, 176, 178, 179].includes(score) || (score === out201.rest && !getX01CheckoutHint(score)));
+      out201Typed = '';
+      if (impossible) { updateGameUI(); showX01Celebration(score === out201.rest ? `${score} non si chiude in 3 frecce` : `${score}: punteggio impossibile`, 1300); return; }
+      const snapshot = { ...out201 }, left = score === 'bust' ? -1 : out201.rest - score, bust = left < 0 || left === 1, rest = bust ? out201.rest : left;
+      const end = rest === 0 ? 'won' : out201.visit >= 3 ? 'lost' : '';
+      throwsLog.push({ target: out201.rest, outcome: bust ? 'sballato' : rest === 0 ? 'chiuso' : 'giro', pts: bust ? 0 : score, rest, end, snapshot });
+      if (end) {
+        out201 = { won: out201.won + (end === 'won'), lost: out201.lost + (end === 'lost'), start: out201.start + 1, rest: out201.start + 1, visit: 1 };
+        if (Math.max(out201.won, out201.lost) > out201BestOf / 2) { finishGame(); return; }
+      } else { out201.rest = rest; out201.visit++; }
+      updateGameUI();
     };
 
     // Prove concluse con lo stesso obiettivo: frecce usate, dalla piu' recente
@@ -3588,9 +3760,9 @@
       [1, 2, 3].forEach(i => document.getElementById(`presetBtn${i}`).classList.toggle('active', i === idx));
       if (idx === 1) {
         document.getElementById('routineNameInput').value = 'Routine Classica Ture';
-        document.getElementById('rtPowerMode').value = 'valutazione_scambio';
+        document.getElementById('rtPowerMode').value = 'fisso'; // stesse 30 frecce sul 20 del vecchio Martello 20
         updateRoutineStepOptions();
-        document.getElementById('rtPowerParam').value = 'martello20';
+        document.getElementById('rtPowerParam').value = '20_10';
         document.getElementById('rtDoubleMode').value = 'doppia';
         updateRoutineStepOptions();
         document.getElementById('rtMatchGame').value = 'x01';
@@ -3598,9 +3770,8 @@
         document.getElementById('rtMatchBot').value = '6';
       } else if (idx === 2) {
         document.getElementById('routineNameInput').value = 'Routine Strategie';
-        document.getElementById('rtPowerMode').value = 'valutazione_scambio';
+        document.getElementById('rtPowerMode').value = 'scambio_guidato';
         updateRoutineStepOptions();
-        document.getElementById('rtPowerParam').value = 'rotazione';
         document.getElementById('rtDoubleMode').value = 'route_trainer';
         updateRoutineStepOptions();
         document.getElementById('rtMatchGame').value = 'cricket';
@@ -3621,13 +3792,10 @@
       const pMode = document.getElementById('rtPowerMode')?.value;
       const pParam = document.getElementById('rtPowerParam');
       if (pParam) {
-        if (pMode === 'valutazione_scambio') {
-          pParam.innerHTML = `
-            <option value="martello20" selected>🔨 Martello 20</option>
-            <option value="scambia_non_triplo">🔄 Scambia se non triplo</option>
-            <option value="rotazione">🎡 Rotazione 20-19-18</option>`;
+        if (pMode === 'scambio_guidato') {
+          pParam.innerHTML = [20, 19, 18].map(n => `<option value="${n}">Parti dal ${n}</option>`).join('');
         } else if (pMode === 'power_bottone_bull') {
-          pParam.innerHTML = `<option value="std" selected>12 frecce · obiettivo 360</option>`;
+          pParam.innerHTML = PBB_GOALS.map(g => `<option value="${g}" ${g === 120 ? 'selected' : ''}>Obiettivo ${g}</option>`).join('');
         } else if (pMode === 'fisso') {
           pParam.innerHTML = `
             <option value="20_10">Settore 20 · 10 giri</option>
@@ -3705,8 +3873,10 @@
       const step = activeRoutine.steps[activeRoutine.stepIndex];
       selectedMode = step.mode;
       if (step.type === 'power') {
-        if (step.mode === 'valutazione_scambio') {
-          vsStrategy = step.param || 'martello20';
+        if (step.mode === 'scambio_guidato') {
+          labFirst = parseInt(step.param, 10) || 20;
+        } else if (step.mode === 'power_bottone_bull') {
+          pbbGoal = parseInt(step.param, 10) || 120;
         } else if (step.mode === 'fisso') {
           const [sec, vol] = step.param.split('_').map(Number);
           selectedSingleSector = sec || 20;
@@ -3849,7 +4019,7 @@
         doppia_pausa: `DOPPIA CON PAUSA (${selectedDouble})`,
         piu_dieci_meno_uno: '+ 10 - 1',
         bull_cigno: `BULL CIGNO (${bullCignoGoal} PT)`,
-        power_bottone_bull: '🐂 POWER BOTTONE BULL (12 FR. · OBIETTIVO 360)',
+        power_bottone_bull: `🐂 POWER BOTTONE (${pbbGoal})`,
         atc: `ATC (${atcVariant.toUpperCase()})`,
         bobs27: "BOB'S 27",
         catch40: 'CATCH 40',
@@ -3857,10 +4027,12 @@
         jdc: 'JDC CHALLENGE',
         darts100: `${darts100Total} FRECCE (${darts100Target})`,
         checkout170: 'CHECKOUT 170',
+        double_split: 'DOPPIA SPEZZATA',
+        out201: '201 IN 9 FRECCE',
         doubles420: '420 DOUBLES LADDER',
         halve_it: 'HALVE-IT PRO (9 ROUND)',
         shanghai: 'SHANGHAI 10–20',
-        route_trainer: `🧭 ROUTE TRAINER (${routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`,
+        route_trainer: `🧭 ROUTE TRAINER (${routeDartsAvail === 1 ? 'DOPPIE' : routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`,
         x01_bot: isHumanOpponent() ? `${x01StartScore} VS ${opponentDisplayName().toUpperCase()}` : (botLevel > 0 ? `${x01StartScore} VS BOT LIV.${botLevel}` : `${x01StartScore} SOLO`),
         cricket_bot: isHumanOpponent() ? `🏏 CRICKET VS ${opponentDisplayName().toUpperCase()}` : `🏏 CRICKET VS BOT LIV.${botLevel}`,
         quiz_setup: '🧩 QUIZ SETUP (10 MANCHE)'
@@ -3872,7 +4044,7 @@
       const allPads = [
         'padValutazioneScambio', 'padFisso', 'padScambio', 'pad1000Punti', 'padDoppiaPrimaFuori', 'padDoppia',
         'padPiuDieciMenoUno', 'padBullCigno', 'padPowerBottoneBull', 'padAtc', 'padBobs27', 'padCatch40', 'padCheckoutDrill',
-        'padJdc', 'padDarts100', 'padDoubles420', 'padHalveIt', 'padShanghai', 'padRouteTrainer', 'padX01Keypad', 'padQuizSetup', 'padLab'
+        'padJdc', 'padDarts100', 'padDoubles420', 'padHalveIt', 'padShanghai', 'padRouteTrainer', 'padX01Keypad', 'padQuizSetup', 'padLab', 'padSplit', 'padOut201'
       ];
       allPads.forEach(id => document.getElementById(id).classList.add('hidden'));
 
@@ -3913,6 +4085,8 @@
       else if (selectedMode === 'doubles420') document.getElementById('padDoubles420').classList.remove('hidden');
       else if (selectedMode === 'halve_it') document.getElementById('padHalveIt').classList.remove('hidden');
       else if (selectedMode === 'shanghai') document.getElementById('padShanghai').classList.remove('hidden');
+      else if (selectedMode === 'double_split') { document.getElementById('padSplit').classList.remove('hidden'); splitStart(); }
+      else if (selectedMode === 'out201') { document.getElementById('padOut201').classList.remove('hidden'); out201 = { won: 0, lost: 0, start: 201, rest: 201, visit: 1 }; out201Typed = ''; }
       else if (selectedMode === 'route_trainer') document.getElementById('padRouteTrainer').classList.remove('hidden');
       else if (selectedMode === 'quiz_setup') { document.getElementById('padQuizSetup').classList.remove('hidden'); quizStart(); }
       else if (selectedMode === 'x01_bot') {
@@ -4225,7 +4399,7 @@
     window.recordCatch40 = function(dartsUsed) {
       const target = 61 + catch40Index;
       let pts = 0;
-      if (dartsUsed === 2) pts = 3;
+      if (dartsUsed === 2 || (dartsUsed === 3 && target === 99)) pts = 3; // il 99 non si chiude in 2 frecce
       else if (dartsUsed === 3) pts = 2;
       else if (dartsUsed > 0) pts = 1;
       catch40Score += pts;
@@ -4310,44 +4484,48 @@
       routeDartsAvail = n;
       btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      renderRouteBands();
     };
+    const ROUTE_BANDS = { '41-60': [41, 60], '61-80': [61, 80], '81-100': [81, 100], '101-130': [101, 130], '131-170': [131, 170] };
+    const TWO_DART_BULL = { 101: 'T17 · Bull', 104: 'T18 · Bull', 107: 'T19 · Bull', 110: 'T20 · Bull' };
+    // Minimo di frecce per chiudere un numero
+    function minOutDarts(n) {
+      if (n === 50 || (n <= 40 && n % 2 === 0)) return 1;
+      return n === 99 || (n > 100 && !TWO_DART_BULL[n]) ? 3 : 2;
+    }
+    function routeFor(n) { return (routeDartsAvail === 2 && TWO_DART_BULL[n]) || getX01CheckoutHint(n); }
+    // Solo numeri che si possono chiudere con le frecce scelte. Con una freccia restano le doppie e il Bull.
     function routeCandidates(band) {
-      const ranges = { '41-60': [41, 60], '61-80': [61, 80], '81-100': [81, 100], '101-130': [101, 130], '131-170': [131, 170] };
-      const [lo, hi] = ranges[band];
-      const out = [];
-      for (let n = lo; n <= hi; n++) {
-        const route = getX01CheckoutHint(n);
-        if (!route) continue;
-        if (route.split('·').length <= routeDartsAvail) out.push(n);
-      }
+      if (routeDartsAvail === 1) return [...Array.from({ length: 20 }, (_, i) => 2 * i + 2), 50];
+      const [lo, hi] = ROUTE_BANDS[band], out = [];
+      for (let n = lo; n <= hi; n++) if (getX01CheckoutHint(n) && minOutDarts(n) <= routeDartsAvail) out.push(n);
       return out;
     }
+    function routeBandOk(band) { return band === 'mista' || routeCandidates(band).length >= 10; }
+    function renderRouteBands() {
+      if (!routeBandOk(routeBand)) routeBand = 'mista';
+      const one = routeDartsAvail === 1;
+      document.querySelectorAll('#routeBandRow .pill-btn').forEach(b => {
+        if (b.id === 'routeOneDart') { b.classList.toggle('hidden', !one); b.classList.toggle('active', one); return; }
+        const band = b.getAttribute('onclick').match(/'([^']+)'/)[1];
+        b.classList.toggle('hidden', one || !routeBandOk(band));
+        b.classList.toggle('active', !one && band === routeBand);
+      });
+    }
     function generateRouteTargets() {
-      const bands = ['41-60', '61-80', '81-100', '101-130', '131-170'];
-      const weights = [3, 3, 3, 2, 1];
-      const picked = [];
-      let guard = 0;
-      while (picked.length < 20 && guard++ < 500) {
-        let band = routeBand;
-        if (band === 'mista') {
-          let r = Math.random() * weights.reduce((a, b) => a + b, 0);
-          band = bands[0];
-          for (let i = 0; i < bands.length; i++) { r -= weights[i]; if (r <= 0) { band = bands[i]; break; } }
-        }
-        const pool = routeCandidates(band).filter(n => !picked.includes(n));
-        if (pool.length === 0) {
-          if (routeBand !== 'mista') break;
-          continue;
-        }
-        picked.push(pool[Math.floor(Math.random() * pool.length)]);
+      if (!routeBandOk(routeBand)) routeBand = 'mista';
+      const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      if (routeDartsAvail === 1 || routeBand !== 'mista') {
+        const pool = routeCandidates(routeBand), out = [];
+        while (out.length < 20) out.push(...shuffle([...pool]));
+        return out.slice(0, 20);
       }
-      if (picked.length < 20) {
-        const allPool = bands.flatMap(b => routeCandidates(b));
-        let g2 = 0;
-        while (picked.length < 20 && allPool.length > 0 && g2++ < 500) {
-          const cand = allPool[Math.floor(Math.random() * allPool.length)];
-          if (!picked.includes(cand) || allPool.length <= picked.length) picked.push(cand);
-        }
+      const bands = Object.keys(ROUTE_BANDS), weights = [3, 3, 3, 2, 1], pools = bands.map(b => shuffle(routeCandidates(b))), picked = [];
+      while (picked.length < 20) {
+        const live = weights.map((w, i) => pools[i].length ? w : 0);
+        let r = Math.random() * live.reduce((a, b) => a + b, 0), k = live.findIndex(w => w && (r -= w) <= 0);
+        if (k < 0) k = live.findIndex(w => w);
+        picked.push(pools[k].pop());
       }
       return picked;
     }
@@ -4364,7 +4542,7 @@
         pts = 3 + (dartsUsed < routeDartsAvail ? 1 : 0) + (routeKnown ? 1 : 0);
       }
       routeScore += pts;
-      throwsLog.push({ target, route: getX01CheckoutHint(target), known: routeKnown, result, dartsUsed: dartsUsed || null, pts, snapshot });
+      throwsLog.push({ target, route: routeFor(target), known: routeKnown, result, dartsUsed: dartsUsed || null, pts, snapshot });
       routeIndex++;
       routePhase = 'declare';
       routeKnown = false;
@@ -4391,27 +4569,24 @@
     };
 
     const JDC_SEQUENCE = ['10','11','12','13','14','15','D1','D2','D3','D4','D5','D6','D7','D8','D9','D10','D11','D12','D13','D14','D15','D16','D17','D18','D19','D20','BULL','15','16','17','18','19','20'];
+    // Regole ufficiali: 3 frecce sui numeri, 1 sola su ogni doppia e sul Bull. 57 frecce, massimo 3380 punti.
+    const JDC_DARTS = JDC_SEQUENCE.flatMap(t => /^\d+$/.test(t) ? [t, t, t] : [t]);
+    const JDC_LEVELS = [[1250, 'Oro'], [850, 'Nero'], [700, 'Rosso'], [600, 'Blu'], [450, 'Verde'], [300, 'Giallo'], [150, 'Viola'], [0, 'Bianco']];
     window.recordJdcHit = function(res) {
-      const cur = JDC_SEQUENCE[jdcIndex];
-      let pts = 0;
-      if (cur.startsWith('D')) {
-        if (res === 'D') pts = parseInt(cur.slice(1), 10) * 2;
-      } else if (cur === 'BULL') {
-        if (res === 'D') pts = 50;
-        else if (res === 'S') pts = 25;
-      } else {
-        const num = parseInt(cur, 10);
-        if (res === 'S') pts = num;
-        else if (res === 'D') pts = num * 2;
-        else if (res === 'T') pts = num * 3;
+      const cur = JDC_DARTS[throwsLog.length];
+      if (!cur) return;
+      let pts = 0, shanghai = false;
+      if (cur.startsWith('D')) pts = res === 'D' ? 50 : 0;
+      else if (cur === 'BULL') pts = res === 'D' ? 100 : 0;
+      else {
+        pts = parseInt(cur, 10) * ({ S: 1, D: 2, T: 3 }[res] || 0);
+        const n = throwsLog.length;
+        if (n % 3 === 2 && ['S', 'D', 'T'].every(x => [throwsLog[n - 2].res, throwsLog[n - 1].res, res].includes(x))) { shanghai = true; pts += 100; }
       }
       jdcScore += pts;
-      throwsLog.push({ target: cur, res, pts });
-      if (throwsLog.length % 3 === 0) jdcIndex++;
-      if (jdcIndex >= JDC_SEQUENCE.length) {
-        finishGame();
-        return;
-      }
+      throwsLog.push({ target: cur, res, pts, shanghai });
+      jdcIndex = throwsLog.length;
+      if (jdcIndex >= JDC_DARTS.length) { finishGame(); return; }
       updateGameUI();
     };
 
@@ -5424,7 +5599,7 @@
       if (LAB_MODES.includes(selectedMode)) { labNext = popped.plan; labView = throwsLog.length % 3 ? 'entry' : 'advice'; labLast = ''; } // stessa indicazione di prima
       if (selectedMode === 'bobs27') { bobs27Index--; bobs27Score -= popped.delta; }
       if (selectedMode === 'catch40') { catch40Index--; catch40Score -= popped.pts; }
-      if (selectedMode === 'jdc') { jdcScore -= popped.pts; jdcIndex = Math.floor(throwsLog.length / 3); }
+      if (selectedMode === 'jdc') { jdcScore -= popped.pts; jdcIndex = throwsLog.length; }
       if (selectedMode === 'checkout121' || selectedMode === 'checkout170') {
         checkoutAttemptsDone--; if (popped.success) checkoutHitsCount--;
         currentTarget = popped.target;
@@ -5451,6 +5626,8 @@
         routeIndex = popped.snapshot.index; routeScore = popped.snapshot.score;
         routePhase = popped.snapshot.phase; routeKnown = popped.snapshot.known;
       }
+      if (selectedMode === 'double_split' && popped.snapshot) split = { ...popped.snapshot };
+      if (selectedMode === 'out201' && popped.snapshot) { out201 = { ...popped.snapshot }; out201Typed = ''; }
       if (selectedMode === 'shanghai' && popped.snapshot) {
         shanghaiIndex = popped.snapshot.index; shanghaiScore = popped.snapshot.score;
         shanghaiDartInRound = popped.snapshot.dart; shanghaiRoundOutcomes = [...popped.snapshot.outcomes];
@@ -5497,9 +5674,9 @@
     // ESITO DI OGNI FRECCIA, FINE GIRO E TRE PALLINI
     // =========================================================================
     // Esercizi in cui si segna una freccia alla volta: qui compaiono i tre pallini
-    const DART_MODES = ['valutazione_scambio', 'fisso', 'scambio', 'punti1000', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'bull_cigno', 'power_bottone_bull', 'atc', 'jdc', 'darts100', 'doubles420', 'halve_it', 'shanghai'];
+    const DART_MODES = ['valutazione_scambio', 'fisso', 'scambio', 'punti1000', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'bull_cigno', 'power_bottone_bull', 'atc', 'jdc', 'darts100', 'doubles420', 'halve_it', 'shanghai', 'double_split'];
     // Esercizi in cui si segna un tentativo intero
-    const ATTEMPT_MODES = ['bobs27', 'catch40', 'checkout121', 'checkout170', 'route_trainer', 'piu_dieci_meno_uno'];
+    const ATTEMPT_MODES = ['bobs27', 'catch40', 'checkout121', 'checkout170', 'route_trainer', 'piu_dieci_meno_uno', 'out201'];
     let dartsShown = 0, dartMsgTimer = null, dartRoundHold = false;
     // [scritta grande, simbolo nel pallino, tono: good | ok | bad]
     function dartInfo(t) {
@@ -5508,9 +5685,13 @@
       if (m === 'catch40') return t.pts ? [`CHIUSO! +${t.pts}`, '', 'good'] : ['NON CHIUSO', '', 'bad'];
       if (m === 'checkout121' || m === 'checkout170') return t.success ? ['🏆 CHIUSO!', '', 'good'] : ['NON CHIUSO', '', 'bad'];
       if (m === 'route_trainer') return t.result === 'closed' ? [`🏆 CHIUSO! +${t.pts}`, '', 'good'] : [t.result === 'bust' ? 'BUST' : 'NON CHIUSO', '', 'bad'];
+      if (m === 'double_split') return { presa: [`${t.target} PRESA! +${t.pts}`, '✓', 'good'], dentro: ['NEL SINGOLO', '↓', 'ok'], giusto: ['SINGOLO PRESO', '✓', 'good'], fuori: ['FUORI', '✕', 'bad'], altro: ['ALTRO NUMERO', '✕', 'bad'] }[o];
+      if (m === 'out201') return t.end === 'won' ? [`🏆 LEG VINTO! ${t.target}`, '', 'good'] : t.end === 'lost' ? [`LEG PERSO · restavi a ${t.rest}`, '', 'bad'] : o === 'sballato' ? ['SBALLATO', '', 'bad'] : [`${t.pts} · resti a ${t.rest}`, '', 'ok'];
       if (m === 'doubles420') return t.hit ? ['DOPPIA PRESA!', '✓', 'good'] : ['MANCATA', '✕', 'bad'];
       if (m === 'halve_it') return t.pts ? [`+${t.pts}`, t.pts, 'good'] : ['MANCATO', '✕', 'bad'];
+      if (m === 'darts100' && t.target === 'BULL') return [['FUORI', '✕', 'bad'], ['VERDE', '1', 'ok'], ['ROSSO!', '2', 'good']][t.pts];
       if (m === 'darts100') return [['FUORI', '✕', 'bad'], ['SINGOLO', 'S', 'ok'], ['DOPPIO', 'D', 'good'], ['🎯 TRIPLO!', 'T', 'good']][t.pts];
+      if (m === 'jdc' && t.pts >= 50 && !/^\d+$/.test(t.target)) return [t.target === 'BULL' ? 'BULL! +100' : `${t.target} PRESA! +50`, '✓', 'good'];
       if (m === 'jdc' || m === 'shanghai') return !t.pts || o === 'M' ? ['MANCATO', '✕', 'bad'] : { S: ['SINGOLO', 'S', 'ok'], D: ['DOPPIO', 'D', 'good'], T: ['🎯 TRIPLO!', 'T', 'good'] }[o];
       if (m === 'doppia' && o === 'fuori') return ['FUORI', 'F', t.dartInVolee === 0 ? 'good' : 'bad'];
       if (m === 'piu_dieci_meno_uno') return o === 'closed' ? [`🏆 ${t.target} CHIUSO!`, '', 'good'] : ['NON CHIUSO', '', 'bad'];
@@ -5530,13 +5711,15 @@
       const n = throwsLog.length, last = throwsLog[n - 1];
       if (!n) return { darts: [], over: false };
       if (selectedMode === 'doubles420') return { darts: throwsLog.slice(n - last.dartNumber), over: last.hit || last.dartNumber >= 3 };
+      if (selectedMode === 'double_split') return { darts: throwsLog.slice(n - last.dartNumber), over: last.over };
       return { darts: throwsLog.slice(n - (n % 3 || 3)), over: n % 3 === 0 };
     }
     function roundText(darts) {
       const m = selectedMode, last = darts[darts.length - 1], sum = darts.reduce((a, t) => a + (t.pts || 0), 0), hits = darts.filter(t => t.outcome === 'hit').length;
+      if (m === 'double_split') return last.outcome === 'presa' ? 'Tentativo riuscito' : last.outcome === 'dentro' && last.target === 'D1' ? 'Resta 1: tentativo perso' : 'Tentativo perso';
       if (m === 'doubles420') return last.hit ? '' : 'Tre frecce finite, doppia persa';
       const tail = m === 'halve_it' ? (last.halved ? `a vuoto, punteggio dimezzato: ${halveScore}` : `${last.roundPts} punti`)
-        : m === 'shanghai' && last.shanghai ? '🏆 SHANGHAI! +100'
+        : (m === 'shanghai' || m === 'jdc') && last.shanghai ? '🏆 SHANGHAI! +100'
         : m === 'doppia_ritmo' || m === 'doppia_pausa' ? `${hits} su 3`
         : m === 'atc' ? `${hits} su 3`
         : m === 'bull_cigno' ? `sei a ${bullCignoScore} su ${bullCignoGoal}`
@@ -5687,8 +5870,8 @@
         document.getElementById('lblStat2').textContent = 'Punteggio';
         document.getElementById('lblStat3').textContent = 'Obiettivo';
         document.getElementById('statVolee').textContent = `${PBB_TOTAL_DARTS - dartsThrown} / ${PBB_TOTAL_DARTS}`;
-        document.getElementById('statPoints').textContent = `${pbbScore} / ${PBB_TARGET}`;
-        document.getElementById('statAvg').textContent = pbbScore >= PBB_TARGET ? '🏆 360!' : `-${PBB_TARGET - pbbScore}`;
+        document.getElementById('statPoints').textContent = `${pbbScore} / ${pbbGoal}`;
+        document.getElementById('statAvg').textContent = pbbScore >= pbbGoal ? '🏆 Fatto!' : `-${pbbGoal - pbbScore}`;
       } else if (selectedMode === 'atc') {
         document.getElementById('lblStat1').textContent = 'Frecce Tirate';
         document.getElementById('lblStat2').textContent = 'Colpiti';
@@ -5718,12 +5901,12 @@
         document.getElementById('statPoints').textContent = checkoutHitsCount;
         document.getElementById('statAvg').textContent = checkoutAttemptsDone > 0 ? `${Math.round((checkoutHitsCount / checkoutAttemptsDone) * 100)}%` : '0%';
       } else if (selectedMode === 'jdc') {
-        document.getElementById('lblStat1').textContent = 'Step JDC';
+        document.getElementById('lblStat1').textContent = 'Freccia';
         document.getElementById('lblStat2').textContent = 'Punti JDC';
-        document.getElementById('lblStat3').textContent = 'Frecce';
-        document.getElementById('statVolee').textContent = `${jdcIndex + 1} / ${JDC_SEQUENCE.length}`;
+        document.getElementById('lblStat3').textContent = 'Shanghai';
+        document.getElementById('statVolee').textContent = `${Math.min(dartsThrown + 1, JDC_DARTS.length)} / ${JDC_DARTS.length}`;
         document.getElementById('statPoints').textContent = jdcScore;
-        document.getElementById('statAvg').textContent = dartsThrown;
+        document.getElementById('statAvg').textContent = throwsLog.filter(t => t.shanghai).length;
       } else if (selectedMode === 'darts100') {
         document.getElementById('lblStat1').textContent = 'Freccia';
         document.getElementById('lblStat2').textContent = 'Punti';
@@ -5747,6 +5930,21 @@
         document.getElementById('statVolee').textContent = `${Math.min(halveIndex + 1, 9)} / 9`;
         document.getElementById('statPoints').textContent = halveScore;
         document.getElementById('statAvg').textContent = halveRoundPts;
+      } else if (selectedMode === 'double_split') {
+        const st = splitStats(throwsLog);
+        document.getElementById('lblStat1').textContent = 'Tentativo';
+        document.getElementById('lblStat2').textContent = 'Punti';
+        document.getElementById('lblStat3').textContent = 'Chiusi';
+        document.getElementById('statVolee').textContent = `${split.round + 1} / ${splitRounds}`;
+        document.getElementById('statPoints').textContent = st.score;
+        document.getElementById('statAvg').textContent = st.closed;
+      } else if (selectedMode === 'out201') {
+        document.getElementById('lblStat1').textContent = 'Giro';
+        document.getElementById('lblStat2').textContent = 'Tu';
+        document.getElementById('lblStat3').textContent = 'Avversario';
+        document.getElementById('statVolee').textContent = `${out201.visit} / 3`;
+        document.getElementById('statPoints').textContent = out201.won;
+        document.getElementById('statAvg').textContent = out201.lost;
       } else if (selectedMode === 'shanghai') {
         const inSector = throwsLog.filter(t => t.outcome !== 'M').length;
         document.getElementById('lblStat1').textContent = 'Numero';
@@ -5890,7 +6088,7 @@
         const hintEl = document.getElementById('dpfStepHint');
         if (hintEl) hintEl.textContent = stepLabels[dartStep - 1];
       } else if (['doppia_ritmo', 'doppia_pausa'].includes(selectedMode)) {
-        document.getElementById('targetSubtitle').textContent = 'BERSAGLIO CHIUSURA';
+        document.getElementById('targetSubtitle').textContent = selectedMode === 'doppia_ritmo' ? 'A ritmo · tre frecce senza fermarti' : 'Con pausa · respira prima di tirare';
         document.getElementById('targetDisplay').textContent = selectedDouble;
       } else if (selectedMode === 'piu_dieci_meno_uno') {
         document.getElementById('targetSubtitle').textContent = 'Chiudi in 3 frecce';
@@ -5931,16 +6129,25 @@
       } else if (selectedMode === 'catch40') {
         document.getElementById('targetSubtitle').textContent = 'CATCH 40 — CHECKOUT';
         document.getElementById('targetDisplay').textContent = 61 + catch40Index;
+        document.getElementById('catch40Two').classList.toggle('hidden', catch40Index === 38);
+        document.getElementById('catch40Three').textContent = `CHIUSA IN 3 FR. (+${catch40Index === 38 ? 3 : 2} pt)`;
       } else if (selectedMode === 'checkout121' || selectedMode === 'checkout170') {
         const st = selectedMode === 'checkout170' ? 170 : 121;
         document.getElementById('targetSubtitle').textContent = 'CHECKOUT TARGET';
         document.getElementById('targetDisplay').textContent = checkoutAttemptsDone === 0 ? st : currentTarget;
       } else if (selectedMode === 'jdc') {
-        document.getElementById('targetSubtitle').textContent = 'JDC TARGET';
-        document.getElementById('targetDisplay').textContent = JDC_SEQUENCE[jdcIndex] || '20';
+        const cur = JDC_DARTS[throwsLog.length] || '20', single = /^\d+$/.test(cur);
+        document.getElementById('targetSubtitle').textContent = single ? `JDC · Parte ${throwsLog.length < 18 ? 1 : 3} · 3 frecce, S+D+T = +100` : 'JDC · Parte 2 · una sola freccia';
+        document.getElementById('targetDisplay').textContent = cur;
+        document.getElementById('jdcNumberPad').classList.toggle('hidden', !single);
+        document.getElementById('jdcDoublePad').classList.toggle('hidden', single);
+        document.getElementById('lblJdcHit').textContent = cur === 'BULL' ? 'BULL ROSSO' : 'DOPPIA PRESA';
+        document.getElementById('lblJdcPts').textContent = cur === 'BULL' ? '+100 punti' : '+50 punti';
       } else if (selectedMode === 'darts100') {
         document.getElementById('targetSubtitle').textContent = '100 FRECCE — SETTORE';
         document.getElementById('targetDisplay').textContent = darts100Target;
+        document.getElementById('d100Number').classList.toggle('hidden', darts100Target === 'BULL');
+        document.getElementById('d100Bull').classList.toggle('hidden', darts100Target !== 'BULL');
       } else if (selectedMode === 'doubles420') {
         const t420 = D420_TARGETS[d420Index] || 25;
         document.getElementById('targetSubtitle').textContent = `420 — DOPPIA · FRECCIA ${d420DartInTarget + 1} DI 3`;
@@ -5966,14 +6173,32 @@
           const letter = round.type === 'any_double' ? 'D' : 'T';
           btnWrap.innerHTML = Array.from({ length: 20 }, (_, i) => i + 1).map(n =>
             `<button type="button" class="hit-btn btn-sotto" style="padding:10px 4px;" onclick="recordHalveIt(${n * mult})">${letter}${n}<span>+${n * mult}</span></button>`
-          ).join('') + `<button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordHalveIt(0)">MANCATO (0)</button>`;
+          ).join('') + (mult === 2 ? '<button type="button" class="hit-btn btn-triplo" style="grid-column: 1 / -1;" onclick="recordHalveIt(50)">BULL ROSSO<span>+50</span></button>' : '') + `<button type="button" class="hit-btn btn-fuori" style="grid-column: 1 / -1;" onclick="recordHalveIt(0)">MANCATO (0)</button>`;
         }
+      } else if (selectedMode === 'double_split') {
+        const dbl = split.rest % 2 === 0, single = splitSingle(split.rest);
+        document.getElementById('targetSubtitle').textContent = dbl ? `Freccia ${split.dart} di 3 · restano ${split.rest}` : `Freccia ${split.dart} di 3 · restano ${split.rest}: sistema con il singolo`;
+        document.getElementById('targetDisplay').textContent = dbl ? `D${split.rest / 2}` : `S${single}`;
+        document.getElementById('splitDoublePad').classList.toggle('hidden', !dbl);
+        document.getElementById('splitSinglePad').classList.toggle('hidden', dbl);
+        const inside = split.rest / 2, points = 4 - split.dart;
+        document.getElementById('lblSplitPts').textContent = `+${points} ${points === 1 ? 'punto' : 'punti'}`;
+        document.getElementById('lblSplitInside').textContent = split.dart === 3 ? 'Frecce finite' : inside === 1 ? 'Resta 1: tentativo perso' : inside % 2 ? `Resta ${inside}: poi S${splitSingle(inside)}` : `Resta ${inside}: poi D${inside / 2}`;
+        document.getElementById('lblSplitNext').textContent = split.dart === 3 ? 'Frecce finite' : `Poi D${(split.rest - single) / 2}`;
+      } else if (selectedMode === 'out201') {
+        const hint = getX01CheckoutHint(out201.rest);
+        document.getElementById('targetSubtitle').textContent = `Leg ${out201.won + out201.lost + 1} da ${out201.start} · ${out201.visit === 3 ? 'ultimo giro' : `ancora ${(4 - out201.visit) * 3} frecce`}`;
+        document.getElementById('targetDisplay').textContent = out201.rest;
+        document.getElementById('out201Route').textContent = hint ? `🧭 ${hint}` : 'Punti del giro';
+        document.getElementById('out201Typed').textContent = out201Typed || '0';
+        const close = document.getElementById('out201Close');
+        close.classList.toggle('hidden', !hint); close.textContent = `CHIUSO ${out201.rest} ✓`;
       } else if (selectedMode === 'shanghai') {
         document.getElementById('targetSubtitle').textContent = `SHANGHAI — NUMERO · FRECCIA ${shanghaiDartInRound + 1} DI 3${shanghaiRoundOutcomes.length ? ' · ' + shanghaiRoundOutcomes.join(' ') : ''}`;
         document.getElementById('targetDisplay').textContent = Math.min(10 + shanghaiIndex, 20);
       } else if (selectedMode === 'route_trainer') {
         const target = routeTargets[routeIndex];
-        const route = target ? getX01CheckoutHint(target) : '';
+        const route = target ? routeFor(target) : '';
         document.getElementById('targetSubtitle').textContent = routePhase === 'declare'
           ? `🧭 ROUTE TRAINER — DICHIARA LA ROUTE · ${routeDartsAvail} FRECCE`
           : `ROUTE: ${route}${routeKnown ? ' · dichiarata senza aiuto (+1)' : ''}`;
@@ -5985,7 +6210,7 @@
             <button type="button" class="hit-btn btn-sotto" onclick="routeDeclare(false)">MOSTRA LA ROUTE<span>Apprendimento</span></button>`;
         } else {
           let html = '';
-          const minDarts = route ? route.split('·').length : 1;
+          const minDarts = target ? minOutDarts(target) : 1;
           for (let d = minDarts; d <= routeDartsAvail; d++) {
             html += `<button type="button" class="hit-btn btn-triplo" onclick="recordRouteTrainer('closed', ${d})">CHIUSA IN ${d} ${d === 1 ? 'FRECCIA' : 'FRECCE'}</button>`;
           }
@@ -7656,22 +7881,22 @@
         const fuori = throwsLog.filter(t => t.outcome === 'fuori').length;
         const dbull = throwsLog.filter(t => t.outcome === 'double_bull').length;
         const out = throwsLog.filter(t => t.outcome === 'out').length;
-        const reached = pbbScore >= PBB_TARGET;
-        modeTitle = '🐂 POWER BOTTONE BULL (12 FR.)';
+        const reached = pbbScore >= pbbGoal;
+        modeTitle = `🐂 POWER BOTTONE BULL (OBIETTIVO ${pbbGoal})`;
         document.getElementById('sumLbl1').textContent = 'Punteggio Finale';
-        document.getElementById('sumLbl2').textContent = 'Obiettivo 360';
+        document.getElementById('sumLbl2').textContent = `Obiettivo ${pbbGoal}`;
         document.getElementById('sumLbl3').textContent = 'Tripli';
         sumPointsVal = pbbScore;
-        sumAvgVal = reached ? '🏆 RAGGIUNTO' : `-${PBB_TARGET - pbbScore}`;
+        sumAvgVal = reached ? '🏆 RAGGIUNTO' : `-${pbbGoal - pbbScore}`;
         sumTriplesVal = tripli;
-        structuredMetrics = { baseLabel: 'Power Bottone Bull', avg3: parseFloat((pbbScore / 4).toFixed(1)), triplePct: Math.round((tripli / PBB_TOTAL_DARTS) * 100) };
+        structuredMetrics = { baseLabel: 'Power Bottone Bull', pbbGoal, score: pbbScore, avg3: parseFloat((pbbScore / 4).toFixed(1)), triplePct: Math.round((tripli / PBB_TOTAL_DARTS) * 100) };
         segments = [
-          { label: `Punti su obiettivo (${pbbScore}/${PBB_TARGET})`, pct: Math.min(100, Math.round((pbbScore / PBB_TARGET) * 100)), color: reached ? 'var(--green)' : 'var(--amber)' },
+          { label: `Punti su obiettivo (${pbbScore}/${pbbGoal})`, pct: Math.min(100, Math.round((pbbScore / pbbGoal) * 100)), color: reached ? 'var(--green)' : 'var(--amber)' },
           { label: `Frecce sul 20 (${singoli + doppi + tripli}/${PBB_TOTAL_DARTS})`, pct: Math.round(((singoli + doppi + tripli) / PBB_TOTAL_DARTS) * 100), color: 'var(--blue)' }
         ];
-        adviceBox.innerHTML = `<strong>🐂 Power Bottone Bull:</strong> punteggio finale <strong>${pbbScore} pt</strong> su obiettivo 360 ${reached ? '🏆 <strong>obiettivo raggiunto!</strong>' : `(mancano ${PBB_TARGET - pbbScore} pt)`} · Tripli ${tripli} · Doppi ${doppi} · Singoli ${singoli} · Fuori settore ${fuori} · Double Bull di rientro ${dbull} · Out ${out}.`;
-        plainAdvice = `Power Bottone Bull: ${pbbScore}/360 pt (Tripli ${tripli}, Fuori ${fuori}, DBull ${dbull}, Out ${out})`;
-        summaryLine = `${pbbScore}/360 pt · Tripli ${tripli} · Fuori ${fuori} · DBull ${dbull}`;
+        adviceBox.innerHTML = `<strong>🐂 Power Bottone Bull:</strong> punteggio finale <strong>${pbbScore} pt</strong> su obiettivo ${pbbGoal} ${reached ? '🏆 <strong>obiettivo raggiunto!</strong>' : `(mancano ${pbbGoal - pbbScore} pt)`} · Tripli ${tripli} · Doppi ${doppi} · Singoli ${singoli} · Fuori settore ${fuori} · Double Bull di rientro ${dbull} · Out ${out}.`;
+        plainAdvice = `Power Bottone Bull: ${pbbScore}/${pbbGoal} pt (Tripli ${tripli}, Fuori ${fuori}, DBull ${dbull}, Out ${out})`;
+        summaryLine = `${pbbScore}/${pbbGoal} pt · Tripli ${tripli} · Fuori ${fuori} · DBull ${dbull}`;
       } else if (selectedMode === 'doubles420') {
         const hits420 = throwsLog.filter(t => t.hit);
         const firstDart = hits420.filter(t => t.dartNumber === 1).length;
@@ -7739,7 +7964,7 @@
           if (last) finalDoubles[last] = (finalDoubles[last] || 0) + 1;
         });
         const topDoubles = Object.entries(finalDoubles).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([d, c]) => `${d}×${c}`).join(' · ');
-        modeTitle = `🧭 ROUTE TRAINER (${routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`;
+        modeTitle = `🧭 ROUTE TRAINER (${routeDartsAvail === 1 ? 'DOPPIE' : routeBand.toUpperCase()} · ${routeDartsAvail} FR.)`;
         document.getElementById('sumLbl1').textContent = 'Punti';
         document.getElementById('sumLbl2').textContent = '% Chiuse';
         document.getElementById('sumLbl3').textContent = '% Route a Memoria';
@@ -7754,6 +7979,29 @@
         adviceBox.innerHTML = `<strong>🧭 Route Trainer:</strong> <strong>${routeScore} pt</strong> · chiuse ${closed}/${total} (${closedPct}%) · route a memoria ${knownPct}% · errori: doppia mancata ${errDouble}, treble/setup ${errSetup}, bust ${errBust}${topDoubles ? ' · doppie finali: ' + topDoubles : ''}.`;
         plainAdvice = `Route Trainer: ${routeScore} pt, chiuse ${closed}/${total}, route a memoria ${knownPct}%`;
         summaryLine = `${routeScore} pt · Chiuse ${closed}/${total} · Route ${knownPct}%`;
+      } else if (selectedMode === 'double_split') {
+        const st = splitStats(throwsLog), closedPct = Math.round(st.closed / Math.max(1, st.rounds) * 100);
+        modeTitle = 'DOPPIA SPEZZATA';
+        document.getElementById('sumLbl2').textContent = 'Chiusi';
+        document.getElementById('sumLbl3').textContent = 'Recuperati';
+        sumPointsVal = `${st.score}/${st.rounds * 3}`; sumAvgVal = `${st.closed}/${st.rounds}`; sumTriplesVal = `${st.saved}/${st.inside}`;
+        structuredMetrics = { baseLabel: 'Doppia spezzata', closedPct, ...st };
+        segments = [{ label: `Tentativi chiusi (${st.closed}/${st.rounds})`, pct: closedPct, color: 'var(--green)' }];
+        summaryLine = `${st.score}/${st.rounds * 3} pt · Chiusi ${st.closed}/${st.rounds} · Recuperati ${st.saved}/${st.inside}`;
+        adviceBox.innerHTML = `<strong>Doppia spezzata</strong><br/>${summaryLine}`;
+      } else if (selectedMode === 'out201') {
+        const legs = out201.won + out201.lost, avg = throwsLog.reduce((a, t) => a + t.pts, 0) / Math.max(1, throwsLog.length), top = Math.max(0, ...throwsLog.filter(t => t.end === 'won').map(t => t.target));
+        modeTitle = `201 IN 9 FRECCE (AL MEGLIO DI ${out201BestOf})`;
+        document.getElementById('sumLbl1').textContent = 'Leg';
+        document.getElementById('sumLbl2').textContent = 'Media giro';
+        document.getElementById('sumLbl3').textContent = 'Più alto chiuso';
+        sumPointsVal = `${out201.won}-${out201.lost}`; sumAvgVal = avg.toFixed(1); sumTriplesVal = top || '—';
+        const closedPct = Math.round(out201.won / Math.max(1, legs) * 100);
+        structuredMetrics = { baseLabel: '201 in 9 frecce', legsWon: out201.won, legsLost: out201.lost, visitAvg: parseFloat(avg.toFixed(1)), bestClosed: top, closedPct };
+        segments = [{ label: `Leg vinti (${out201.won}/${legs})`, pct: closedPct, color: 'var(--green)' }];
+        summaryLine = `${out201.won > out201.lost ? 'Vinta' : 'Persa'} ${out201.won}-${out201.lost} · Media giro ${avg.toFixed(1)}${top ? ` · Più alto ${top}` : ''}`;
+        if (gameInterrupted) summaryLine = summaryLine.replace(/^\S+/, 'Fermata sul');
+        adviceBox.innerHTML = `<strong>201 in 9 frecce</strong><br/>${summaryLine}`;
       } else if (selectedMode === 'x01_bot') {
         const uAvg = x01UserDarts > 0 ? ((x01UserScored / x01UserDarts) * 3).toFixed(1) : '0.0';
         const uF9 = x01First9Darts > 0 ? ((x01First9Points / x01First9Darts) * 3).toFixed(1) : '0.0';
@@ -7818,25 +8066,27 @@
         const totalDarts = throwsLog.length || 1;
         const totalPts = throwsLog.reduce((a, t) => a + (t.pts || (t.success ? 1 : 0)), 0);
         const pct = Math.min(100, Math.round((totalPts / totalDarts) * 100));
-        sumPointsVal = selectedMode === 'bobs27' ? bobs27Score : (selectedMode === 'catch40' ? catch40Score : (selectedMode === 'jdc' ? jdcScore : totalPts));
-        sumAvgVal = (sumPointsVal / totalDarts).toFixed(2);
         const hitsOf = f => throwsLog.filter(f).length, share = (a, b) => Math.round(a / Math.max(1, b) * 100);
-        const doublesHit = throwsLog.reduce((a, t) => a + (t.hits || 0), 0);
-        structuredMetrics = Object.assign({ baseLabel: modeTitle, score: sumPointsVal }, {
-          darts100: () => ({ darts: totalDarts, sector: darts100Target, ...(darts100Target === 'BULL' ? {} : { avg3: parseFloat((totalPts * darts100Target / totalDarts * 3).toFixed(1)), triplePct: share(hitsOf(t => t.pts === 3), totalDarts) }), hitPct: share(hitsOf(t => t.pts > 0), totalDarts) }),
-          bobs27: () => ({ doubleHits: doublesHit, doubleAttempts: throwsLog.length * 3, doublePct: share(doublesHit, throwsLog.length * 3) }),
-          catch40: () => ({ closedPct: share(hitsOf(t => t.pts > 0), totalDarts) }),
-          checkout121: () => ({ closedPct: share(checkoutHitsCount, totalDarts) }),
-          checkout170: () => ({ closedPct: share(checkoutHitsCount, totalDarts) }),
-          jdc: () => ({ hitPct: share(hitsOf(t => t.pts > 0), totalDarts) }),
-          atc: () => ({ darts: totalDarts, hitPct: share(hitsOf(t => t.pts > 0), totalDarts) })
-        }[selectedMode]?.() || {});
-        const realPct = structuredMetrics.doublePct ?? structuredMetrics.closedPct ?? structuredMetrics.hitPct ?? pct;
-        sumTriplesVal = `${realPct}%`;
+        const doublesHit = throwsLog.reduce((a, t) => a + (t.hits || 0), 0), n = throwsLog.length, on = hitsOf(t => t.pts > 0);
+        const top = Math.max(0, ...throwsLog.filter(t => t.success).map(t => t.target));
+        // [titolo, tre riquadri, dati salvati, precisione, riga riassuntiva]
+        const R = {
+          atc: () => [`AROUND THE CLOCK (${{ singles: 'SINGOLI', doubles: 'DOPPI', trebles: 'TRIPLI' }[atcVariant]})`, [['Frecce', n], ['Colpiti', `${on}/21`], ['Precisione', `${share(on, n)}%`]], { score: on, darts: n, variant: atcVariant, hitPct: share(on, n) }, share(on, n), `${n} frecce · ${on}/21 colpiti · ${share(on, n)}%`],
+          bobs27: () => ["BOB'S 27", [['Punteggio', bobs27Score], ['Doppie prese', doublesHit], ['Arrivato a', n >= 21 ? 'Bull' : `D${n}`]], { score: bobs27Score, doubleHits: doublesHit, doubleAttempts: n * 3, doublePct: share(doublesHit, n * 3) }, share(doublesHit, n * 3), `${bobs27Score} pt · Doppie ${doublesHit}/${n * 3} · ${n >= 21 ? 'completato' : `fermo a D${n}`}`],
+          catch40: () => ['CATCH 40', [['Punti', `${catch40Score}/120`], ['Chiuse', `${on}/${n}`], ['Riuscite', `${share(on, n)}%`]], { score: catch40Score, closedPct: share(on, n) }, share(on, n), `${catch40Score}/120 pt · Chiuse ${on}/${n}`],
+          checkout121: () => ['121 CHECKOUT', [['Più alto chiuso', top || '—'], ['Chiuse', `${checkoutHitsCount}/${n}`], ['Riuscite', `${share(checkoutHitsCount, n)}%`]], { score: checkoutHitsCount, bestClosed: top, closedPct: share(checkoutHitsCount, n) }, share(checkoutHitsCount, n), `${top ? `Più alto ${top} · ` : ''}Chiuse ${checkoutHitsCount}/${n}`],
+          jdc: () => { const level = JDC_LEVELS.find(l => jdcScore >= l[0])[1], sh = hitsOf(t => t.shanghai); return ['JDC CHALLENGE', [['Punteggio', jdcScore], ['Livello', gameInterrupted ? '—' : level], ['Shanghai', sh]], { score: jdcScore, jdcRules: 2, level, shanghai: sh, hitPct: share(on, n) }, share(on, n), `${jdcScore} pt${gameInterrupted ? '' : ` · Livello ${level}`} · Shanghai ${sh}`]; },
+          darts100: () => [`100 FRECCE (${darts100Target})`, [['Punti', totalPts], ['A bersaglio', `${share(on, n)}%`], darts100Target === 'BULL' ? ['Rossi', hitsOf(t => t.pts === 2)] : ['Tripli', hitsOf(t => t.pts === 3)]], { score: totalPts, darts: n, sector: darts100Target, ...(darts100Target === 'BULL' ? {} : { avg3: parseFloat((totalPts * darts100Target / Math.max(1, n) * 3).toFixed(1)), triplePct: share(hitsOf(t => t.pts === 3), n) }), hitPct: share(on, n) }, share(on, n), `${totalPts} pt su ${n} frecce · A bersaglio ${share(on, n)}%`]
+        }[selectedMode] || (() => [modeTitle, [['Punteggio', totalPts], ['Tentativi', n], ['Precisione', `${pct}%`]], { score: totalPts, closedPct: pct }, pct, `${totalPts} pt (${n} registrazioni)`]);
+        const [title, boxes, data, realPct, line] = R();
+        modeTitle = title;
+        boxes.forEach(([l], i) => { document.getElementById(`sumLbl${i + 1}`).textContent = l; });
+        [sumPointsVal, sumAvgVal, sumTriplesVal] = boxes.map(x => x[1]);
+        structuredMetrics = { baseLabel: title, ...data };
         segments = [{ label: 'Precisione', pct: realPct, color: 'var(--amber)' }];
-        adviceBox.innerHTML = `Esercizio <strong>${modeTitle}</strong> completato con punteggio <strong>${sumPointsVal}</strong>.`;
-        plainAdvice = `${modeTitle}: ${sumPointsVal} pt`;
-        summaryLine = `${sumPointsVal} pt (${totalDarts} registrazioni)`;
+        adviceBox.innerHTML = `<strong>${title}</strong><br/>${line}`;
+        plainAdvice = '';
+        summaryLine = line;
       }
 
       // Lettura del risultato: prima di archiviare, cosi' lo storico non contiene la prova appena fatta
@@ -8005,7 +8255,7 @@
         return legs.flatMap(l => [`Leg ${l} · tu: ${line(md.visits, l) || '—'}`, ...(md.opponentVisits || []).length ? [`Leg ${l} · ${md.opponentName}: ${line(md.opponentVisits, l) || '—'}`] : []]);
       }
       if (!s.dartLog) return [];
-      const NAMES = { S: 'singolo', D: 'doppio', T: 'triplo', M: 'fuori', hit: 'presa', inside: 'sfiorata', miss: 'mancata', s20: 'singolo', d20: 'doppio', t20: 'triplo', bull: 'verde', double_bull: 'rosso', out: 'fuori', doppia_in: 'presa', doppia_out: 'mancata', double_missed: 'doppia mancata', setup_missed: 'preparazione mancata', closed: 'chiuso' };
+      const NAMES = { S: 'singolo', D: 'doppio', T: 'triplo', M: 'fuori', hit: 'presa', inside: 'sfiorata', miss: 'mancata', s20: 'singolo', d20: 'doppio', t20: 'triplo', bull: 'verde', double_bull: 'rosso', out: 'fuori', doppia_in: 'presa', doppia_out: 'mancata', double_missed: 'doppia mancata', setup_missed: 'preparazione mancata', closed: 'chiuso', dentro: 'nel singolo', giusto: 'preso', altro: 'altro numero' };
       const darts = s.dartLog.split(' ').map(x => { const [target, o, pts] = x.split(':'); return { target: target.replace(/_/g, ' '), o: (NAMES[o] || o).replace(/_/g, ' '), pts: Number(pts) || 0 }; });
       const sum = a => a.reduce((t, d) => t + d.pts, 0), rows = [];
       if (s.mode === 'cricket_bot') {
@@ -8018,10 +8268,15 @@
         return rows;
       }
       if (ATTEMPT_MODES.includes(s.mode)) return darts.map((d, i) => `${i + 1}. ${d.target}: ${d.o}${d.pts ? ` (${d.pts > 0 ? '+' : ''}${d.pts})` : ''}`);
+      if (s.mode === 'double_split') { // ogni tentativo finisce con la doppia presa, un numero sbagliato, resto 1 o tre frecce
+        const out = []; let r = [];
+        darts.forEach((d, i) => { r.push(d); if (r.length === 3 || ['presa', 'altro numero'].includes(d.o) || (d.target === 'D1' && d.o === 'nel singolo') || i === darts.length - 1) { out.push(`${out.length + 1}. ${r.map(x => `${x.target} ${x.o}`).join(' · ')}${sum(r) ? ` = +${sum(r)}` : ''}`); r = []; } });
+        return out;
+      }
       for (let i = 0; i < darts.length;) {
         const r = [];
         do r.push(darts[i++]); while (i < darts.length && r.length < 3 && !(s.mode === 'doubles420' && darts[i].target !== r[0].target));
-        rows.push(`Giro ${rows.length + 1}: ${r.map(d => s.mode === 'darts100' ? `${d.target} ${['fuori', 'singolo', 'doppio', 'triplo'][d.pts]}` : `${d.target} ${d.o === '-' ? (d.pts ? '+' + d.pts : 'fuori') : d.o}`).join(' · ')} = ${sum(r)}`);
+        rows.push(`Giro ${rows.length + 1}: ${r.map(d => s.mode === 'darts100' ? `${d.target} ${(d.target === 'BULL' ? ['fuori', 'verde', 'rosso', 'rosso'] : ['fuori', 'singolo', 'doppio', 'triplo'])[d.pts]}` : `${d.target} ${d.o === '-' ? (d.pts ? '+' + d.pts : 'fuori') : d.o}`).join(' · ')} = ${sum(r)}`);
       }
       return rows;
     }
@@ -8030,6 +8285,7 @@
     let archiveSelected = new Set();
     // Gli esercizi classici hanno per titolo la sigla interna: in elenco e nel report si usa il nome
     function sessionTitle(s) {
+      if (s.mode === 'jdc' && !(s.metrics || {}).jdcRules) return 'JDC Challenge (vecchie regole)';
       const names = { atc: 'Around the Clock', checkout121: '121 Checkout', checkout170: 'Checkout 170', jdc: 'JDC Challenge', darts100: '100 Frecce' };
       return s.title === String(s.mode).toUpperCase() ? (names[s.mode] || EXERCISE_CATALOG.find(x => x.key === s.mode)?.label || s.title) : s.title;
     }
@@ -8180,7 +8436,9 @@
       { key: 'doubles420', label: '420 Doubles Ladder' },
       { key: 'halve_it', label: 'Halve-It Pro' },
       { key: 'shanghai', label: 'Shanghai 10–20' },
-      { key: 'route_trainer', label: 'Route Trainer Checkout' }
+      { key: 'route_trainer', label: 'Route Trainer Checkout' },
+      { key: 'double_split', label: 'Doppia spezzata' },
+      { key: 'out201', label: '201 in 9 frecce' }
     ];
 
     // ===== ALLENATORE =====
@@ -8310,7 +8568,7 @@
         else if (s.mode === 'scambio_guidato' || s.mode === 'prova_regola') add('power', s.mode + (m.first || ''), `${name}${m.first ? ` dal ${m.first}` : ''}`, m.avg3);
         else if (['scambio', 'punti1000', 'power_bottone_bull', 'prova_partenza', 'gioco_libero'].includes(s.mode)) add('power', s.mode, name, m.avg3);
       }
-      const d = ['x01_bot', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'bobs27', 'doubles420'].includes(s.mode) && doublesOf(s);
+      const d = ['x01_bot', 'doppia', 'doppia_ritmo', 'doppia_pausa', 'bobs27', 'doubles420', 'double_split'].includes(s.mode) && doublesOf(s);
       if (d && d.n) {
         const target = m.target ? ` su ${m.target}` : '';
         add('doppie', s.mode + (m.target || ''), s.mode === 'x01_bot' ? 'Doppie in partita' : name + target, d.h / d.n * 100, d.h, d.n);
@@ -8502,6 +8760,8 @@
       } else if (selectedMode === 'power_bottone_bull') {
         const wasted = c('out'), back = c('double_bull'), miss = c('fuori');
         history('avg3', pbbScore / 4, null, '');
+        const higher = PBB_GOALS.find(g => g > pbbGoal);
+        out.push(pbbScore >= pbbGoal ? `🏆 Obiettivo ${pbbGoal} raggiunto${higher ? `: prova ${higher}` : ''}.` : `All'obiettivo mancavano ${pbbGoal - pbbScore} punti.`);
         out.push(miss ? `⚠️ ${miss} ${miss === 1 ? 'uscita' : 'uscite'} dal 20 e ${wasted + back} frecce spese per rientrare: ogni uscita costa molto più dei punti persi.` : '✅ Nessuna uscita dal 20.');
         next = miss >= 2 ? EX.p1000 : EX.fisso;
       } else if (selectedMode === 'bull_cigno') {
@@ -8512,6 +8772,33 @@
         if (old.length >= 5) { const last = old.slice(0, 10); out.push(`Media delle ultime ${last.length} prove: ${Math.round(last.reduce((a, b) => a + b, 0) / last.length)} frecce.`); }
         out.push(onDouble ? `${onDouble} frecce su ${n} spese sulle doppie per rientrare.` : '✅ Mai uscito dal Bull.');
         next = onDouble > n / 2 ? EX.ritmo : `Bull Cigno, ancora con obiettivo ${bullCignoGoal}`;
+      } else if (['atc', 'bobs27', 'catch40', 'checkout121', 'jdc', 'darts100'].includes(selectedMode)) {
+        const best121 = Math.max(0, ...log.filter(t => t.success).map(t => t.target));
+        const [value, key, same, unit, less] = {
+          atc: () => [n, 'darts', m => (m.variant || 'singles') === atcVariant, ' frecce', true], bobs27: () => [bobs27Score, 'score', null, ' punti'], catch40: () => [catch40Score, 'score', null, ' punti'],
+          checkout121: () => [best121, 'bestClosed', null, ''], jdc: () => [jdcScore, 'score', m => m.jdcRules === 2, ' punti'], darts100: () => [log.reduce((a, t) => a + t.pts, 0), 'score', m => String(m.sector) === String(darts100Target), ' punti']
+        }[selectedMode]();
+        const old = validSessions().filter(x => x.mode === selectedMode && x.metrics && typeof x.metrics[key] === 'number' && (!same || same(x.metrics))).map(x => x.metrics[key]);
+        const rec = old.length ? (less ? Math.min(...old) : Math.max(...old)) : null, better = rec !== null && (less ? value < rec : value > rec);
+        if (selectedMode === 'checkout121' && !value) out.push('Nessuna chiusura riuscita. Per iniziare più in basso prova + 10 - 1.');
+        else out.push(rec === null ? `Primo riferimento: ${value}${unit}.` : better ? `🏆 Nuovo record: ${value}${unit}, prima era ${rec}.` : value === rec ? `Record eguagliato: ${rec}${unit}.` : `Record da battere: ${rec}${unit}.`);
+        if (selectedMode === 'bobs27') doubleLevel(log.reduce((a, t) => a + t.hits, 0), n * 3);
+        if (selectedMode === 'jdc') { const up = [...JDC_LEVELS].reverse().find(l => l[0] > jdcScore); out.push(up ? `Al livello ${up[1]} mancano ${up[0] - jdcScore} punti.` : 'Livello massimo: Oro.'); }
+        next = { atc: 'Alto basso sul settore', bobs27: '420 Doubles Ladder, per vedere quali doppie ti mancano', catch40: EX.route, checkout121: '201 in 9 frecce', jdc: EX.ritmo, darts100: darts100Target === 'BULL' ? 'Bull Cigno' : EX.fisso }[selectedMode];
+        return { lines: out, next };
+      } else if (selectedMode === 'double_split') {
+        const m = splitStats(log);
+        out.push(`Doppia presa subito, alla prima freccia: ${m.first} su ${m.rounds}.`);
+        out.push(m.inside ? `Finito nel singolo ${m.inside} volte: recuperato ${m.saved} (${pct(m.saved, m.inside)}%).` : 'Mai finito nel singolo.');
+        if (m.singles) out.push(`Singolo di sistemazione: ${m.singlesOk} su ${m.singles}.`);
+        next = m.singles >= 3 && m.singlesOk / m.singles < 0.6 ? 'Around the Clock, singoli' : EX.ritmo;
+        return { lines: out, next };
+      } else if (selectedMode === 'out201') {
+        const lost = out201.lost, close = log.filter(t => t.end === 'lost' && t.rest <= 40).length;
+        out.push(out201.won > lost ? '🏆 Partita vinta.' : 'Partita persa: al prossimo tentativo puoi scegliere meno leg.');
+        if (lost) out.push(close === lost ? 'In tutti i leg persi eri già in zona doppia: ti è mancata la chiusura.' : close ? `In ${close} dei ${lost} leg persi eri già in zona doppia.` : 'Nei leg persi non sei arrivato in zona doppia: serve più punteggio.');
+        next = close * 2 >= lost && lost ? EX.ritmo : EX.p1000;
+        return { lines: out, next };
       } else return null;
       if (n < 30 && !['power_bottone_bull', 'bull_cigno', 'piu_dieci_meno_uno'].includes(selectedMode)) out.push(`Sono solo ${n} frecce: prendi queste indicazioni come provvisorie.`);
       return { lines: out, next };
@@ -8536,7 +8823,7 @@
         .filter(x => x.mode === 'valutazione_scambio' && x.metrics?.strategy === sr.key && x.metrics?.avg3)
         .slice(0, 10).reverse().map(x => x.metrics.avg3) }));
       if (!series.some(sr => sr.values.length >= 2)) {
-        return '<div style="font-size:0.8rem; color:var(--muted); margin:8px 0;">📈 Grafico andamento: servono almeno 2 prove per strategia.</div>';
+        return ''; // strategie singole: solo per chi ha gia' dati
       }
       const W = 320, H = 110, PAD = 8;
       const all = series.flatMap(sr => sr.values);
@@ -8755,7 +9042,7 @@
 
       const UNITS = { avg3: 'punti ogni 3 frecce', doublePct: '% di doppie', closedPct: '% di chiusure', bullPct: '% sul Bull', score: 'punti finali' };
       const unitOf = k => ({ scambio_guidato: 'avg3', prova_partenza: 'avg3', prova_regola: 'avg3', gioco_libero: 'avg3', valutazione_scambio: 'avg3', fisso: 'avg3', scambio: 'avg3', punti1000: 'avg3', power_bottone_bull: 'avg3', doppia: 'doublePct', doppia_ritmo: 'doublePct', doppia_pausa: 'doublePct',
-        piu_dieci_meno_uno: 'closedPct', bobs27: 'doublePct', doubles420: 'closedPct', catch40: 'closedPct', route_trainer: 'closedPct', bull_cigno: 'bullPct' })[k] || 'score';
+        piu_dieci_meno_uno: 'closedPct', bobs27: 'doublePct', doubles420: 'closedPct', catch40: 'closedPct', route_trainer: 'closedPct', double_split: 'closedPct', out201: 'closedPct', bull_cigno: 'bullPct' })[k] || 'score';
       const summarizeMode = (k) => {
         const unit = unitOf(k), list = validSessions().filter(s => s.mode === k);
         const legacy = { bull_cigno: 'doublePct', route_trainer: 'doublePct', doubles420: 'doublePct', piu_dieci_meno_uno: 'doublePct' }[k]; // nome usato nelle versioni precedenti
