@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="tm-voice-provider.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root {
@@ -913,6 +914,123 @@
     }
     .x01-tile.big { font-size: 1.25rem; padding: 16px 6px 18px; }
 
+    /* X01: tasti grandi e schermata compatta */
+    .x01-key-area { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .x01-key-area .key-btn, .x01-key-area .x01-quick { min-height: 50px; padding: 4px 2px; }
+    .x01-key-area .key-btn { font-size: 1.3rem; }
+    .x01-key-area .key-clear, .x01-key-area .key-ok { font-size: 1rem; }
+    .x01-key-area .x01-quick { font-size: 1.02rem; }
+    .x01-key-wide { grid-column: span 3; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .x01-key-wide .key-btn { font-size: 0.95rem; }
+    .key-btn.key-bust { color: #fca5a5; border-color: #ef4444; }
+    .x01-count-btn { min-height: 62px; border-radius: 14px; border: 2px solid #f59e0b; background: rgba(245,158,11,0.25); color: #fff; font-family: inherit; font-size: 1.7rem; font-weight: 1000; cursor: pointer; }
+    .x01-ask-link { min-height: 48px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.22); background: transparent; color: #cbd5e1; font-family: inherit; font-size: 0.84rem; font-weight: 800; cursor: pointer; }
+    .x01-darts { font-size: 0.8rem; font-weight: 900; color: #fde68a; }
+    .x01-compare { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1rem; }
+    .x01-compare th, .x01-compare td { padding: 9px 4px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.12); width: 36%; overflow-wrap: anywhere; }
+    .x01-compare th:first-child, .x01-compare td:first-child { text-align: left; width: 28%; font-size: 0.82rem; font-weight: 700; }
+    .x01-compare td { font-weight: 900; }
+    body.x01-live .topbar { display: none; }
+    body.x01-live #gameScreen { padding: 10px; }
+    /* Tabellone: giri in sequenza, frecce al centro */
+    .x01-rounds { border: 1.5px solid rgba(255,255,255,0.16); border-radius: 12px; background: #060a13; overflow: hidden; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+    .x01-row { display: grid; grid-template-columns: 1fr 1fr 46px 1fr 1fr; height: var(--x01-row, 30px); text-align: center; align-items: stretch; }
+    .x01-row > * { display: flex; align-items: center; justify-content: center; min-width: 0; }
+    .x01-rows { height: calc(var(--x01-row, 30px) * 6); overflow-y: auto; position: relative; }
+    .x01-rows .x01-row:nth-child(even) { background: rgba(255,255,255,0.05); }
+    .x01-row.head { height: 18px; font-size: 0.66rem; font-weight: 800; color: #94a3b8; background: rgba(255,255,255,0.08); }
+    .x01-sc { font-family: inherit; font-size: var(--x01-fs, 1.25rem); font-weight: 900; border: 0; background: transparent; padding: 0; }
+    button.x01-sc { cursor: pointer; text-decoration: underline dotted rgba(255,255,255,0.35); text-underline-offset: 4px; }
+    .x01-sc.user { color: #6ee7b7; } .x01-sc.bot { color: #fca5a5; }
+    .x01-sc.ton { color: #fde68a; } .x01-sc.max { color: #1c1917; background: #fbbf24; } .x01-sc.bust { color: #f87171; font-size: calc(var(--x01-fs, 1.25rem) * 0.72); }
+    .x01-sc.live { background: #10b981; color: #04130d; }
+    .x01-rs { font-size: var(--x01-fs, 1.25rem); font-weight: 900; color: #fff; }
+    .x01-nd { font-size: calc(var(--x01-fs, 1.25rem) * 0.66); font-weight: 800; color: #94a3b8; border-inline: 1px solid rgba(255,255,255,0.14); }
+    .x01-slot { min-height: 36px; margin-bottom: 6px; }
+    .x01-slot > * { min-height: 36px; border-radius: 10px; font-weight: 800; font-size: 0.84rem; line-height: 1.2; align-items: center; justify-content: center; text-align: center; padding: 3px 8px; margin: 0 !important; display: flex; }
+    .x01-advice { border: 1.5px solid rgba(245,158,11,.65); background: rgba(245,158,11,.14); }
+    .x01-edit-bar { background: #10b981; color: #04130d; justify-content: space-between !important; gap: 8px; text-align: left !important; }
+    .x01-edit-bar button { flex: none; min-height: 30px; border-radius: 8px; border: 0; background: #04130d; color: #fff; font: inherit; padding: 4px 9px; cursor: pointer; }
+    body.x01-live #x01LegBanner { display: none; }
+    body.x01-live #x01ScoreboardWrap > div:first-child { padding: 5px 42px 5px 10px !important; margin-bottom: 6px !important; font-size: 0.7rem !important; min-height: 32px; }
+    body.x01-live .x01-board { gap: 6px; margin-bottom: 6px; }
+    body.x01-live .x01-player-card { display: grid; grid-template-columns: 1fr auto; padding: 5px 9px 11px; opacity: 1; transform: none; }
+    body.x01-live .x01-player-card:not(.active-turn) { filter: saturate(0.6) brightness(0.8); }
+    body.x01-live .x01-turn-label, body.x01-live .x01-darts { display: none; }
+    body.x01-live #x01UserName, body.x01-live #x01BotName { font-size: 0.95rem !important; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.x01-live .active-turn #x01UserName::before, body.x01-live .active-turn #x01BotName::before { content: "🎯 "; }
+    body.x01-live .x01-legs-dots { grid-column: 2; grid-row: 1 / 3; margin: 0; align-items: center; height: 1.3rem; }
+    body.x01-live .x01-rem { grid-column: 1 / -1; font-size: 3.5rem; line-height: 0.98; margin: 0; }
+    body.x01-live .x01-meta { grid-column: 1 / -1; font-size: 0.68rem; line-height: 1.25; }
+    /* Telefoni: tutto in una schermata */
+    @media (max-width: 599px) { #x01LegStarter { display: none; } }
+    @media (max-height: 780px) and (max-width: 899px) {
+      body.x01-live { --x01-row: 26px; --x01-fs: 1.15rem; padding-top: 4px; }
+      body.x01-live #gameScreen { padding: 7px 8px; }
+      body.x01-live #x01ScoreboardWrap > div:first-child { min-height: 30px; margin-bottom: 4px !important; }
+      body.x01-live .arena-help-btn { top: 7px; }
+      body.x01-live .x01-board, .x01-rounds, .x01-slot { margin-bottom: 4px; }
+      body.x01-live .x01-player-card { padding: 3px 8px 9px; } body.x01-live .x01-player-card::after { height: 3px; bottom: 3px; }
+      body.x01-live .x01-rem { font-size: 3.1rem; line-height: 0.95; } body.x01-live .x01-meta { font-size: 0.66rem; line-height: 1.15; }
+      .x01-slot, .x01-slot > * { min-height: 32px; } .x01-slot > * { font-size: 0.78rem; line-height: 1.1; }
+      .x01-key-area { gap: 5px; } .x01-key-area .key-btn, .x01-key-area .x01-quick { min-height: 48px; }
+      body.x01-live #undoBtn { margin-top: -4px; } body.x01-live #undoBtn ~ button { margin-top: -4px; }
+    }
+    /* Tablet in verticale: numeri piu' grandi */
+    @media (min-width: 600px) and (min-height: 880px) {
+      body.x01-live { --x01-row: 46px; --x01-fs: 1.9rem; }
+      body.x01-live .app-shell { max-width: 900px; }
+      body.x01-live .x01-rem { font-size: 7rem; }
+      body.x01-live #x01UserName, body.x01-live #x01BotName { font-size: 1.5rem !important; }
+      body.x01-live .x01-meta { font-size: 1rem; } .x01-row.head { height: 24px; font-size: 0.9rem; }
+      .x01-key-area .key-btn, .x01-key-area .x01-quick { min-height: 60px; }
+    }
+    /* PC, TV e tablet in orizzontale: tabellone gigante a sinistra, tastiera a destra */
+    @media (min-width: 900px) and (orientation: landscape) {
+      body.x01-live { --x01-row: clamp(28px, 7.2vh, 100px); --x01-fs: clamp(1.3rem, 5.6vh, 5rem); }
+      body.x01-live .app-shell { max-width: 1800px; }
+      body.x01-live #gameScreen:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 27vw, 460px); gap: 0 14px; align-content: start; }
+      body.x01-live #gameScreen > * { grid-column: 2; }
+      body.x01-live #gameScreen > #x01ScoreboardWrap { grid-column: 1; grid-row: 1 / span 40; }
+      body.x01-live #gameScreen > .routine-progress-strip { grid-column: 2; }
+      body.x01-live .x01-rem { font-size: clamp(4rem, min(25vh, 15vw), 20rem); line-height: 0.92; }
+      body.x01-live #x01UserName, body.x01-live #x01BotName { font-size: clamp(1.1rem, 3.6vh, 2.4rem) !important; }
+      body.x01-live .x01-legs-dots { height: clamp(1.4rem, 4.4vh, 3rem); } body.x01-live .x01-leg-dot { width: 18px; height: 18px; }
+      body.x01-live .x01-meta { font-size: clamp(0.8rem, 2.2vh, 1.3rem); }
+      .x01-row { grid-template-columns: 1fr 1fr 90px 1fr 1fr; } .x01-row.head { height: 24px; font-size: 0.9rem; }
+      .x01-slot > * { font-size: clamp(0.95rem, 2.8vh, 1.7rem); }
+      .x01-key-area .key-btn, .x01-key-area .x01-quick { min-height: clamp(48px, 11vh, 120px); font-size: clamp(1.1rem, 3.2vh, 2rem); }
+      .x01-key-area .key-clear, .x01-key-area .key-ok, .x01-key-area .x01-key-wide .key-btn { font-size: clamp(0.85rem, 1.25vw, 1.2rem); white-space: nowrap; }
+      body.x01-live .arena-help-btn { right: calc(clamp(330px, 27vw, 460px) + 30px); }
+    }
+    body.x01-live #undoBtn, body.x01-live #undoBtn ~ button { min-height: 48px; }
+
+    /* Valutazione dello Scambio: consiglio leggibile dalla pedana */
+    body.lab-live .topbar, body.lab-live #standardBanner, body.lab-live #standardStatsBar { display: none !important; }
+    .lab-top { display: flex; justify-content: space-between; font-weight: 900; font-size: 0.9rem; color: #cbd5e1; padding: 2px 44px 8px 4px; }
+    .lab-advice { border: 3px solid #fff; border-radius: 18px; background: #04070d; padding: 12px; margin-bottom: 10px; text-align: center; }
+    .lab-head { font-size: clamp(2.3rem, 11.5vw, 7rem); font-weight: 1000; line-height: 1.05; color: #fff; margin-bottom: 10px; }
+    .lab-row { display: grid; grid-template-columns: 1fr 2.1fr; align-items: center; border-radius: 14px; padding: clamp(10px, 2.4vh, 30px) 8px; margin-top: 8px; color: #04130d; }
+    .lab-row span { font-size: clamp(1.2rem, 6vw, 4rem); font-weight: 1000; }
+    .lab-row strong { font-size: clamp(1.4rem, 7vw, 5rem); font-weight: 1000; line-height: 1.05; }
+    .lab-row small { grid-column: 2; font-size: clamp(0.9rem, 3.6vw, 1.8rem); font-weight: 800; }
+    .lab-row.stay { background: #34d399; } .lab-row.move { background: #fbbf24; }
+    .lab-foot { font-size: clamp(0.92rem, 3.6vw, 1.7rem); font-weight: 700; color: #cbd5e1; margin-top: 10px; }
+    .lab-last { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 0.86rem; margin-bottom: 8px; color: #d1fae5; }
+    .lab-last button { flex: none; min-height: 40px; padding: 4px 12px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.35); background: transparent; color: #fff; font: inherit; cursor: pointer; }
+    .lab-voice { width: 100%; min-height: 48px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.3); background: transparent; color: #e2e8f0; font-family: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+    .lab-voice.on { background: #2563eb; border-color: #93c5fd; color: #fff; }
+    .lab-status { text-align: center; font-size: 0.88rem; font-weight: 700; color: #bfdbfe; min-height: 1.2rem; margin: 6px 0; }
+    .lab-short { text-align: center; font-weight: 900; font-size: 0.95rem; padding: 8px; border-radius: 10px; background: rgba(16,185,129,0.22); margin-bottom: 8px; }
+    .lab-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; text-align: center; }
+    .lab-slots div { border: 2px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 6px 2px; }
+    .lab-slots div.now { border-color: #34d399; background: rgba(16,185,129,0.18); }
+    .lab-slots small { display: block; font-size: 0.7rem; color: #94a3b8; } .lab-slots strong { font-size: 1.05rem; }
+    @media (min-width: 700px) { body.lab-live .app-shell { max-width: 1000px; } }
+    .lab-pad .hit-btn { grid-column: span 2; min-height: 62px; }
+    .lab-pad .hit-btn:nth-child(1), .lab-pad .hit-btn:nth-child(7) { grid-column: 1 / -1; }
+    .lab-pad .hit-btn:nth-child(2), .lab-pad .hit-btn:nth-child(3) { grid-column: span 3; }
+
     /* X01 Scoreboard stile TV */
     .x01-board {
       display: grid;
@@ -1244,7 +1362,7 @@
           id="heroCoverImg"
           src="Ture MT.jpeg"
           alt="TM DARTS"
-          onerror="handleHeroImageError(this)"
+          onerror="window.handleHeroImageError ? handleHeroImageError(this) : this.dataset.failed = 1"
         />
         <!-- Grafica vettoriale TM DARTS fedele alla locandina se il file .jpeg non è ancora nella cartella -->
         <div id="heroSvgFallback" class="hidden">
@@ -1632,11 +1750,11 @@
         <div class="x01-setup-grid cols-4" style="margin-bottom: 0;">
           <button type="button" class="x01-tile" id="botLevel0" onclick="selectBotLevel(0)">Solo<small>Senza Bot</small></button>
           <button type="button" class="x01-tile" id="botLevel5" onclick="selectBotLevel(5)">Liv. 5<small>Avg 45–55</small></button>
-          <button type="button" class="x01-tile active" id="botLevel6" onclick="selectBotLevel(6)">Liv. 6<small>Avg 55–65</small></button>
-          <button type="button" class="x01-tile" id="botLevel7" onclick="selectBotLevel(7)">Liv. 7<small>Avg 65–75</small></button>
-          <button type="button" class="x01-tile" id="botLevel8" onclick="selectBotLevel(8)">Liv. 8<small>Avg 75–85</small></button>
-          <button type="button" class="x01-tile" id="botLevel9" onclick="selectBotLevel(9)">Liv. 9<small>Avg 85–95</small></button>
-          <button type="button" class="x01-tile" id="botLevel10" onclick="selectBotLevel(10)" style="grid-column: span 2;">Liv. 10 PRO<small>Avg 95–105</small></button>
+          <button type="button" class="x01-tile active" id="botLevel6" onclick="selectBotLevel(6)">Liv. 6<small>Avg 54–66</small></button>
+          <button type="button" class="x01-tile" id="botLevel7" onclick="selectBotLevel(7)">Liv. 7<small>Avg 63–77</small></button>
+          <button type="button" class="x01-tile" id="botLevel8" onclick="selectBotLevel(8)">Liv. 8<small>Avg 72–88</small></button>
+          <button type="button" class="x01-tile" id="botLevel9" onclick="selectBotLevel(9)">Liv. 9<small>Avg 81–99</small></button>
+          <button type="button" class="x01-tile" id="botLevel10" onclick="selectBotLevel(10)" style="grid-column: span 2;">Liv. 10 PRO<small>Avg 90–110</small></button>
         </div></div>
       </div>
 
@@ -1885,6 +2003,26 @@
 
         <!-- Valutazione dello Scambio: 4 strategie -->
         <div id="vsStrategyCard" class="card hidden" style="margin-bottom: 12px;">
+          <div class="x01-setup-grid cols-3" style="margin-bottom:10px;">
+            <button type="button" class="x01-tile" id="labTile1" onclick="selectMode('prova_partenza')">Fase 1<small>Conosci i tuoi settori</small></button>
+            <button type="button" class="x01-tile" id="labTile2" onclick="selectMode('scambio_guidato')">Fase 2<small>Quando scambiare</small></button>
+            <button type="button" class="x01-tile" id="labTile3" onclick="selectMode('prova_regola')">Fase 3<small>Gioca e verifica</small></button>
+          </div>
+          <div id="labKindBox" class="hidden pill-row" style="margin-bottom:8px;">
+            <button type="button" class="pill-btn" id="labKindRule" onclick="selectMode('prova_regola')">Regola a confronto</button>
+            <button type="button" class="pill-btn" id="labKindFree" onclick="selectMode('gioco_libero')">Gioco libero</button>
+          </div>
+          <div id="labStartBox" class="hidden">
+            <div class="label">Settore di partenza:</div>
+            <div class="pill-row" style="margin-bottom:8px;">
+              <button type="button" class="pill-btn" id="labStart20" onclick="selectLabStart(20)">20</button>
+              <button type="button" class="pill-btn" id="labStart19" onclick="selectLabStart(19)">19</button>
+              <button type="button" class="pill-btn" id="labStart18" onclick="selectLabStart(18)">18</button>
+            </div>
+          </div>
+          <div id="labProgress" style="font-size:0.84rem; line-height:1.5;"></div>
+          <button type="button" class="pill-btn" id="labTileOld" style="width:100%; margin:10px 0;" onclick="selectMode('valutazione_scambio')">Strategie singole (versione precedente)</button>
+          <div id="vsOldBox">
           <div class="label">Scegli la strategia:</div>
           <div class="pill-row" style="margin-bottom: 8px;">
             <button type="button" class="pill-btn active" onclick="selectVsStrategy('martello20', this)">🔨 Martello 20</button>
@@ -1892,6 +2030,7 @@
             <button type="button" class="pill-btn" onclick="selectVsStrategy('rotazione', this)">🎡 Rotazione 20-19-18</button>
           </div>
           <div id="vsStrategyProgress" style="font-size: 0.78rem; color: var(--muted); line-height: 1.55;"></div>
+          </div>
         </div>
 
         <!-- Opzioni Route Trainer -->
@@ -1958,7 +2097,7 @@
       <!-- Scoreboard X01 Vs Bot -->
       <div id="x01ScoreboardWrap" class="hidden">
         <div style="background: var(--card-light); border: 1px solid var(--border); border-radius: 12px; padding: 7px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 800;">
-          <span id="x01MatchFormatBadge" style="color: var(--blue);">BEST OF 3 LEGS</span>
+          <span><span id="x01MatchFormatBadge" style="color: var(--blue);">BEST OF 3 LEGS</span> <span id="x01LegInfo" style="color: var(--muted);"></span><span id="x01LegStarter" style="color: var(--muted);"></span></span>
           <span id="x01LegsScoreDisplay" style="color: #fff; font-size: 0.9rem;">LEGS: 0 - 0</span>
         </div>
         <div class="x01-board">
@@ -1966,6 +2105,7 @@
             <div class="x01-turn-label" id="x01UserTurn">🎯 Tocca a te</div>
             <div style="font-size: 0.8rem; font-weight: 900; color: #6ee7b7;" id="x01UserName">TU</div>
             <div class="x01-rem" id="x01UserRem">501</div>
+            <div class="x01-darts" id="x01UserLegDarts">Frecce: 0</div>
             <div class="x01-legs-dots" id="x01UserLegsDots"></div>
             <div class="x01-meta">
               Avg: <strong id="x01UserAvg">0.0</strong> · F9: <strong id="x01UserF9">0.0</strong> · Doppia: <strong id="x01UserDbl">0%</strong>
@@ -1975,14 +2115,18 @@
             <div class="x01-turn-label" id="x01BotTurn"></div>
             <div style="font-size: 0.8rem; font-weight: 900; color: #fca5a5;" id="x01BotName">BOT LIV.6</div>
             <div class="x01-rem" id="x01BotRem">501</div>
+            <div class="x01-darts" id="x01BotLegDarts">Frecce: 0</div>
             <div class="x01-legs-dots" id="x01BotLegsDots"></div>
             <div class="x01-meta" id="x01BotLastVisit">In attesa...</div>
           </div>
         </div>
         <div id="x01LegBanner" class="toast-banner hidden" style="margin-top: 0; margin-bottom: 8px; padding: 6px 10px; font-size: 0.76rem;"></div>
+        <div id="x01RoundTable" class="x01-rounds"></div>
+        <div id="x01Slot" class="x01-slot">
+        <div id="x01EditBar" class="x01-edit-bar hidden"></div>
         <div id="x01CheckoutHint" class="x01-checkout-banner hidden"></div>
-        <div id="x01SetupAdvice" class="hidden" style="margin-bottom:8px;padding:10px 12px;border-radius:14px;border:2px solid rgba(245,158,11,.65);background:rgba(245,158,11,.14);font-size:.82rem;line-height:1.45;"></div>
-        <div id="x01VisitHistory" class="x01-history"></div>
+        <div id="x01SetupAdvice" class="x01-advice hidden"></div>
+        </div>
       </div>
 
       <div id="cricketWrap" class="hidden">
@@ -2291,44 +2435,23 @@
         <div id="routeTrainerButtons" class="pad-grid-4"></div>
       </div>
 
+      <!-- TASTIERINO: PROVA DI SCAMBIO E PROVA DI PARTENZA -->
+      <div id="labNotice" class="toast-banner hidden" style="margin-bottom:8px;"></div>
+      <div id="padLab" class="hidden"></div>
+
       <!-- TASTIERINO 13: X01 KEYPAD -->
       <div id="padX01Keypad" class="hidden">
-        <div class="x01-typed-display">
-          <span style="font-size: 0.75rem; color: var(--muted); font-weight: 800; letter-spacing: 0.6px;">PUNTEGGIO GIRO</span>
-          <strong id="x01TypedDisplay" style="font-size: 1.7rem; color: #6ee7b7; text-shadow: 0 0 12px rgba(16,185,129,0.6);">0</strong>
-        </div>
-
         <div id="x01DoubleAskBox" class="vs-tactic-banner alert-context hidden" style="margin-bottom: 8px;">
-          <!-- Step 1: Hai tirato frecce in doppia? -->
-          <div id="x01DoubleStep1">
-            <div style="font-size: 0.8rem; font-weight: 800; text-align: center; margin-bottom: 7px;">
-              Hai tirato frecce in doppia?
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <button type="button" class="vs-tactic-btn selected-stay" onclick="answerX01HadDoubleDarts(true)">Sì</button>
-              <button type="button" class="vs-tactic-btn" onclick="answerX01HadDoubleDarts(false)">No</button>
-            </div>
+          <!-- Domanda unica: quante frecce in doppia, con la doppia piu' probabile gia' selezionata -->
+          <div id="x01AskTitle" style="font-size:1.35rem; font-weight:1000; text-align:center; color:#fff;"></div>
+          <div style="font-size:0.86rem; font-weight:800; text-align:center; margin:6px 0 8px;">Quante frecce hai tirato in doppia?</div>
+          <div id="x01DoubleCountRow" style="display:grid; gap:8px;"></div>
+          <div style="font-size:0.75rem; font-weight:800; text-align:center; margin:12px 0 6px; color:var(--muted);">Doppia tirata: cambiala prima, se non è questa</div>
+          <div id="x01DoubleTargetChips" style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px;"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <button type="button" class="x01-ask-link" onclick="cancelX01DoubleAsk()">↩️ Correggi punteggio</button>
+            <button type="button" class="x01-ask-link" onclick="toggleX01ManualDoubleSequence()">Dettagli doppie</button>
           </div>
-
-          <div id="x01DoubleTargetRow" style="margin-top:8px;">
-            <div style="font-size:0.75rem; font-weight:800; text-align:center; margin-bottom:6px; color:var(--muted);">Doppia bersaglio (preselezionata)</div>
-            <div id="x01DoubleTargetChips" style="display:grid; grid-template-columns:repeat(6,1fr); gap:5px;"></div>
-          </div>
-          <!-- Step 2: Se sì, quante frecce (1 - 3)? -->
-          <div id="x01DoubleStep2" class="hidden">
-            <div style="font-size: 0.8rem; font-weight: 800; text-align: center; margin-bottom: 7px;">
-              Quante frecce in doppia hai tirato?
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-              <button type="button" class="vs-tactic-btn selected-switch" onclick="confirmX01DoubleDarts(1)">1</button>
-              <button type="button" class="vs-tactic-btn selected-switch" onclick="confirmX01DoubleDarts(2)">2</button>
-              <button type="button" class="vs-tactic-btn selected-switch" onclick="confirmX01DoubleDarts(3)">3</button>
-            </div>
-          </div>
-          <button type="button" onclick="toggleX01ManualDoubleSequence()" style="width:100%;margin-top:9px;padding:11px;border-radius:14px;border:2px solid #f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.28),rgba(16,185,129,.18));color:#fff;cursor:pointer;text-align:left;">
-            <span style="display:flex;justify-content:space-between;align-items:center;font-weight:1000;"><span>🎯 Chiusura diversa da quella proposta?</span><span style="background:#f59e0b;color:#111827;border-radius:999px;padding:2px 8px;font-size:.68rem;">SEQUENZA DIVERSA</span></span>
-            <span style="display:block;margin-top:3px;font-size:.78rem;color:#e2e8f0;">Es. <strong>16 · 8 · D4</strong> — scegli freccia per freccia</span>
-          </button>
           <div id="x01ManualDoublePanel" class="hidden" style="margin-top:8px;background:rgba(255,255,255,.07);border:2px solid rgba(245,158,11,.65);border-radius:16px;padding:12px;">
             <div style="font-weight:1000;text-align:center;">Come hai tirato le doppie?</div>
             <div style="font-size:.78rem;color:#cbd5e1;text-align:center;margin:4px 0 10px;">1 · Tocca una freccia &nbsp; 2 · Tocca la doppia &nbsp; 3 · Conferma</div>
@@ -2345,38 +2468,33 @@
           </div>
         </div>
 
-        <div class="keypad-grid" style="margin-bottom: 8px;">
+        <div id="x01KeyArea" class="x01-key-area">
           <button type="button" class="key-btn" onclick="pressX01Digit(1)">1</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(2)">2</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(3)">3</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(26)">26</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(100)">100</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(4)">4</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(5)">5</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(6)">6</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(45)">45</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(121)">121</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(7)">7</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(8)">8</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(9)">9</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(60)">60</button>
+          <button type="button" class="x01-quick" onclick="quickX01Score(125)">125</button>
           <button type="button" class="key-btn key-clear" onclick="clearX01Typed()">CANC</button>
           <button type="button" class="key-btn" onclick="pressX01Digit(0)">0</button>
           <button type="button" class="key-btn key-ok" onclick="submitX01Visit()">OK ✓</button>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 5px;">
-          <button type="button" class="x01-quick" onclick="quickX01Score(26)">26</button>
-          <button type="button" class="x01-quick" onclick="quickX01Score(45)">45</button>
-          <button type="button" class="x01-quick" onclick="quickX01Score(60)">60</button>
           <button type="button" class="x01-quick" onclick="quickX01Score(85)">85</button>
-          <button type="button" class="x01-quick" onclick="quickX01Score(95)">95</button>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;">
-          <button type="button" class="x01-quick" onclick="quickX01Score(100)">100</button>
-          <button type="button" class="x01-quick" onclick="quickX01Score(121)">121</button>
-          <button type="button" class="x01-quick" onclick="quickX01Score(125)">125</button>
           <button type="button" class="x01-quick" onclick="quickX01Score(140)">140</button>
+          <div class="x01-key-wide">
+            <button type="button" class="key-btn key-bust" onclick="bustX01Visit()">💥 BUST</button>
+            <button type="button" class="key-btn" onclick="noScoreX01Visit()">0 PUNTI</button>
+          </div>
+          <button type="button" class="x01-quick" onclick="quickX01Score(95)">95</button>
           <button type="button" class="x01-quick max" onclick="quickX01Score(180)">180</button>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-          <button type="button" onclick="bustX01Visit()" style="padding:14px; border-radius:14px; border:2px solid #ef4444; background:linear-gradient(160deg, rgba(239,68,68,0.35), rgba(239,68,68,0.12)); color:#fca5a5; font-weight:1000; font-size:1.05rem; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,0.35);">💥 BUST</button>
-          <button type="button" onclick="noScoreX01Visit()" style="padding:14px; border-radius:14px; border:2px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.07); color:#e2e8f0; font-weight:1000; font-size:1.05rem; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,0.35);">0 · NO SCORE</button>
         </div>
       </div>
 
@@ -2385,7 +2503,7 @@
         <button id="undoBtn" type="button" class="btn-secondary" onclick="undoLastThrow()" style="padding: 10px 6px; font-size: 0.78rem;">
           ↩️ Annulla
         </button>
-        <button type="button" class="btn-secondary" onclick="finishGame()" style="padding: 10px 6px; font-size: 0.78rem; border-color: var(--amber); color: #fcd34d;">
+        <button type="button" class="btn-secondary" onclick="terminateGame()" style="padding: 10px 6px; font-size: 0.78rem; border-color: var(--amber); color: #fcd34d;">
           🏁 Termina
         </button>
         <button type="button" class="btn-secondary" onclick="backToMenu()" style="padding: 10px 6px; font-size: 0.78rem;">
@@ -2400,7 +2518,7 @@
     <section id="summaryScreen" class="card hidden">
       <div class="label" id="sumModeTitle">RIEPILOGO SESSIONE</div>
 
-      <div class="stats-strip" style="margin-top: 8px;">
+      <div id="sumStatsStrip" class="stats-strip" style="margin-top: 8px;">
         <div class="stat-box">
           <span id="sumLbl1">Punteggio</span>
           <strong id="sumPoints">0</strong>
@@ -2520,6 +2638,7 @@
     // =========================================================================
     let playerProfile = { name: '', email: '' };
     let archiveSessions = [];
+    let gameInterrupted = false; // true se la prova e' stata chiusa con "Termina"
 
     let selectedCategory = null;
     let selectedMode = 'valutazione_scambio';
@@ -2598,17 +2717,18 @@
     let pendingCheckoutIsWin = false;
     let pendingCheckoutAttemptScore = 0;
     let pendingDoubleTarget = null;
-    let pendingDoubleRemBefore = null;
     let pendingPossibleDoubles = [];
     let pendingDoubleSequence = null;
     let manualDoubleSequence = null;
     let manualSequenceDraft = [null, null, null];
     let manualSequenceActiveSlot = 0;
     let x01VisitHistory = [];
+    let x01EditIndex = null; // giro in correzione (indice in x01VisitHistory)
     let x01LegResults = [];
     let x01LegUserDarts = 0;
     let x01BotDarts=0,x01BotScored=0,x01BotFirst9Points=0,x01BotFirst9Darts=0,x01BotDoubleAttempts=0,x01BotDoubleHits=0,x01LegBotDarts=0;
     let x01BotTimers = [];
+    let x01BotForm = 0; // forma del Bot nella partita: da -0.10 a +0.10 rispetto al livello
     let x01BotTurnToken = 0;
 
     // Valutazione dello Scambio & Stato Arena
@@ -2650,13 +2770,39 @@
         if (fallback) fallback.classList.remove('hidden');
       }
     };
+    // La foto puo' fallire prima che questo codice sia pronto: in quel caso il logo di riserva parte ora
+    { const hero = document.getElementById('heroCoverImg'); if (hero && hero.dataset.failed) handleHeroImageError(hero); }
 
     const EXERCISE_GUIDES = {
       valutazione_scambio: {
-        title: 'Valutazione dello Scambio (30 frecce)',
-        objective: 'Individuare con dati reali quale strategia tattica (Martello, Scambia se Sotto, Scambia se Sopra o Scambio Misto) massimizza la tua Average nel Power Scoring.',
-        execution: 'Si gioca su uno standard fisso di 30 frecce (10 giri). Sulla 1ª freccia scegli se partire sul 20 o sul 19; dopo aver registrato l’esito (Triplo, Sopra, Sotto o Fuori), decidi sulla 2ª e 3ª freccia se restare sul settore (Martello) oppure scambiare (20 → 19 e 19 → 18).',
-        stats: 'Calcola l’Average sulle 30 frecce, la resa separata dopo freccia Sopra/Sotto su 20 e 19, emette il verdetto strategico personalizzato (MARTELLO, SCAMBIA SE SOTTO, SCAMBIA SE SOPRA o SCAMBIO MISTO) e confronta ogni prova con lo storico delle sessioni da 30 frecce.'
+        title: 'Strategie singole (30 frecce)',
+        objective: 'Confrontare tre modi di giocare il Power Scoring tenendo la stessa strategia per tutta la prova.',
+        execution: '30 frecce, 10 giri. Martello 20: sempre sul 20. Scambia se non triplo: dopo un singolo scendi di un settore, dopo un triplo resti. Rotazione: 20, 19 e 18.',
+        stats: 'Media, tripli e visite da 100+ per ogni strategia. Prima indicazione da 5 prove ciascuna, verdetto da 10 e solo se la differenza supera la normale oscillazione. Qui i Fuori valgono 0.'
+      },
+      prova_partenza: {
+        title: 'Fase 1 · Conosci i tuoi settori (27 frecce)',
+        objective: 'Sapere quanto rendi su 20, 19 e 18 prima di decidere quando scambiare.',
+        execution: 'Tre blocchi da 9 frecce, uno per settore, in ordine sorteggiato. Tiri il giro intero, poi segni a voce o a mano dove sono andate le frecce: Alto è la zona tra triplo e doppia, Basso quella tra triplo e bull, su qualunque settore. I Fuori valgono i punti veri.',
+        stats: 'Media, tripli e tendenza alto o basso per ogni settore. Con 90 frecce per settore, cioè 10 prove, ti dice da quale conviene partire.'
+      },
+      scambio_guidato: {
+        title: 'Fase 2 · Quando scambiare (30 frecce)',
+        objective: 'Scoprire se, dopo una freccia alta o bassa, ti conviene restare sul settore o passare a uno degli altri due.',
+        execution: 'La prima freccia va sul settore di partenza. A inizio giro l’app ti dà il consiglio completo: da dove partire, dove andare se la freccia è bassa e dove se è alta. Tiri le tre frecce di fila, poi comunichi la sequenza a voce (“basso, triplo, fuori cinque”) o a mano. Dopo un triplo o un fuori resti dove sei, e in un giro si cambia una volta sola. Segui l’indicazione anche se non ti convince: è ciò che rende il confronto onesto.',
+        stats: 'Per ogni situazione confronta i punti veri della freccia successiva. I dati si sommano tra le prove e la regola compare solo quando la differenza è credibile: servono in genere molte centinaia di frecce.'
+      },
+      prova_regola: {
+        title: 'Fase 3 · Regola a confronto',
+        objective: 'Verificare in pedana se la tua regola di scambio porta davvero più punti.',
+        execution: 'Blocchi da 9 frecce in ordine sorteggiato: sempre lo stesso settore, 20-19-18 e la tua regola, se la Fase 2 l’ha già trovata.',
+        stats: 'Media e tripli per sequenza, sommati tra le prove. Verdetto da 90 frecce per sequenza, solo se la differenza è credibile.'
+      },
+      gioco_libero: {
+        title: 'Fase 3 · Gioco libero (30 frecce)',
+        objective: 'Vedere come giochi davvero e quanto spesso segui la tua regola.',
+        execution: 'Tiri come vuoi. Prima di ogni freccia scegli il settore a cui miri, poi segna dove va.',
+        stats: 'Le tue abitudini dopo alto e basso, quante volte hai seguito la regola e quanto ha reso la freccia dopo. Sono osservazioni: non modificano la regola.'
       },
       fisso: {
         title: 'Alto basso sul settore',
@@ -2852,6 +2998,8 @@
     };
 
     function hideAllScreens() {
+      document.body.classList.remove('x01-live', 'lab-live');
+      labVoiceStop();
       ['loginScreen', 'setupScreen', 'gameScreen', 'summaryScreen', 'archiveScreen'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
@@ -2952,7 +3100,7 @@
       document.getElementById('exerciseOptionsWrap').classList.toggle('hidden', hideBottomOptions);
 
       if (cat === 'valutazione') {
-        selectMode('valutazione_scambio');
+        selectMode(labPhase1Left() ? 'prova_partenza' : 'scambio_guidato');
       } else if (cat === 'bot') {
         selectMode(botGame === 'cricket' ? 'cricket_bot' : 'x01_bot');
       } else if (cat === 'custom') {
@@ -3069,7 +3217,20 @@
       document.getElementById('catch40OptionsCard').classList.toggle('hidden', mode !== 'catch40');
       document.getElementById('p1000OptionsCard').classList.toggle('hidden', mode !== 'punti1000');
       document.getElementById('routeOptionsCard').classList.toggle('hidden', mode !== 'route_trainer');
-      document.getElementById('vsStrategyCard').classList.toggle('hidden', mode !== 'valutazione_scambio');
+      const isLab = LAB_MODES.includes(mode);
+      document.getElementById('vsStrategyCard').classList.toggle('hidden', !isLab && mode !== 'valutazione_scambio');
+      document.getElementById('vsOldBox').classList.toggle('hidden', isLab);
+      const inPhase3 = mode === 'prova_regola' || mode === 'gioco_libero';
+      document.getElementById('labStartBox').classList.toggle('hidden', !isLab || mode === 'prova_partenza');
+      document.getElementById('labKindBox').classList.toggle('hidden', !inPhase3);
+      document.getElementById('labTile1').classList.toggle('active', mode === 'prova_partenza');
+      document.getElementById('labTile2').classList.toggle('active', mode === 'scambio_guidato');
+      document.getElementById('labTile3').classList.toggle('active', inPhase3);
+      document.getElementById('labKindRule').classList.toggle('active', mode === 'prova_regola');
+      document.getElementById('labKindFree').classList.toggle('active', mode === 'gioco_libero');
+      document.getElementById('labTileOld').classList.toggle('active', mode === 'valutazione_scambio');
+      if (isLab && mode !== 'prova_partenza') { if (!labFirstChosen) labFirst = labBestStart().start; labMarkStart(); }
+      document.getElementById('labProgress').innerHTML = isLab ? labResultsHtml(mode) : '';
       if (mode === 'valutazione_scambio') renderVsStrategyProgress();
 
 
@@ -3256,7 +3417,7 @@
       const idx = { fuori: 0, dentro_doppia: 1, settore_singolo: 2, settore_errato: 3 };
       const caseNumber = idx[d1] * 16 + idx[d2] * 4 + idx[d3] + 1;
       const pts = (m1[d1] ?? 0) + (m23[d2] ?? 0) + (m23[d3] ?? 0);
-      return { caseNumber, pts, isMax5: caseNumber === 1 };
+      return { caseNumber, pts, isMax5: d1 === 'fuori' && d2 === 'dentro_doppia' && d3 === 'dentro_doppia' };
     }
 
     // =========================================================================
@@ -3431,13 +3592,14 @@
     }
 
     window.startGame = function() {
+      gameInterrupted = false;
       cancelBotAnimation();
       stopP1000Timer();
       clearScambioAlert();
       throwsLog = [];
       currentTarget = selectedMode === 'checkout121'
         ? 121
-        : (selectedMode === 'fisso' ? selectedSingleSector : 20);
+        : (selectedMode === 'atc' ? 1 : (selectedMode === 'fisso' ? selectedSingleSector : 20));
 
       vsCurrentSector = vsStrategy === 'scambia_non_triplo' ? null : vsGuidedSectorFor([]);
       vsPendingContext = null;
@@ -3462,6 +3624,8 @@
       pendingCheckoutIsBust = false;
       pendingCheckoutIsWin = false;
       x01VisitHistory = [];
+      x01EditIndex = null;
+      x01BotForm = !isHumanOpponent() && botLevel > 0 ? Math.random() * 0.2 - 0.1 : 0;
       x01LegResults = [];
       x01LegUserDarts = 0;
       x01BotDarts=0;x01BotScored=0;x01BotFirst9Points=0;x01BotFirst9Darts=0;x01BotDoubleAttempts=0;x01BotDoubleHits=0;x01LegBotDarts=0;
@@ -3507,6 +3671,10 @@
 
       const badgeTitles = {
         valutazione_scambio: 'VALUTAZIONE SCAMBIO (30 FR.)',
+        scambio_guidato: `FASE 2 · DAL ${labFirst}`,
+        prova_partenza: 'FASE 1 · SETTORI',
+        prova_regola: 'FASE 3 · REGOLA',
+        gioco_libero: 'FASE 3 · LIBERO',
         fisso: `ALTO BASSO (${selectedSingleSector})`,
         scambio: 'SCAMBIO OBBLIGATORIO',
         punti1000: p1000SettingType === 'time' ? `1000 PUNTI (${p1000Minutes} MIN)` : `1000 PUNTI (${p1000Attempts} TENT. · ${p1000Attempts * 3} FR.)`,
@@ -3532,11 +3700,13 @@
         quiz_setup: '🧩 QUIZ SETUP (10 MANCHE)'
       };
       document.getElementById('headerBadge').textContent = badgeTitles[selectedMode] || 'ALLENAMENTO';
+      document.body.classList.toggle('x01-live', selectedMode === 'x01_bot');
+      document.body.classList.toggle('lab-live', LAB_MODES.includes(selectedMode));
 
       const allPads = [
         'padValutazioneScambio', 'padFisso', 'padScambio', 'pad1000Punti', 'padDoppiaPrimaFuori', 'padDoppia',
         'padPiuDieciMenoUno', 'padBullCigno', 'padPowerBottoneBull', 'padAtc', 'padBobs27', 'padCatch40', 'padCheckoutDrill',
-        'padJdc', 'padDarts100', 'padDoubles420', 'padHalveIt', 'padShanghai', 'padRouteTrainer', 'padX01Keypad', 'padQuizSetup'
+        'padJdc', 'padDarts100', 'padDoubles420', 'padHalveIt', 'padShanghai', 'padRouteTrainer', 'padX01Keypad', 'padQuizSetup', 'padLab'
       ];
       allPads.forEach(id => document.getElementById(id).classList.add('hidden'));
 
@@ -3553,7 +3723,8 @@
         if (!isHumanOpponent() && botLevel > 0 && cricket.turn === 'bot') cricketBotVisit();
       }
 
-      if (selectedMode === 'valutazione_scambio') document.getElementById('padValutazioneScambio').classList.remove('hidden');
+      if (LAB_MODES.includes(selectedMode)) { document.getElementById('padLab').classList.remove('hidden'); labStart(); }
+      else if (selectedMode === 'valutazione_scambio') document.getElementById('padValutazioneScambio').classList.remove('hidden');
       else if (selectedMode === 'fisso') document.getElementById('padFisso').classList.remove('hidden');
       else if (selectedMode === 'scambio') document.getElementById('padScambio').classList.remove('hidden');
       else if (selectedMode === 'punti1000') {
@@ -3673,7 +3844,10 @@
         else if (outcome === 'd20') pts = 40;
         else if (outcome === 't20') pts = 60;
         else pts = 0;
+        const before1000 = compute1000PuntiStats(throwsLog).curStreakPts;
         throwsLog.push({ target: 20, outcome, pts });
+        const goal1000 = pts > 0 && [...GOALS_1000].reverse().find(g => before1000 < g && before1000 + pts >= g);
+        if (goal1000) showX01Celebration(goal1000 === 1000 ? '🏆 1000 PUNTI!' : `🎯 TRAGUARDO ${goal1000}!`, 1400);
 
         if (p1000SettingType === 'attempts' && throwsLog.length >= p1000Attempts * 3) {
           finishGame();
@@ -4094,14 +4268,29 @@
     // X01 VS BOT KEYPAD & LOGICA
     // =========================================================================
     function resetX01DoubleAskUI() {
-      const box = document.getElementById('x01DoubleAskBox');
-      const step1 = document.getElementById('x01DoubleStep1');
-      const step2 = document.getElementById('x01DoubleStep2');
-      if (box) box.classList.add('hidden');
-      if (step1) step1.classList.remove('hidden');
-      if (step2) step2.classList.add('hidden');
-      const seqPanel = document.getElementById('x01ManualDoublePanel');
-      if (seqPanel) seqPanel.classList.add('hidden');
+      document.getElementById('x01DoubleAskBox')?.classList.add('hidden');
+      document.getElementById('x01ManualDoublePanel')?.classList.add('hidden');
+      document.getElementById('x01KeyArea')?.classList.remove('hidden');
+    }
+    // "Annulla" con la domanda aperta: chiude solo la domanda, il giro precedente non si tocca
+    window.cancelX01DoubleAsk = function() {
+      pendingCheckoutVisitScore = null;
+      pendingCheckoutAttemptScore = 0;
+      pendingCheckoutIsBust = false;
+      pendingCheckoutIsWin = false;
+      pendingDoubleSequence = null;
+      x01TypedBuffer = '';
+      showX01Typed();
+      x01InputLocked = isBotTurn();
+      resetX01DoubleAskUI();
+      updateGameUI();
+    };
+    // Tentativi massimi in doppia quando il leg e' chiuso (es. da 141 l'unica freccia in doppia e' la terza)
+    function x01MaxWinAttempts(rem) {
+      const isDouble = v => v === 50 || (v >= 2 && v <= 40 && v % 2 === 0);
+      if (isDouble(rem)) return 3;
+      for (let n = 1; n <= 20; n++) for (const v of [n, n * 2, n * 3]) if (isDouble(rem - v)) return 2;
+      return isDouble(rem - 25) || isDouble(rem - 50) ? 2 : 1;
     }
 
     // Regole logiche: S = resto partenza (<=170), P = punteggio ottenuto.
@@ -4194,30 +4383,43 @@
       const base = (!pendingCheckoutIsWin && pendingPossibleDoubles.length)
         ? pendingPossibleDoubles
         : [pendingDoubleTarget, ...pendingPossibleDoubles];
-      const opts = [...new Set(base.filter(Boolean))].slice(0, 6);
-      wrap.innerHTML = opts.map(d => `<button type="button" onclick="pendingDoubleTarget='${d}'; renderDoubleTargetChips();" style="padding:9px 0; border-radius:10px; font-weight:900; cursor:pointer; border:2px solid ${d === pendingDoubleTarget ? '#10b981' : 'rgba(255,255,255,0.16)'}; background:${d === pendingDoubleTarget ? 'rgba(16,185,129,0.25)' : 'rgba(255,255,255,0.06)'}; color:#f8fafc;">${d}</button>`).join('');
+      const opts = [...new Set(base.filter(Boolean))].slice(0, 4);
+      const other = pendingDoubleTarget && !opts.includes(pendingDoubleTarget);
+      const css = on => `min-height:48px; border-radius:10px; font-size:1rem; font-weight:900; cursor:pointer; border:2px solid ${on ? '#10b981' : 'rgba(255,255,255,0.16)'}; background:${on ? 'rgba(16,185,129,0.25)' : 'rgba(255,255,255,0.06)'}; color:#f8fafc;`;
+      wrap.innerHTML = opts.map(d => `<button type="button" onclick="chooseX01DoubleTarget('${d}')" style="${css(d === pendingDoubleTarget)}">${d}</button>`).join('') +
+        `<select id="x01OtherDouble" aria-label="Altra doppia" onchange="chooseX01DoubleTarget(this.value)" style="${css(other)} background-color:#1b2638; text-align:center; text-align-last:center; font-family:inherit; font-size:0.9rem; padding:0; appearance:none; -webkit-appearance:none; min-width:0; width:100%;">
+          ${x01DoubleSequenceOptions(other ? pendingDoubleTarget : '').replace('>—<', '>Altra ▾<')}</select>`;
     }
+    window.chooseX01DoubleTarget = function(target) {
+      if (target) pendingDoubleTarget = target;
+      renderDoubleTargetChips();
+    };
     function openX01DoubleAskStep1() {
+      const rem = currentX01Rem();
       pendingDoubleSequence = null;
-      pendingDoubleRemBefore = (pendingCheckoutIsWin || pendingCheckoutIsBust)
-        ? x01UserRem : x01UserRem - (pendingCheckoutVisitScore || 0);
-      if (pendingDoubleRemBefore <= 0) pendingDoubleRemBefore = x01UserRem;
       const analysisScore = pendingCheckoutIsBust ? pendingCheckoutAttemptScore : (pendingCheckoutVisitScore || 0);
-      if (x01UserRem > 100 && !pendingCheckoutIsBust) {
-        pendingPossibleDoubles = x01MatrixAnalysis(x01UserRem, analysisScore).options;
+      if (rem > 100 && !pendingCheckoutIsBust) {
+        pendingPossibleDoubles = x01MatrixAnalysis(rem, analysisScore).options;
       } else {
-        pendingPossibleDoubles = x01OrderedDoubleTargets(x01UserRem, analysisScore);
+        pendingPossibleDoubles = x01OrderedDoubleTargets(rem, analysisScore);
       }
-      if (pendingPossibleDoubles.length) {
+      // Leg chiuso: la doppia dedotta resta la prima scelta; negli altri casi la piu' probabile
+      if (pendingPossibleDoubles.length && !(pendingCheckoutIsWin && rem <= 50)) {
         pendingDoubleTarget = pendingPossibleDoubles[0];
       }
+      const sc = pendingCheckoutVisitScore || 0;
+      document.getElementById('x01AskTitle').textContent = pendingCheckoutIsWin ? `${sc} → CHIUSO! 🏆`
+        : pendingCheckoutIsBust ? `💥 BUST → resti a ${rem}`
+        : `${sc} punti → restano ${rem - sc}`;
+      const max = pendingCheckoutIsWin ? x01MaxWinAttempts(rem) : 3;
+      const counts = Array.from({ length: max + 1 }, (_, i) => i).slice(pendingCheckoutIsWin ? 1 : 0);
+      const row = document.getElementById('x01DoubleCountRow');
+      row.style.gridTemplateColumns = `repeat(${counts.length}, 1fr)`;
+      row.innerHTML = counts.map(n => `<button type="button" class="x01-count-btn" onclick="confirmX01DoubleDarts(${n})">${n}</button>`).join('');
       renderDoubleTargetChips();
-      const box = document.getElementById('x01DoubleAskBox');
-      const step1 = document.getElementById('x01DoubleStep1');
-      const step2 = document.getElementById('x01DoubleStep2');
-      if (step1) step1.classList.remove('hidden');
-      if (step2) step2.classList.add('hidden');
-      if (box) box.classList.remove('hidden');
+      document.getElementById('x01ManualDoublePanel')?.classList.add('hidden');
+      document.getElementById('x01KeyArea')?.classList.add('hidden');
+      document.getElementById('x01DoubleAskBox')?.classList.remove('hidden');
       const kp = document.getElementById('padX01Keypad');
       if (kp) { kp.style.opacity = '1'; kp.style.pointerEvents = 'auto'; }
     }
@@ -4292,7 +4494,7 @@
       const panel = document.getElementById('x01ManualDoublePanel');
       if (!panel) return;
       panel.classList.toggle('hidden');
-      const deduced = x01DeducedDouble(x01UserRem, 0, false);
+      const deduced = x01DeducedDouble(currentX01Rem(), 0, false);
       manualSequenceDraft = [pendingDoubleTarget || deduced, pendingDoubleTarget || deduced, pendingDoubleTarget || deduced];
       manualSequenceActiveSlot = 0;
       renderX01ManualSequencePanel();
@@ -4328,15 +4530,6 @@
       if (badge) badge.textContent = '';
       return count;
     }
-    window.answerX01HadDoubleDarts = function(hadDoubles) {
-      if (!hadDoubles) {
-        confirmX01DoubleDarts(0);
-        return;
-      }
-      document.getElementById('x01DoubleStep1')?.classList.add('hidden');
-      document.getElementById('x01DoubleStep2')?.classList.remove('hidden');
-    };
-
     const X01_CHECKOUTS = {
       170:'T20 · T20 · Bull',167:'T20 · T19 · Bull',164:'T20 · T18 · Bull',161:'T20 · T17 · Bull',
       160:'T20 · T20 · D20',158:'T20 · T20 · D19',157:'T20 · T19 · D20',156:'T20 · T20 · D18',
@@ -4553,13 +4746,14 @@
       if (x01TypedBuffer.length >= 3) return;
       x01TypedBuffer += String(d);
       if (parseInt(x01TypedBuffer, 10) > 180) x01TypedBuffer = '180';
-      document.getElementById('x01TypedDisplay').textContent = x01TypedBuffer || '0';
+      showX01Typed();
     };
 
     window.clearX01Typed = function() {
       if (pendingCheckoutVisitScore !== null) return;
+      if (x01EditIndex !== null && x01TypedBuffer === '') { cancelX01Edit(); return; }
       x01TypedBuffer = '';
-      document.getElementById('x01TypedDisplay').textContent = '0';
+      showX01Typed();
     };
 
     window.quickX01Score = function(val) {
@@ -4567,7 +4761,7 @@
       if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
       x01TypedBuffer = String(val);
-      document.getElementById('x01TypedDisplay').textContent = x01TypedBuffer;
+      showX01Typed();
       submitX01Visit();
     };
 
@@ -4575,9 +4769,10 @@
       if (x01InputLocked) return;
       if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
+      if (x01EditIndex !== null) { applyX01Edit(0, true); return; }
       if (!isHumanOpponent() && botLevel > 0) { x01InputLocked = true; updateGameUI(); }
       x01TypedBuffer = '';
-      document.getElementById('x01TypedDisplay').textContent = '0';
+      showX01Typed();
       showX01Celebration('💥 BUST!', 800);
       if (x01NeedsDoubleAsk(currentX01Rem(), 0, 'bust')) {
         pendingCheckoutVisitScore = 0;
@@ -4602,9 +4797,10 @@
       if (x01InputLocked) return;
       if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
+      if (x01EditIndex !== null) { applyX01Edit(0, false); return; }
       if (!isHumanOpponent() && botLevel > 0) { x01InputLocked = true; updateGameUI(); }
       x01TypedBuffer = '';
-      document.getElementById('x01TypedDisplay').textContent = '0';
+      showX01Typed();
       if (x01NeedsDoubleAsk(currentX01Rem(), 0, 'noscore')) {
         pendingCheckoutVisitScore = 0;
         pendingCheckoutIsBust = false;
@@ -4620,14 +4816,17 @@
       if (x01InputLocked) return;
       if (isBotTurn()) return;
       if (pendingCheckoutVisitScore !== null) return;
+      if (x01EditIndex !== null && x01TypedBuffer === '') { cancelX01Edit(); return; }
       const score = parseInt(x01TypedBuffer || '0', 10);
-      if (!isHumanOpponent() && botLevel > 0) { x01InputLocked = true; updateGameUI(); }
       x01TypedBuffer = '';
-      document.getElementById('x01TypedDisplay').textContent = '0';
+      showX01Typed();
 
       if (score > 180 || [163,166,169,172,173,175,176,178,179].includes(score)) {
+        showX01Celebration(`${score}: impossibile con 3 frecce`, 1300);
         return;
       }
+      if (x01EditIndex !== null) { applyX01Edit(score, false); return; }
+      if (!isHumanOpponent() && botLevel > 0) { x01InputLocked = true; updateGameUI(); }
 
       const newRem = currentX01Rem() - score;
       if (newRem < 0 || newRem === 1) {
@@ -4768,10 +4967,89 @@
       finishGame();
     };
 
+    // ===== TABELLONE A GIRI E CORREZIONE DI UN PUNTEGGIO =====
+    // Giri del leg in corso (o di quello appena chiuso): ogni leg finisce con un checkout
+    function x01LegVisits() {
+      const over = x01UserRem === 0 || x01BotRem === 0;
+      let i = x01VisitHistory.length - (over ? 2 : 1);
+      while (i >= 0 && !x01VisitHistory[i].checkout) i--;
+      return x01VisitHistory.slice(i + 1).map((v, k) => ({ v, h: i + 1 + k }));
+    }
+    function showX01Typed() {
+      const el = document.getElementById('x01LiveCell');
+      if (el) el.textContent = x01TypedBuffer || '…';
+    }
+    function renderX01Rounds() {
+      const over = x01UserRem === 0 || x01BotRem === 0, visits = x01LegVisits(), canEdit = !over && !x01InputLocked && pendingCheckoutVisitScore === null;
+      const side = who => { let rem = x01StartScore; return visits.filter(x => x.v.who === who).map(x => ({ ...x, rem: rem -= x.v.score })); };
+      const cols = { user: side('user'), bot: side('bot') };
+      const live = over || x01EditIndex !== null ? null : x01TurnOwner;
+      const rows = Math.max(6, cols.user.length + (live === 'user' ? 1 : 0), cols.bot.length + (live === 'bot' ? 1 : 0));
+      const typed = `<span id="x01LiveCell">${x01TypedBuffer || '…'}</span>`;
+      const cell = (who, r) => {
+        const x = cols[who][r];
+        if (!x) return live === who && r === cols[who].length ? `<div class="x01-sc live">${typed}</div><div class="x01-rs"></div>` : '<div class="x01-sc"></div><div class="x01-rs"></div>';
+        const label = x.v.bust ? 'BUST' : x.v.score, cls = `x01-sc ${who}${x.v.bust ? ' bust' : x.v.score === 180 ? ' max' : x.v.score >= 100 ? ' ton' : ''}`;
+        const res = `<div class="x01-rs">${x.v.checkout ? '✓' : x.rem}</div>`;
+        if (x.h === x01EditIndex) return `<div class="x01-sc live" data-edit="1">${typed}</div>${res}`;
+        return canEdit && (who === 'user' || isHumanOpponent())
+          ? `<button type="button" class="${cls}" onclick="editX01Visit(${x.h})" aria-label="Correggi ${label}">${label}</button>${res}` : `<div class="${cls}">${label}</div>${res}`;
+      };
+      const wrap = document.getElementById('x01RoundTable');
+      wrap.innerHTML = '<div class="x01-row head"><div>Punti</div><div>Resta</div><div>Frecce</div><div>Punti</div><div>Resta</div></div><div class="x01-rows">' +
+        Array.from({ length: rows }, (_, r) => `<div class="x01-row">${cell('user', r)}<div class="x01-nd">${(r + 1) * 3}</div>${cell('bot', r)}</div>`).join('') + '</div>';
+      const list = wrap.lastElementChild, focus = list.querySelector('[data-edit]') || list.querySelector('.live');
+      list.scrollTop = focus ? focus.parentElement.offsetTop - list.offsetTop + focus.parentElement.offsetHeight - list.clientHeight : list.scrollHeight;
+      const bar = document.getElementById('x01EditBar');
+      bar.classList.toggle('hidden', x01EditIndex === null);
+      if (x01EditIndex !== null) {
+        const e = x01VisitHistory[x01EditIndex];
+        bar.innerHTML = '<span></span><button type="button" onclick="cancelX01Edit()">Lascia com’era</button>';
+        bar.firstChild.textContent = `✏️ ${playerDisplayName(e.who)}: era ${e.bust ? 'BUST' : e.score}, correggi e OK`;
+      }
+    }
+    window.editX01Visit = function(h) {
+      const v = x01VisitHistory[h];
+      if (!v || v.checkout || x01InputLocked || pendingCheckoutVisitScore !== null || (v.who === 'bot' && !isHumanOpponent())) return;
+      x01EditIndex = h; x01TypedBuffer = ''; updateGameUI();
+    };
+    window.cancelX01Edit = function() { x01EditIndex = null; x01TypedBuffer = ''; updateGameUI(); };
+    // Corregge un giro del leg in corso e ricalcola tutto cio' che viene dopo, turno compreso
+    function applyX01Edit(score, bust) {
+      const h = x01EditIndex, v = x01VisitHistory[h], who = v.who, delta = score - v.score;
+      let rem = x01StartScore;
+      for (const x of x01LegVisits().filter(x => x.v.who === who)) {
+        rem -= x.h === h ? score : x.v.score;
+        if (rem < 2) {
+          x01TypedBuffer = ''; showX01Typed();
+          showX01Celebration(rem === 0 && x.h === h ? 'Chiude il leg: usa Annulla e reinserisci' : 'Non possibile: i punti rimasti non bastano', 2200);
+          return;
+        }
+      }
+      const k = x01VisitHistory.slice(0, h).filter(x => x.who === who).length;
+      const own = throwsLog.filter(t => t.type === who && t.remBefore !== undefined), entry = own[k], p = throwsLog.indexOf(entry);
+      const legVisit = x01LegVisits().filter(x => x.v.who === who && x.h < h).length;
+      const first9 = legVisit < 3 ? delta : 0, fix = x => { x.score = score; if (bust) x.bust = true; else delete x.bust; };
+      fix(v); if (entry) fix(entry);
+      if (who === 'user') { x01UserRem -= delta; x01UserScored += delta; x01First9Points += first9; }
+      else { x01BotRem -= delta; x01BotScored += delta; x01BotFirst9Points += first9; }
+      throwsLog.slice(p + 1).forEach(t => {
+        if (t.remBefore === undefined) return;
+        if (t.type === who) t.remBefore -= delta; else t.opponentRemBefore -= delta;
+        const z = t.x01Snapshot;
+        if (!z) return;
+        if (who === 'user') { z.userRem -= delta; z.userScored += delta; z.f9p += first9; }
+        else { z.botRem -= delta; z.botScored += delta; z.bf9p += first9; }
+        if (z.history[h]) fix(z.history[h]);
+      });
+      x01EditIndex = null; x01TypedBuffer = '';
+      updateGameUI();
+    }
+
     function x01Snapshot(){return {userRem:x01UserRem,botRem:x01BotRem,turn:x01TurnOwner,userLegs:x01UserLegsWon,botLegs:x01BotLegsWon,leg:x01LegNumber,userDarts:x01UserDarts,userScored:x01UserScored,f9p:x01First9Points,f9d:x01First9Darts,dblA:x01DoubleAttempts,dblH:x01DoubleHits,botDarts:x01BotDarts,botScored:x01BotScored,bf9p:x01BotFirst9Points,bf9d:x01BotFirst9Darts,bdblA:x01BotDoubleAttempts,bdblH:x01BotDoubleHits,legUserDarts:x01LegUserDarts,legBotDarts:x01LegBotDarts,history:JSON.parse(JSON.stringify(x01VisitHistory)),legResults:JSON.parse(JSON.stringify(x01LegResults))};}
     function restoreX01Snapshot(x){x01UserRem=x.userRem;x01BotRem=x.botRem;x01TurnOwner=x.turn;x01UserLegsWon=x.userLegs;x01BotLegsWon=x.botLegs;x01LegNumber=x.leg;x01UserDarts=x.userDarts;x01UserScored=x.userScored;x01First9Points=x.f9p;x01First9Darts=x.f9d;x01DoubleAttempts=x.dblA;x01DoubleHits=x.dblH;x01BotDarts=x.botDarts;x01BotScored=x.botScored;x01BotFirst9Points=x.bf9p;x01BotFirst9Darts=x.bf9d;x01BotDoubleAttempts=x.bdblA;x01BotDoubleHits=x.bdblH;x01LegUserDarts=x.legUserDarts;x01LegBotDarts=x.legBotDarts;x01VisitHistory=x.history;x01LegResults=x.legResults;x01InputLocked=isBotTurn();}
     function x01VisitDetail(score,dblDarts,extra){const who=x01TurnOwner;return Object.assign({leg:x01LegNumber,starter:getX01StarterForLeg(x01LegNumber),who,playerName:playerDisplayName(who),remBefore:who==='user'?x01UserRem:x01BotRem,opponentRemBefore:who==='user'?x01BotRem:x01UserRem,dartsBeforeLeg:who==='user'?x01LegUserDarts:x01LegBotDarts,score,dblDarts:dblDarts||0,doubleTarget:dblDarts>0?pendingDoubleTarget:null,doubleSequence:dblDarts>0?pendingDoubleSequence:null,x01Snapshot:x01Snapshot()},extra||{});}
-    function addX01Stats(who,score,dblDarts,hit){if(who==='user'){x01UserDarts+=3;x01UserScored+=score;if(x01First9Darts<9){x01First9Points+=score;x01First9Darts+=3;}x01DoubleAttempts+=dblDarts;if(hit)x01DoubleHits++;x01LegUserDarts+=3;}else{x01BotDarts+=3;x01BotScored+=score;if(x01BotFirst9Darts<9){x01BotFirst9Points+=score;x01BotFirst9Darts+=3;}x01BotDoubleAttempts+=dblDarts;if(hit)x01BotDoubleHits++;x01LegBotDarts+=3;}}
+    function addX01Stats(who,score,dblDarts,hit){if(who==='user'){x01UserDarts+=3;x01UserScored+=score;if(x01LegUserDarts<9){x01First9Points+=score;x01First9Darts+=3;}x01DoubleAttempts+=dblDarts;if(hit)x01DoubleHits++;x01LegUserDarts+=3;}else{x01BotDarts+=3;x01BotScored+=score;if(x01LegBotDarts<9){x01BotFirst9Points+=score;x01BotFirst9Darts+=3;}x01BotDoubleAttempts+=dblDarts;if(hit)x01BotDoubleHits++;x01LegBotDarts+=3;}}
     function recordX01Bust(dblDarts){const who=x01TurnOwner;const detail=x01VisitDetail(0,dblDarts);addX01Stats(who,0,dblDarts,false);throwsLog.push(Object.assign({type:who,bust:true},detail));x01VisitHistory.push({who,score:0,bust:true});x01TurnOwner=otherX01Player(who);triggerBotTurn();}
     function applyUserX01Score(score,dblDarts){const who=x01TurnOwner;const detail=x01VisitDetail(score,dblDarts);if(who==='user')x01UserRem-=score;else x01BotRem-=score;addX01Stats(who,score,dblDarts,false);throwsLog.push(Object.assign({type:who},detail));x01VisitHistory.push({who,score});if(score>=100)showX01Celebration(`🎯 ${score}!`);x01TurnOwner=otherX01Player(who);triggerBotTurn();}
     window.confirmX01DoubleDarts=function(dblDarts){resetX01DoubleAskUI();const sc=pendingCheckoutVisitScore||0,wasBust=pendingCheckoutIsBust,wasWin=pendingCheckoutIsWin,who=x01TurnOwner;pendingCheckoutVisitScore=null;pendingCheckoutIsBust=false;pendingCheckoutIsWin=false;
@@ -4784,68 +5062,52 @@
       x01BotTimers = [];
     }
 
-    // Freccette realmente ottenibili sul board, in ordine di probabilita' per un bot che mira al 20/19
-    const BOT_DARTS = [
-      { label: 'T20', pts: 60 }, { label: 'S20', pts: 20 }, { label: 'S5', pts: 5 }, { label: 'S1', pts: 1 },
-      { label: 'T19', pts: 57 }, { label: 'S19', pts: 19 }, { label: 'T18', pts: 54 }, { label: 'S18', pts: 18 },
-      { label: 'Bull', pts: 25 }, { label: 'D20', pts: 40 }, { label: 'T17', pts: 51 }, { label: 'S17', pts: 17 },
-      { label: 'D18', pts: 36 }, { label: 'D16', pts: 32 }, { label: 'T15', pts: 45 }, { label: 'S15', pts: 15 },
-      { label: 'D12', pts: 24 }, { label: 'D10', pts: 20 }, { label: 'D8', pts: 16 }, { label: 'D5', pts: 10 },
-      { label: 'D1', pts: 2 }, { label: 'Fuori', pts: 0 }
-    ];
-    const BOT_ALL_DARTS = (() => {
-      const list = [...BOT_DARTS];
-      for (let n = 20; n >= 1; n--) {
-        list.push({ label: `T${n}`, pts: n * 3 });
-        list.push({ label: `D${n}`, pts: n * 2 });
-        list.push({ label: `S${n}`, pts: n });
-      }
-      list.push({ label: 'DBull', pts: 50 });
-      const seen = new Set();
-      return list.filter(d => {
-        const k = d.label;
-        if (seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      });
-    })();
-
-    // Scompone il totale del giro in 3 frecce reali e credibili per chi mira a 20/19/18
-    function decomposeBotVisit(total, checkout) {
-      if (checkout) {
-        const hint = getX01CheckoutHint(total);
-        if (hint) {
-          return hint.split(' · ').map(tok => {
-            if (tok === 'Bull') return { label: 'DBull', pts: 50 };
-            const mult = tok[0] === 'T' ? 3 : (tok[0] === 'D' ? 2 : 1);
-            const num = parseInt(tok.slice(1), 10);
-            return { label: tok, pts: num * mult };
-          });
-        }
-      }
-      const pool = [
-        { label: 'T20', pts: 60 }, { label: 'S20', pts: 20 }, { label: 'S5', pts: 5 }, { label: 'S1', pts: 1 },
-        { label: 'T19', pts: 57 }, { label: 'S19', pts: 19 }, { label: 'S3', pts: 3 }, { label: 'S7', pts: 7 },
-        { label: 'T18', pts: 54 }, { label: 'S18', pts: 18 }, { label: 'S4', pts: 4 }, { label: 'S13', pts: 13 },
-        { label: 'T17', pts: 51 }, { label: 'S17', pts: 17 }, { label: 'Bull', pts: 25 }, { label: 'DBull', pts: 50 },
-        { label: 'Fuori', pts: 0 }
-      ];
-      const weight = d => ({ T20: 50, T19: 36, T18: 30, T17: 22, S20: 34, S19: 26, S18: 20, S17: 16,
-        S5: 28, S1: 28, S3: 18, S7: 14, S4: 12, S13: 10, Bull: 12, DBull: 10, Fuori: -6 }[d.label] || 0);
-      const combos = [];
-      for (const a of pool) for (const b of pool) for (const c of pool) {
-        if (a.pts + b.pts + c.pts === total) combos.push([a, b, c]);
-      }
-      if (!combos.length) {
-        // Totale non scomponibile con frecce credibili: giro classico da 26
-        return [{ label: 'S20', pts: 20 }, { label: 'S5', pts: 5 }, { label: 'S1', pts: 1 }];
-      }
-      combos.sort((x, y) =>
-        y.reduce((acc, d) => acc + weight(d), 0) - x.reduce((acc, d) => acc + weight(d), 0));
-      const top = combos.slice(0, Math.min(8, combos.length));
-      return top[Math.floor(Math.random() * top.length)];
+    // ===== BOT X01: ogni freccia e' un tiro simulato sul bersaglio =====
+    // Media reale su 501 -> dispersione del tiro in mm (calibrata con 20.000 leg per valore)
+    const BOT_SPREAD = [[43.1, 18], [48.3, 16], [54.8, 14], [58.3, 13], [62.4, 12], [66.9, 11], [71.9, 10], [77.2, 9], [83.2, 8], [89.4, 7], [96.9, 6], [106, 5], [116.6, 4]];
+    const BOT_BOARD = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+    function botSpread() {
+      const avg = botLevel * 10 * (1 + x01BotForm);
+      const i = Math.max(1, BOT_SPREAD.findIndex(([a]) => a >= avg)), [a0, s0] = BOT_SPREAD[i - 1], [a1, s1] = BOT_SPREAD[i];
+      return s0 + (s1 - s0) * (avg - a0) / (a1 - a0);
     }
-
+    function botTarget(rem) {
+      if (rem <= 40) return rem % 2 === 0 ? `D${rem / 2}` : `S${rem - [32, 16, 8, 4, 2].find(l => l < rem)}`;
+      const route = X01_CHECKOUTS[rem];
+      return route ? route.split(' · ')[0] : (Math.random() < 0.15 ? 'T19' : 'T20');
+    }
+    function botDart(target, spread) {
+      const num = parseInt(target.slice(1), 10), ang = BOT_BOARD.indexOf(num) * Math.PI / 10;
+      const rad = target === 'Bull' ? 0 : target[0] === 'T' ? 103 : target[0] === 'D' ? 166 : 134;
+      const noise = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()) * spread;
+      const x = (rad ? rad * Math.sin(ang) : 0) + noise(), y = (rad ? rad * Math.cos(ang) : 0) + noise(), r = Math.hypot(x, y);
+      if (r <= 6.35) return { label: 'DBull', pts: 50, dbl: true };
+      if (r <= 15.9) return { label: 'Bull', pts: 25 };
+      if (r > 170) return { label: 'Fuori', pts: 0 };
+      const n = BOT_BOARD[Math.floor((((Math.atan2(x, y) * 180 / Math.PI + 9) % 360 + 360) % 360) / 18)];
+      if (r >= 162) return { label: `D${n}`, pts: n * 2, dbl: true };
+      return r >= 99 && r <= 107 ? { label: `T${n}`, pts: n * 3 } : { label: `S${n}`, pts: n };
+    }
+    function botVisit(startRem) {
+      const darts = [], spread = botSpread();
+      let rem = startRem;
+      while (darts.length < 3) {
+        const d = botDart(botTarget(rem), spread);
+        darts.push(d); rem -= d.pts;
+        if (rem === 0 && d.dbl) return { darts, total: startRem, checkout: true, bust: false };
+        if (rem <= 1) return { darts, total: 0, checkout: false, bust: true };
+      }
+      return { darts, total: startRem - rem, checkout: false, bust: false };
+    }
+    // First 9 e doppie del Bot, ricavati dalle stesse frecce mostrate a schermo:
+    // e' un tentativo in doppia ogni freccia tirata con un resto chiudibile in un colpo (2-40 pari oppure 50)
+    function addBotVisitStats(darts, total, checkout) {
+      if (x01LegBotDarts < 9) { x01BotFirst9Points += total; x01BotFirst9Darts += 3; }
+      let rem = x01BotRem, tries = 0;
+      darts.forEach(d => { if (rem === 50 || (rem >= 2 && rem <= 40 && rem % 2 === 0)) tries++; rem -= d.pts; });
+      x01BotDoubleAttempts += checkout ? Math.max(1, tries) : tries;
+      if (checkout) x01BotDoubleHits++;
+    }
     function triggerBotTurn() {
       if (isHumanOpponent()) { x01InputLocked=false; updateGameUI(); return; }
       if (botLevel === 0) {
@@ -4859,16 +5121,8 @@
       x01TurnOwner = 'bot';
       updateGameUI();
 
-      const targetAvg = 25 + botLevel * 7.5;
-      let botScore = Math.round(targetAvg + (Math.random() * 28 - 14));
-      botScore = Math.max(20, Math.min(140, botScore));
-
-      const isCheckout = x01BotRem <= 100 && Math.random() < (botLevel * 0.045);
-      if (!isCheckout && x01BotRem - botScore <= 1) {
-        botScore = Math.max(0, x01BotRem - 32);
-      }
-      const visitTotal = isCheckout ? x01BotRem : botScore;
-      const darts = decomposeBotVisit(visitTotal, isCheckout);
+      const { darts, total: visitTotal, checkout: isCheckout, bust: isBust } = botVisit(x01BotRem);
+      const botScore = visitTotal;
       const visitEl = document.getElementById('x01BotLastVisit');
 
       // Le 3 frecce del Bot scorrono in circa 2 secondi, poi si applica la somma
@@ -4884,6 +5138,7 @@
 
       x01BotTimers.push(setTimeout(() => {
         if (token !== x01BotTurnToken) return;
+        addBotVisitStats(darts, visitTotal, isCheckout);
         if (isCheckout) {
           x01BotRem = 0;
           x01BotLegsWon++; x01BotDarts+=3;x01BotScored+=visitTotal;x01LegBotDarts+=3;
@@ -4897,10 +5152,10 @@
           return;
         }
         x01BotRem -= botScore; x01BotDarts+=3;x01BotScored+=botScore;x01LegBotDarts+=3;
-        x01VisitHistory.push({ who: 'bot', score: botScore });
+        x01VisitHistory.push(isBust ? { who: 'bot', score: 0, bust: true } : { who: 'bot', score: botScore });
         x01TurnOwner = 'user';
         x01InputLocked = false;
-        visitEl.innerHTML = `Ultimo giro: ${darts.map(d => d.label).join(' · ')} = <strong>${botScore} pt</strong>`;
+        visitEl.innerHTML = `Ultimo giro: ${darts.map(d => d.label).join(' · ')} = <strong>${isBust ? 'BUST' : botScore + ' pt'}</strong>`;
         updateGameUI();
       }, 450 + darts.length * 550 + 250));
     }
@@ -4959,10 +5214,54 @@
       updateGameUI();
     };
 
+    // Statistiche X01 di un giocatore
+    function x01PlayerStats(who) {
+      const u = who === 'user', darts = u ? x01UserDarts : x01BotDarts, f9d = u ? x01First9Darts : x01BotFirst9Darts;
+      const hits = u ? x01DoubleHits : x01BotDoubleHits, tries = u ? x01DoubleAttempts : x01BotDoubleAttempts;
+      return {
+        name: playerDisplayName(who), legs: u ? x01UserLegsWon : x01BotLegsWon,
+        avg3: darts ? parseFloat(((u ? x01UserScored : x01BotScored) / darts * 3).toFixed(1)) : 0,
+        first9: f9d ? parseFloat(((u ? x01First9Points : x01BotFirst9Points) / f9d * 3).toFixed(1)) : 0,
+        doubleHits: hits, doubleAttempts: tries,
+        doublePct: tries ? Math.round(hits / tries * 100) : 0
+      };
+    }
+    function x01StatsLine(p) {
+      return `${p.name}: Avg ${p.avg3.toFixed(1)}` + ` · F9 ${p.first9.toFixed(1)} · Doppie ${p.doublePct}% (${p.doubleHits}/${p.doubleAttempts})`;
+    }
+    function x01CompareHtml(a, b) {
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const rows = [
+        ['Leg vinti', p => p.legs], ['Media 3 frecce', p => p.avg3.toFixed(1)],
+        ['First 9', p => p.first9.toFixed(1)],
+        ['Doppie', p => `${p.doublePct}% (${p.doubleHits}/${p.doubleAttempts})`]
+      ];
+      if (b.form !== undefined) rows.push(['Forma del Bot', p => p.form === undefined ? '' : `${p.form > 0 ? '+' : ''}${p.form}%`]);
+      return `<table class="x01-compare"><tr><th></th><th style="color:#6ee7b7;">${esc(a.name)}</th><th style="color:#fca5a5;">${esc(b.name)}</th></tr>` +
+        rows.map(([l, f]) => `<tr><td>${l}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('') + '</table>';
+    }
+    // Partite Vs Utente salvate prima di questa versione: dati del giocatore 2 ricavati dai giri in archivio
+    function x01ArchivedOpponentLine(s) {
+      const d = s.metrics && s.metrics.matchDetail;
+      if (!d || d.opponentType !== 'human' || s.metrics.opponentStats || !(d.opponentVisits || []).length) return '';
+      const v = d.opponentVisits, tries = v.reduce((a, t) => a + (t.dblDarts || 0), 0), hits = v.filter(t => t.checkout).length;
+      return `${d.opponentName}: Avg ${(v.reduce((a, t) => a + (t.score || 0), 0) / v.length).toFixed(1)} · Doppie ${tries ? Math.round(hits / tries * 100) : 0}% (${hits}/${tries})`;
+    }
     window.undoLastThrow = function() {
+      if (selectedMode === 'x01_bot' && pendingCheckoutVisitScore !== null) { cancelX01DoubleAsk(); return; }
+      if (selectedMode === 'x01_bot' && x01EditIndex !== null) { cancelX01Edit(); return; }
       if (throwsLog.length === 0) return;
       const popped = throwsLog.pop();
       if (selectedMode === 'x01_bot' && popped.x01Snapshot) { cancelBotAnimation(); restoreX01Snapshot(popped.x01Snapshot); }
+      if (selectedMode === 'atc') currentTarget = popped.target;
+      if (LAB_MODES.includes(selectedMode)) { labNext = popped.plan; labView = throwsLog.length % 3 ? 'entry' : 'advice'; labLast = ''; } // stessa indicazione di prima
+      if (selectedMode === 'bobs27') { bobs27Index--; bobs27Score -= popped.delta; }
+      if (selectedMode === 'catch40') { catch40Index--; catch40Score -= popped.pts; }
+      if (selectedMode === 'jdc') { jdcScore -= popped.pts; jdcIndex = Math.floor(throwsLog.length / 3); }
+      if (selectedMode === 'checkout121' || selectedMode === 'checkout170') {
+        checkoutAttemptsDone--; if (popped.success) checkoutHitsCount--;
+        currentTarget = popped.target;
+      }
       if (selectedMode === 'bull_cigno' && popped.snapshot) {
         bullCignoScore = popped.snapshot.score;
         bullCignoPhase = popped.snapshot.phase;
@@ -5028,6 +5327,8 @@
     // =========================================================================
     // AGGIORNAMENTO INTERFACCIA LIVE IN GIOCO
     // =========================================================================
+    const GOALS_1000 = [250, 500, 750, 1000];
+    function next1000Goal(pts) { return GOALS_1000.find(g => pts < g) || 1000; }
     function compute1000PuntiStats(log) {
       let curStreakPts = 0;
       let bestStreakPts = 0;
@@ -5061,22 +5362,23 @@
 
     function x01SetupAdvice(userRem, botRem) {
       if (userRem < 171 || userRem > 350) return null;
-      const bogey = [159,162,163,165,166,168,169];
       if (botRem <= 170) {
         const need = Math.max(0, userRem - 170);
-        return { level: 'immediata', text: `⚠️ Avversario a ${botRem}, in chiusura: devi lasciarti una chiusura. Fai almeno ${need} punti e lascia 170 o meno, evitando ${bogey.join('/')}.` };
+        return { level: 'immediata', text: `⚠️ Avversario a ${botRem}: fai almeno ${need} e lascia una chiusura` };
       }
       if (botRem <= 230) {
-        return { level: 'prossima', text: `🟠 Avversario a ${botRem}: al prossimo giro può chiudere. Obiettivo lasciare 170 o meno; se non arrivi, lascia 40/32 al giro dopo.` };
+        return { level: 'prossima', text: `🟠 Avversario a ${botRem}, quasi in chiusura: lascia 170 o meno` };
       }
       const leave = userRem - 40 <= 180 ? 40 : 32;
-      return { level: 'sicura', text: `🟢 Avversario a ${botRem}, lontano: setup sicuro. Punta a lasciare ${leave} (${userRem - leave} punti nel giro) sulla tua doppia comoda.` };
+      return { level: 'sicura', text: `🟢 Avversario a ${botRem}: punta a lasciare ${leave} (${userRem - leave} punti)` };
     }
     function updateGameUI() {
       const dartsThrown = throwsLog.length;
       const totalPts = throwsLog.reduce((acc, t) => acc + (t.pts || 0), 0);
 
-      if (['valutazione_scambio', 'fisso', 'scambio', 'doppia', 'doppia_ritmo', 'doppia_pausa'].includes(selectedMode)) {
+      if (LAB_MODES.includes(selectedMode)) {
+        renderLab();
+      } else if (['valutazione_scambio', 'fisso', 'scambio', 'doppia', 'doppia_ritmo', 'doppia_pausa'].includes(selectedMode)) {
         const effVolees = selectedMode === 'valutazione_scambio' ? 10 : totalVolees;
         const effCurVolee = Math.min(Math.floor(dartsThrown / 3) + 1, effVolees);
         document.getElementById('lblStat1').textContent = 'Giro';
@@ -5114,7 +5416,7 @@
         } else {
           document.getElementById('statVolee').textContent = `${dartsThrown} / ${p1000Attempts * 3}`;
         }
-        document.getElementById('statPoints').textContent = `${st.curStreakPts} / 1000`;
+        document.getElementById('statPoints').textContent = `${st.curStreakPts} / ${next1000Goal(st.curStreakPts)}`;
         document.getElementById('statAvg').textContent = st.bestStreakPts;
       } else if (selectedMode === 'piu_dieci_meno_uno') {
         const currentTotalScore = p10m1StartScore + totalPts;
@@ -5448,6 +5750,9 @@
       } else if (selectedMode === 'x01_bot') {
         document.getElementById('x01UserRem').textContent = x01UserRem;
         document.getElementById('x01BotRem').textContent = x01BotRem;
+        document.getElementById('x01UserLegDarts').textContent = `Frecce: ${x01LegUserDarts}`;
+        document.getElementById('x01BotLegDarts').textContent = `Frecce: ${x01LegBotDarts}`;
+        document.getElementById('x01BotLegDarts').classList.toggle('hidden', !isHumanOpponent() && botLevel === 0);
         document.getElementById('x01LegsScoreDisplay').textContent = `LEGS: ${x01UserLegsWon} - ${x01BotLegsWon}`;
         const uAvg = x01UserDarts > 0 ? ((x01UserScored / x01UserDarts) * 3).toFixed(1) : '0.0';
         const uF9 = x01First9Darts > 0 ? ((x01First9Points / x01First9Darts) * 3).toFixed(1) : '0.0';
@@ -5477,21 +5782,19 @@
         document.getElementById('x01BotLegsDots').innerHTML = dotsHtml(x01BotLegsWon, 'won-bot');
         const curRem=currentX01Rem(),hint=getX01CheckoutHint(curRem);
         const hintEl = document.getElementById('x01CheckoutHint');
-        if (hint && curRem > 0 && !x01InputLocked) {
+        if (hint && curRem > 0 && !x01InputLocked && x01EditIndex === null) {
           hintEl.textContent = `🔥 CHIUSURA ${playerDisplayName(x01TurnOwner)} ${curRem}: ${hint}`;
           hintEl.classList.remove('hidden');
         } else {
           hintEl.classList.add('hidden');
         }
         const setupEl = document.getElementById('x01SetupAdvice');
-        const advice = !x01InputLocked ? x01SetupAdvice(curRem, x01TurnOwner==='user'?x01BotRem:x01UserRem) : null;
+        const advice = !x01InputLocked && x01EditIndex === null ? x01SetupAdvice(curRem, x01TurnOwner==='user'?x01BotRem:x01UserRem) : null;
         if (setupEl && advice) { setupEl.textContent = advice.text; setupEl.classList.remove('hidden'); }
         else if (setupEl) setupEl.classList.add('hidden');
-        const playerShort = (playerProfile.name && playerProfile.name.trim()) ? playerProfile.name.trim() : 'Tu';
-        document.getElementById('x01VisitHistory').innerHTML = x01VisitHistory.slice(-6).map(v => {
-          const label = v.bust ? 'BUST' : (v.checkout ? `${v.score} ✓` : v.score);
-          return `<span class="x01-history-chip ${v.who}${v.score === 180 ? ' max' : ''}">${playerDisplayName(v.who)} ${label}</span>`;
-        }).join('');
+        document.getElementById('x01LegInfo').textContent = `· LEG ${x01LegNumber}`;
+        document.getElementById('x01LegStarter').textContent = ` · inizia ${playerDisplayName(getX01StarterForLeg(x01LegNumber))}`;
+        renderX01Rounds();
       }
 
       document.getElementById('undoBtn').disabled = dartsThrown === 0;
@@ -5549,7 +5852,7 @@
       const pctSotto = seq.sottoTotal > 0 ? Math.round((seq.sottoTriplo / seq.sottoTotal) * 100) : null;
       if (pctSopra === null && pctSotto === null) return '';
       let verdict = '';
-      if (pctSopra !== null && pctSotto !== null && pctSopra !== pctSotto) {
+      if (pctSopra !== null && pctSotto !== null && Math.abs(twoRatesZ(seq.sopraTriplo, seq.sopraTotal, seq.sottoTriplo, seq.sottoTotal)) >= 2) {
         verdict = pctSotto > pctSopra
           ? ` · triplo più frequente <strong>dopo Sotto</strong>`
           : ` · triplo più frequente <strong>dopo Sopra</strong>`;
@@ -5574,10 +5877,10 @@
     function cricketNewState() {
       const marks = () => Object.fromEntries(CRICKET_NUMBERS.map(n => [n, 0]));
       return { userMarks: marks(), botMarks: marks(), userPts: 0, botPts: 0,
-               turn: x01FirstStarter, dartInVisit: 0, over: false, history: [], userDarts: 0, userMarksTotal: 0 };
+               turn: x01FirstStarter, dartInVisit: 0, over: false, history: [], log: [], userDarts: 0, userMarksTotal: 0 };
     }
     function cricketApply(state, who, number, mult) {
-      if (!number) return;
+      if (!number) return 0;
       const mine = who === 'user' ? state.userMarks : state.botMarks;
       const theirs = who === 'user' ? state.botMarks : state.userMarks;
       let remaining = mult;
@@ -5588,7 +5891,9 @@
       if (remaining > 0 && theirs[number] < 3) {
         if (who === 'user') state.userPts += remaining * number; else state.botPts += remaining * number;
       }
-      if (who === 'user') state.userMarksTotal += mult; else state.botMarksTotal=(state.botMarksTotal||0)+mult;
+      const useful = closing + (theirs[number] < 3 ? remaining : 0);
+      if (who === 'user') state.userMarksTotal += useful; else state.botMarksTotal=(state.botMarksTotal||0)+useful;
+      return useful;
     }
     function cricketWinner(state) {
       const userClosed = CRICKET_NUMBERS.every(n => state.userMarks[n] >= 3);
@@ -5622,7 +5927,12 @@
         : '🤖 Tira il Bot...';
       const pad = document.getElementById('padCricket');
       if (cricket.over) {
-        pad.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="backToMenu()">🏠 Torna al Menu Principale</button>`;
+        pad.innerHTML = `${cricketStatsHtml()}
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+            <button type="button" class="btn-primary" style="grid-column:1 / -1;" onclick="restartSameMode()">🔄 Rigioca</button>
+            <button type="button" class="btn-secondary" onclick="copyReportToClipboard();showX01Celebration('✅ Report copiato', 1200)">📋 Copia Report</button>
+            <button type="button" class="btn-secondary" onclick="sendReportByEmail()">✉️ Invia Email</button>
+          </div>`;
       } else if (cricket.turn === 'user' || isHumanOpponent()) {
         const curMarks=cricket.turn==='user'?cricket.userMarks:cricket.botMarks;
         if (!cricket.selected || cricket.userMarks[cricket.selected] >= 3 && cricket.botMarks[cricket.selected] >= 3) {
@@ -5646,6 +5956,380 @@
         pad.innerHTML = `<div style="text-align:center; color:var(--muted); font-weight:800; padding:12px;">🤖 Visita del Bot in corso...</div>`;
       }
     }
+    // ===== VALUTAZIONE DELLO SCAMBIO A FASI =====
+    // Fase 1 prova_partenza: blocchi da 9 su 20, 19 e 18. Fase 2 scambio_guidato: l'app sceglie la freccia dopo.
+    // Fase 3 prova_regola: la regola contro le sequenze fisse. gioco_libero: si osserva soltanto, non decide nulla.
+    // Alto = tra triplo e doppia, Basso = tra triplo e bull, su qualunque settore.
+    const LAB_MODES = ['prova_partenza', 'scambio_guidato', 'prova_regola', 'gioco_libero'];
+    const LAB_SECTORS = [20, 19, 18];
+    const LAB_NEAR = { 20: [1, 5], 19: [3, 7], 18: [1, 4] };
+    const LAB_BLOCKS = { v20: '20 · 20 · 20', v19: '19 · 19 · 19', v18: '18 · 18 · 18', rot: '20 · 19 · 18', rule: 'La tua regola' };
+    const LAB_PHASE1 = 90; // frecce per settore
+    let labView = 'advice', labLast = '';
+    let labFirst = 20, labFirstChosen = false, labNext = null, labOrder = [], labRules = {};
+    const labZero = () => ({ n: 0, s: 0, q: 0, t: 0, a: 0, b: 0, f: 0 });
+    function labAdd(c, t) { c.n++; c.s += t.pts; c.q += t.pts * t.pts; c[{ triplo: 't', alto: 'a', basso: 'b', fuori: 'f' }[t.outcome]]++; }
+    function labSum(list) { return list.reduce((a, c) => { if (c) Object.keys(a).forEach(k => a[k] += c[k] || 0); return a; }, labZero()); }
+    const labMean = c => c.n ? c.s / c.n : 0;
+    const labVar = c => Math.max(60, c.q / c.n - labMean(c) ** 2); // varianza minima: evita certezze con pochi tiri tutti uguali
+    const labCaseName = k => `${parseInt(k, 10)} ${k.slice(2).toUpperCase()}`;
+    const labCases = first => [first + 'basso', first + 'alto'];
+    const labSessions = mode => validSessions().filter(x => x.mode === mode && x.metrics);
+
+    // --- Fase 2: per ogni situazione (settore + alto/basso) i punti della freccia dopo, divisi per settore scelto
+    function labCells(log) {
+      const cells = {};
+      log.forEach(t => { if (t.plan.key) { const c = cells[t.plan.key] = cells[t.plan.key] || {}; labAdd(c[t.target] = c[t.target] || labZero(), t); } });
+      return cells;
+    }
+    function labAllCells(log) {
+      const all = [...labSessions('scambio_guidato').map(x => x.metrics.cells || {}), labCells(log || [])], out = {};
+      LAB_SECTORS.forEach(n => ['basso', 'alto'].forEach(p => { out[n + p] = Object.fromEntries(LAB_SECTORS.map(d => [d, labSum(all.map(o => o[n + p] && o[n + p][d]))])); }));
+      return out;
+    }
+    // Verdetto su una situazione. Soglia severa: tre scelte a confronto e dati riguardati a ogni prova.
+    function labVerdict(key, cell) {
+      const from = parseInt(key, 10), arms = LAB_SECTORS.map(d => ({ d, c: cell[d], m: labMean(cell[d]) })), least = Math.min(...arms.map(a => a.c.n));
+      if (least < 30) return { code: 'more', n: least };
+      arms.sort((x, y) => y.m - x.m);
+      const se = a => Math.sqrt(labVar(arms[0].c) / arms[0].c.n + labVar(a.c) / a.c.n);
+      const near = arms.filter((a, i) => i === 0 || (arms[0].m - a.m) / se(a) < (Math.min(a.c.n, arms[0].c.n) < 60 ? 3.1 : 2.8));
+      if (near.length === 1) return { code: arms[0].d === from ? 'stay' : 'move', to: arms[0].d, gain: arms[0].m - (arms[0].d === from ? arms[1].m : arms.find(a => a.d === from).m) };
+      // Restare e' gia' chiaramente peggio, anche se le altre due scelte non sono ancora separate
+      if (!near.some(a => a.d === from)) return { code: 'move', to: arms[0].d, alt: near[1].d, gain: arms[0].m - arms.find(a => a.d === from).m };
+      if (near.every((a, i) => a.c.n >= 100 && (i === 0 || arms[0].m - a.m + 1.64 * se(a) < 6.5))) return { code: 'equal', among: near.map(a => a.d) };
+      return { code: 'more', n: least, among: near.map(a => a.d) };
+    }
+    function labRulesNow() {
+      const cells = labAllCells([]), out = {};
+      Object.keys(cells).forEach(k => { const v = labVerdict(k, cells[k]); if (v.code === 'move') out[k] = v.to; });
+      return out;
+    }
+    function labChoose(key) {
+      const cell = labAllCells(throwsLog)[key], any = a => a[Math.floor(Math.random() * a.length)], opts = LAB_SECTORS;
+      const least = Math.min(...opts.map(d => cell[d].n));
+      if (least < 20) return Math.random() < 0.2 ? any(opts) : any(opts.filter(d => cell[d].n === least));
+      const best = opts.reduce((x, y) => labMean(cell[y]) > labMean(cell[x]) ? y : x);
+      const alive = opts.filter(d => (labMean(cell[best]) - labMean(cell[d])) / Math.sqrt(labVar(cell[best]) / cell[best].n + labVar(cell[d]) / cell[d].n) < 2.8 || cell[d].n < 30);
+      if (Math.random() < 0.08) return any(opts);   // ogni tanto ricontrolla anche la scelta gia' scartata
+      if (Math.random() < 0.4) return any(alive);   // e continua a confrontare quelle ancora aperte
+      const draw = d => labMean(cell[d]) + Math.sqrt(labVar(cell[d]) / cell[d].n) * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+      return alive.map(d => [d, draw(d)]).sort((x, y) => y[1] - x[1])[0][0];
+    }
+    // Il consiglio vale per tutto il giro: { basso: settore, alto: settore } riferito al settore di partenza.
+    // In un giro si cambia al massimo una volta, cosi' la sequenza si ricorda senza guardare il telefono.
+    function labVisit() {
+      const of = f => ({ basso: f(labFirst + 'basso'), alto: f(labFirst + 'alto') });
+      return selectedMode === 'scambio_guidato' ? of(labChoose) : of(k => labRules[k] || labFirst);
+    }
+    function labPlan() {
+      const i = throwsLog.length, dart = i % 3, prev = dart ? throwsLog[i - 1] : null;
+      const block = labOrder[Math.min(labOrder.length - 1, Math.floor(i / 9))], blocks = selectedMode === 'prova_partenza' || selectedMode === 'prova_regola';
+      if (blocks && block !== 'rule') return { target: block === 'rot' ? LAB_SECTORS[dart] : parseInt(block.slice(1), 10), block };
+      const zone = prev && (prev.outcome === 'alto' || prev.outcome === 'basso') ? prev.outcome : null;
+      if (selectedMode === 'gioco_libero') return { target: prev ? prev.target : labFirst, key: zone ? prev.target + zone : null };
+      const visit = prev ? prev.plan.visit : labVisit(), base = blocks ? { visit, block } : { visit };
+      if (!prev) return { ...base, target: labFirst };
+      if (!zone || prev.target !== labFirst) return { ...base, target: prev.target }; // triplo, fuori o gia' cambiato: si resta
+      return { ...base, target: visit[zone], key: blocks ? null : prev.target + zone };
+    }
+    // --- blocchi da 9 (Fasi 1 e 3)
+    function labBlocks(log) {
+      const b = {};
+      log.forEach(t => labAdd(b[t.plan.block] = b[t.plan.block] || labZero(), t));
+      return b;
+    }
+    const labSignature = () => { const r = labRulesNow(); return [labFirst, ...labCases(labFirst).map(k => r[k] || labFirst)].join('-'); };
+    function labAllBlocks(mode, log) {
+      const old = labSessions(mode).filter(x => mode === 'prova_partenza' || x.metrics.first === labFirst), now = log && log.length ? labBlocks(log) : {}, sig = labSignature();
+      return Object.fromEntries(Object.keys(LAB_BLOCKS).map(k => [k, labSum([...old.map(x => k !== 'rule' || x.metrics.rule === sig ? (x.metrics.blocks || {})[k] : null), now[k]])]));
+    }
+    function labCompare(all, keys) {
+      const r = keys.map(k => ({ k, m: labMean(all[k]), c: all[k] })).sort((x, y) => y.m - x.m);
+      return { r, same: r.filter((x, i) => i === 0 || r[0].m - x.m < 2.7 * Math.sqrt(labVar(r[0].c) / r[0].c.n + labVar(x.c) / x.c.n)) };
+    }
+    const LAB_FIXED = ['v20', 'v19', 'v18'];
+    function labPhase1Left() { const all = labAllBlocks('prova_partenza'); return LAB_FIXED.reduce((a, k) => a + Math.max(0, LAB_PHASE1 - all[k].n), 0); }
+    function labBestStart(log) {
+      const all = labAllBlocks('prova_partenza', log);
+      if (LAB_FIXED.some(k => all[k].n < LAB_PHASE1)) return { start: 20, ready: false };
+      const { r, same } = labCompare(all, LAB_FIXED);
+      return { start: same.length === 1 ? parseInt(r[0].k.slice(1), 10) : Math.max(...same.map(x => parseInt(x.k.slice(1), 10))), ready: true, clear: same.length === 1, same: same.map(x => parseInt(x.k.slice(1), 10)), gain: (r[0].m - r[1].m) * 3 };
+    }
+    function labMarkStart() { LAB_SECTORS.forEach(x => document.getElementById('labStart' + x).classList.toggle('active', x === labFirst)); }
+    window.selectLabStart = function(n) { labFirst = n; labFirstChosen = true; labMarkStart(); document.getElementById('labProgress').innerHTML = labResultsHtml(selectedMode); };
+    function labStart() {
+      labRules = labRulesNow();
+      labOrder = selectedMode === 'prova_partenza' ? [...LAB_FIXED] : ['v' + labFirst, 'rot'];
+      if (selectedMode === 'prova_regola' && labCases(labFirst).some(k => labRules[k])) labOrder.push('rule');
+      for (let i = labOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [labOrder[i], labOrder[j]] = [labOrder[j], labOrder[i]]; }
+      labNext = labPlan();
+      labView = 'advice'; labLast = '';
+      labVoiceStart();
+    }
+    const labTotal = () => selectedMode === 'prova_partenza' || selectedMode === 'prova_regola' ? labOrder.length * 9 : 30;
+    window.recordLab = function(outcome, pts) {
+      if (!LAB_MODES.includes(selectedMode) || throwsLog.length >= labTotal()) return;
+      throwsLog.push({ target: labNext.target, outcome, pts, dartInVolee: throwsLog.length % 3, plan: labNext });
+      const done = throwsLog.length % 3 === 0;
+      if (done) { labLast = labTurnText(throwsLog.slice(-3)); labView = 'advice'; }
+      if (throwsLog.length >= labTotal()) { finishGame(); return; }
+      labNext = labPlan();
+      updateGameUI();
+      if (done && !labBatch) labVoiceSay(labPrompt());
+    };
+    const LAB_KIND = { triplo: 'Triplo', alto: 'Alto', basso: 'Basso', doppio: 'Doppio', fuori: 'Fuori' };
+    function labTurnText(darts) { return darts.map(d => `${d.target} ${d.outcome}`).join(', ') + ` = ${darts.reduce((a, d) => a + d.pts, 0)} punti`; }
+    // Ingresso unico per un giro intero, da voce o telecamera: 3 elementi { kind, sector, number }.
+    // Se il settore dichiarato non e' quello consigliato, la freccia resta nella media ma non entra nel confronto.
+    let labBatch = false;
+    function labSubmitTurn(darts) {
+      if (!LAB_MODES.includes(selectedMode) || throwsLog.length % 3 || darts.length !== 3 || document.getElementById('gameScreen').classList.contains('hidden')) return false;
+      labBatch = true;
+      darts.forEach(d => {
+        if (d.sector && d.sector !== labNext.target) labNext = selectedMode === 'gioco_libero' ? { ...labNext, target: d.sector } : { target: d.sector, visit: labNext.visit, block: labNext.block ? 'off' : undefined, off: true };
+        const t = labNext.target;
+        recordLab(d.kind === 'doppio' ? 'alto' : d.kind, d.kind === 'triplo' ? t * 3 : d.kind === 'doppio' ? t * 2 : d.kind === 'fuori' ? d.number || 0 : t);
+      });
+      labBatch = false;
+      return true;
+    }
+    // Formato della telecamera (TM Camera Lab): { segment: 'S20', zone: 'alto' }
+    window.labTurnFromCamera = list => labSubmitTurn(list.map(({ segment, zone }) => {
+      const n = segment === 'SB' ? 25 : segment === 'DB' ? 50 : segment === 'MISS' ? 0 : parseInt(segment.slice(1), 10), m = { S: 1, D: 2, T: 3 }[segment[0]];
+      return LAB_SECTORS.includes(n) ? { sector: n, kind: m === 3 ? 'triplo' : m === 2 ? 'doppio' : zone } : { sector: null, kind: 'fuori', number: ['SB', 'DB', 'MISS'].includes(segment) ? n : n * m };
+    }));
+    window.labUndoTurn = function() { do undoLastThrow(); while (throwsLog.length % 3); labView = 'advice'; labLast = ''; updateGameUI(); };
+    window.labOpenEntry = function() { labView = 'entry'; updateGameUI(); };
+
+    // --- consiglio di inizio giro
+    const labPrompt = () => selectedMode === 'gioco_libero' ? 'Tira e dimmi le tre frecce.' : labAdvice().say;
+    function labAdvice() {
+      const plan = labNext, turn = Math.floor(throwsLog.length / 3) + 1, total = labTotal() / 3;
+      if (plan.block && plan.block !== 'rule') {
+        const rot = plan.block === 'rot', n = parseInt(plan.block.slice(1), 10);
+        return { turn, total, head: rot ? '20 → 19 → 18' : `3 FRECCE SUL ${n}`, rows: [], foot: 'Segui la sequenza, ovunque vada la freccia.', short: LAB_BLOCKS[plan.block], say: rot ? 'Una freccia sul 20, una sul 19, una sul 18.' : `Tre frecce sul ${n}.` };
+      }
+      const v = plan.visit, row = zone => ({ zone, to: v[zone], stay: v[zone] === labFirst });
+      const rows = [row('basso'), row('alto')], hint = z => (labFirst !== 19) === (z === 'basso') ? 'alza' : 'abbassa';
+      const words = r => r.stay ? `resta sul ${r.to}` : `vai sul ${r.to}`;
+      return { turn, total, head: `PARTI DAL ${labFirst}`, rows: rows.map(r => ({ ...r, hint: r.stay ? `${hint(r.zone)} il tiro` : '' })), foot: 'Triplo o fuori: resta. Si cambia una volta sola.',
+        short: `Dal ${labFirst} · bassa: ${words(rows[0])} · alta: ${words(rows[1])}`,
+        say: rows.every(r => r.stay) ? `Parti dal ${labFirst} e resta sempre lì.` : `Parti dal ${labFirst}. Se è bassa, ${words(rows[0])}. Se è alta, ${words(rows[1])}.` };
+    }
+    window.chooseLabTarget = function(n) { labNext = { ...labNext, target: n }; updateGameUI(); };
+    function renderLab() {
+      const i = throwsLog.length, t = labNext.target, free = selectedMode === 'gioco_libero', pts = throwsLog.reduce((a, x) => a + x.pts, 0), a = free ? null : labAdvice();
+      const top = `<div class="lab-top"><span>GIRO ${Math.floor(i / 3) + 1} DI ${labTotal() / 3}</span><span>${i ? 'Media ' + (pts / i * 3).toFixed(1) : ''}</span></div>`;
+      const voice = labVoiceAvailable() ? `<button type="button" class="lab-voice${labVoiceOn ? ' on' : ''}" onclick="toggleLabVoice()">${labVoiceOn ? '🎙️ Voce attiva' : '🎙️ Attiva la voce'}</button><div id="labVoiceStatus" class="lab-status">${labVoiceOn ? labVoiceText : ''}</div>` : '';
+      const pad = document.getElementById('padLab');
+      if (!free && labView === 'advice' && i % 3 === 0) {
+        pad.innerHTML = `${top}
+          ${labLast ? `<div class="lab-last"><span>✅ ${labLast}</span><button type="button" onclick="labUndoTurn()">Correggi</button></div>` : ''}
+          <div class="lab-advice">
+            <div class="lab-head">${a.head}</div>
+            ${a.rows.map(r => `<div class="lab-row ${r.stay ? 'stay' : 'move'}"><span>${r.zone === 'basso' ? 'BASSA' : 'ALTA'}</span><strong>${r.stay ? `RESTA SUL ${r.to}` : `VAI SUL ${r.to}`}</strong>${r.hint ? `<small>${r.hint}</small>` : ''}</div>`).join('')}
+            <div class="lab-foot">${a.foot}</div>
+          </div>
+          ${voice}
+          <button type="button" class="btn-primary" style="width:100%; min-height:64px; font-size:1.15rem;" onclick="labOpenEntry()">✍️ Segna le 3 frecce</button>`;
+        return;
+      }
+      const btn = (cls, o, p, label, sub) => `<button type="button" class="hit-btn ${cls}" onclick="recordLab('${o}', ${p})">${label}<span>${sub}</span></button>`;
+      const visit = throwsLog.slice(i - i % 3);
+      pad.innerHTML = `${top}
+        <div class="lab-short">${free ? 'Scegli il settore, poi segna dove è andata' : a && i % 3 === 0 ? a.short : labShort()}</div>
+        <div class="lab-slots">${[0, 1, 2].map(k => `<div class="${k === i % 3 ? 'now' : ''}"><small>Freccia ${k + 1}</small><strong>${visit[k] ? `${visit[k].target} ${LAB_KIND[visit[k].outcome]}` : k === i % 3 ? 'sul ' + t : '–'}</strong></div>`).join('')}</div>
+        ${free ? `<div class="pill-row" style="margin-bottom:9px;">${LAB_SECTORS.map(n => `<button type="button" class="pill-btn${n === t ? ' active' : ''}" style="min-height:48px; font-size:1.15rem;" onclick="chooseLabTarget(${n})">${n}</button>`).join('')}</div>` : ''}
+        <div style="display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px;" class="lab-pad">
+          ${btn('btn-triplo', 'triplo', t * 3, 'TRIPLO', `T${t} · ${t * 3} pt`)}
+          ${btn('btn-sopra', 'alto', t, 'ALTO', 'tra triplo e doppia')}
+          ${btn('btn-sotto', 'basso', t, 'BASSO', 'tra triplo e bull')}
+          ${btn('btn-fuori', 'fuori', LAB_NEAR[t][0], `FUORI ${LAB_NEAR[t][0]}`, LAB_NEAR[t][0] + ' pt')}
+          ${btn('btn-fuori', 'fuori', LAB_NEAR[t][1], `FUORI ${LAB_NEAR[t][1]}`, LAB_NEAR[t][1] + ' pt')}
+          ${btn('btn-fuori', 'fuori', 0, 'ALTRO', '0 pt')}
+          ${btn('btn-sopra', 'alto', t * 2, 'DOPPIO ' + t, `${t * 2} pt · vale come alto`)}
+        </div>${free ? voice : ''}`;
+    }
+    function labShort() {
+      const v = labNext.visit;
+      if (!v) return LAB_BLOCKS[labNext.block] || '';
+      return `Dal ${labFirst} · bassa: ${v.basso === labFirst ? 'resta' : v.basso} · alta: ${v.alto === labFirst ? 'resta' : v.alto}`;
+    }
+
+    // --- voce: legge il consiglio, poi ascolta finche' non sente un giro completo di 3 frecce
+    let labHeardPart = null;
+    let labVoiceOn = false, labVoiceText = '', labMic = null, labSpeaking = false, labVoiceTimer = null;
+    const labVoiceAvailable = () => !!(window.TMVoiceProvider && window.TMVoiceProvider.parseTurn && new window.TMVoiceProvider.WebSpeechProvider('it-IT').isSupported());
+    const labPlaying = () => LAB_MODES.includes(selectedMode) && !document.getElementById('gameScreen').classList.contains('hidden');
+    function labVoiceShow(t) { labVoiceText = t; const el = document.getElementById('labVoiceStatus'); if (el) el.textContent = t; }
+    window.toggleLabVoice = function() {
+      labVoiceOn = !labVoiceOn;
+      if (labVoiceOn) labVoiceStart(); else labVoiceStop('');
+      updateGameUI();
+    };
+    function labVoiceStart() { if (labVoiceOn && labVoiceAvailable()) { labMic = labMic || new window.TMVoiceProvider.WebSpeechProvider('it-IT'); labVoiceSay(labPrompt()); } }
+    function labVoiceStop(text) {
+      clearTimeout(labVoiceTimer); labSpeaking = false;
+      if (labMic) labMic.abort();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (text !== undefined) labVoiceText = text;
+    }
+    function labVoiceSay(text) {
+      if (!labVoiceOn) return;
+      clearTimeout(labVoiceTimer); if (labMic) labMic.abort(); // mai ascoltare la propria voce
+      labSpeaking = true; labHeardPart = null; labVoiceShow('🔊 ' + text);
+      let ended = false;
+      const after = () => { if (ended) return; ended = true; clearTimeout(guard); labVoiceTimer = setTimeout(() => { labSpeaking = false; labListen(); }, 300); };
+      const guard = setTimeout(after, 2500 + text.length * 110); // se il browser non segnala la fine
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { after(); return; }
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; u.onend = after; u.onerror = after;
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    }
+    function labListen() {
+      if (!labVoiceOn || labSpeaking || !labPlaying()) return;
+      labMic.start({
+        continuous: true,
+        onStart: () => labVoiceShow('👂 Tira le tre frecce, poi dimmele: “basso, triplo, fuori cinque”'),
+        onResult: r => { if (r.isFinal) labHeard(r.alternatives.map(x => x.transcript)); },
+        onError: code => {
+          if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') { labVoiceOn = false; labVoiceStop(''); updateGameUI(); showScambioAlertSafe('Qui il microfono non è disponibile: segna le frecce a mano.'); }
+          else if (code === 'network') labVoiceShow('⚠️ Serve internet per riconoscere la voce. Puoi segnare a mano.');
+        },
+        onEnd: () => { clearTimeout(labVoiceTimer); labVoiceTimer = setTimeout(labListen, 400); }
+      });
+    }
+    function showScambioAlertSafe(t) { const el = document.getElementById('labNotice'); if (el) { el.textContent = '⚠️ ' + t; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 6000); } }
+    function labHeard(list) {
+      if (labSpeaking || !labPlaying()) return;
+      const V = window.TMVoiceProvider, first = V.normalizeTranscript(list[0] || '');
+      if (/^(annulla|correggi|sbagliato|torna indietro)$/.test(first)) {
+        if (throwsLog.length) { labUndoTurn(); labVoiceSay('Giro annullato. ' + labPrompt()); }
+        return;
+      }
+      if (/^(ripeti|consiglio|cosa faccio)$/.test(first)) { labVoiceSay(labPrompt()); return; }
+      // Chi fa una pausa tra le frecce arriva a pezzi: si uniscono se pronunciati entro 8 secondi
+      const now = Date.now(), joined = labHeardPart && now - labHeardPart.at < 8000 ? list.map(x => labHeardPart.text + ' ' + x) : [];
+      for (const text of [...list, ...joined]) {
+        const reads = V.parseTurn(text);
+        if (!reads.length || throwsLog.length % 3) continue;
+        // Numero prima o dopo l'esito: vale la lettura piu' vicina al consiglio
+        const best = reads.map(r => [r, labOffCount(r)]).sort((x, y) => x[1] - y[1])[0][0];
+        labHeardPart = null;
+        labSubmitTurn(best);
+        if (labPlaying()) labVoiceSay(`${labLast}. ${labPrompt()}`);
+        return;
+      }
+      const part = list.find(x => V.isTurnFragment(x));
+      if (part) {
+        const text = joined.length && V.isTurnFragment(labHeardPart.text + ' ' + part) ? labHeardPart.text + ' ' + part : part;
+        labHeardPart = { text, at: now }; labVoiceShow(`👂 ${text}… e poi?`); return;
+      }
+      labVoiceShow(`❔ Ho sentito “${list[0]}”. Dimmi le tre frecce insieme.`);
+    }
+    function labOffCount(darts) {
+      let at = labNext.target, n = 0;
+      const v = labNext.visit;
+      darts.forEach((d, k) => {
+        if (d.sector && d.sector !== at) { n++; at = d.sector; }
+        if (labNext.block === 'rot') at = LAB_SECTORS[k + 1];
+        else if (v && at === labFirst && (d.kind === 'alto' || d.kind === 'doppio' || d.kind === 'basso')) at = v[d.kind === 'basso' ? 'basso' : 'alto'];
+      });
+      return n;
+    }
+    // --- gioco libero: abitudini e rispetto della regola
+    function labFreeStats(log) {
+      const rules = labRulesNow(), out = { habits: {}, follow: labZero(), other: labZero() };
+      log.forEach(t => {
+        const k = t.plan.key;
+        if (!k) return;
+        out.habits[k] = out.habits[k] || {}; out.habits[k][t.target] = (out.habits[k][t.target] || 0) + 1;
+        if (rules[k]) labAdd(rules[k] === t.target ? out.follow : out.other, t);
+      });
+      return out;
+    }
+    // --- testi dei risultati
+    const labMuted = t => `<span style="color:var(--muted);">${t}</span>`;
+    function labResultsHtml(mode, log) {
+      const f = v => v.toFixed(1), pc = c => c.n ? Math.round(c.t / c.n * 100) + '%' : '—';
+      const table = (all, keys) => `<table class="x01-compare"><tr><th>Sequenza</th><th>Media</th><th>Tripli</th></tr>${keys.map(k => `<tr><td>${LAB_BLOCKS[k]}<br>${labMuted(all[k].n + ' frecce')}</td><td>${all[k].n ? f(labMean(all[k]) * 3) : '—'}</td><td>${pc(all[k])}</td></tr>`).join('')}</table>`;
+      if (mode === 'prova_partenza') {
+        const all = labAllBlocks(mode, log), best = labBestStart(log);
+        const bars = LAB_FIXED.map(k => { const n = Math.min(LAB_PHASE1, all[k].n); return `<div style="margin:5px 0;"><div style="display:flex; justify-content:space-between; font-weight:800;"><span>Sul ${k.slice(1)}</span><span>${n}/${LAB_PHASE1} frecce</span></div><div style="height:8px; border-radius:99px; background:rgba(255,255,255,0.12); overflow:hidden;"><div style="height:100%; width:${n / LAB_PHASE1 * 100}%; background:var(--green);"></div></div></div>`; }).join('');
+        const lean = LAB_FIXED.map(k => {
+          const c = all[k], v = c.a + c.b, z = v ? (c.a - v * 0.55) / Math.sqrt(v * 0.2475) : 0; // 55%: la zona alta e' un po' piu' grande
+          return v < 30 ? '' : `Sul ${k.slice(1)}: ${Math.abs(z) >= 2.3 ? `<strong>tendi ad andare ${z > 0 ? 'alto' : 'basso'}</strong>` : 'alto e basso in equilibrio'} (${c.a} alti, ${c.b} bassi, ${c.f} fuori)`;
+        }).filter(Boolean).join('<br>');
+        const say = !best.ready ? labMuted('Quando ogni settore arriva a 90 frecce ti dico da quale conviene partire.')
+          : best.clear ? `<strong style="color:var(--green);">🏆 Parti dal ${best.start}</strong>: +${f(best.gain)} di media sul secondo. Passa alla Fase 2.`
+          : `<strong style="color:var(--amber);">⚖️ ${best.same.join(' e ')} rendono allo stesso modo.</strong> Parti dal ${best.start}, che vale di più, e passa alla Fase 2.`;
+        const any = LAB_FIXED.some(k => all[k].n);
+        return `${any ? '' : 'Blocchi da 9 frecce sullo stesso settore, in ordine sorteggiato. Serve a sapere quanto rendi su 20, 19 e 18 prima di parlare di scambio.'}${bars}${any ? table(all, LAB_FIXED) : ''}${lean ? `<div style="margin-top:8px;">${lean}</div>` : ''}<div style="margin-top:8px;">${say}</div>`;
+      }
+      if (mode === 'scambio_guidato') {
+        const cells = labAllCells(log), best = labBestStart();
+        const intro = best.ready ? '' : `<div style="margin-bottom:8px;">${labMuted('La Fase 1 non è completa: puoi andare avanti, ma il settore di partenza non è ancora scelto sui tuoi dati.')}</div>`;
+        const shown = [...labCases(labFirst), ...Object.keys(cells).filter(k => parseInt(k, 10) !== labFirst && LAB_SECTORS.every(d => cells[k][d].n >= 30))];
+        return intro + shown.map(k => {
+          const c = cells[k], from = parseInt(k, 10), v = labVerdict(k, c), name = d => d === from ? `restare sul ${d}` : `andare sul ${d}`;
+          const text = v.code === 'move' ? `<strong style="color:var(--amber);">CAMBIA: vai sul ${v.to}</strong> (+${f(v.gain)} punti a freccia rispetto a restare)${v.alt ? '<br>' + labMuted(`Tra ${v.to} e ${v.alt} la scelta è ancora aperta.`) : ''}` : v.code === 'stay' ? `<strong style="color:var(--green);">RESTA sul ${from}</strong> (+${f(v.gain)} punti a freccia sulla seconda scelta)`
+            : v.code === 'equal' ? `<strong>Equivalenti:</strong> ${v.among.map(name).join(' o ')}` : labMuted(v.n < 30 ? `Servono altri dati: ${v.n}/30 tiri sulla scelta meno provata` : `Ancora incerto tra ${v.among.map(name).join(' e ')}`);
+          return `<div style="padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.12);"><strong>Dopo ${labCaseName(k)}</strong><br>${text}<div style="color:var(--muted); font-size:0.78rem;">${[from, ...LAB_SECTORS.filter(d => d !== from)].map(d => `${d === from ? 'Resti' : 'Vai'} sul ${d}: ${c[d].n ? f(labMean(c[d])) + ' pt' : '—'}, tripli ${pc(c[d])} (${c[d].n} tiri)`).join('<br>')}</div></div>`;
+        }).join('');
+      }
+      const rules = labRulesNow(), mine = labCases(labFirst).filter(k => rules[k]);
+      const ruleText = mine.length ? `La tua regola dal ${labFirst}: ${mine.map(k => `dopo ${labCaseName(k)} vai sul ${rules[k]}`).join(', ')}. Negli altri casi resti.` : `Nessuna regola di scambio per la partenza dal ${labFirst}: la trova la Fase 2.`;
+      if (mode === 'prova_regola') {
+        const all = labAllBlocks(mode, log), keys = ['v' + labFirst, 'rot', ...(mine.length ? ['rule'] : [])], least = Math.min(...keys.map(k => all[k].n));
+        const { r, same } = labCompare(all, keys.filter(k => all[k].n));
+        const say = least < 90 ? labMuted(`Verdetto da 90 frecce per sequenza: sei a ${least}.`) : same.length === 1 ? `<strong style="color:var(--green);">🏆 Rendi di più con: ${LAB_BLOCKS[r[0].k]}</strong> (+${f((r[0].m - r[1].m) * 3)} di media sulla seconda)`
+          : `<strong style="color:var(--amber);">⚖️ Per ora equivalenti: ${same.map(x => LAB_BLOCKS[x.k]).join(' e ')}.</strong> La differenza può essere casuale.`;
+        return `<div>${ruleText}</div>${table(all, keys)}<div style="margin-top:8px;">${say}</div>`;
+      }
+      const all = [...labSessions('gioco_libero').map(x => x.metrics.free).filter(Boolean), labFreeStats(log || [])], hab = {};
+      all.forEach(o => Object.entries(o.habits).forEach(([k, d]) => Object.entries(d).forEach(([t, n]) => { hab[k] = hab[k] || {}; hab[k][t] = (hab[k][t] || 0) + n; })));
+      const yes = labSum(all.map(o => o.follow)), no = labSum(all.map(o => o.other)), tot = yes.n + no.n;
+      const lines = Object.keys(hab).sort().map(k => { const from = parseInt(k, 10), n = Object.values(hab[k]).reduce((a, b) => a + b, 0); return `Dopo ${labCaseName(k)} (${n} volte): ${Object.entries(hab[k]).sort((a, b) => b[1] - a[1]).map(([t, x]) => `${+t === from ? 'resti' : 'vai sul ' + t} ${Math.round(x / n * 100)}%`).join(', ')}`; });
+      return `<div>${ruleText}</div>${tot ? `<div style="margin-top:8px;"><strong>Regola seguita: ${yes.n} su ${tot} (${Math.round(yes.n / tot * 100)}%).</strong><br>${yes.n >= 20 && no.n >= 20 ? `Freccia dopo, seguendola: ${f(labMean(yes))} pt · non seguendola: ${f(labMean(no))} pt` : labMuted('Il confronto dei punti compare da 20 casi per parte.')}</div>` : ''}${lines.length ? `<div style="margin-top:8px;"><strong>Le tue abitudini</strong><br>${lines.join('<br>')}</div>` : ''}<div style="margin-top:8px;">${labMuted('Il gioco libero mostra cosa fai, non cosa conviene: non modifica la regola.')}</div>`;
+    }
+
+    // ===== STATISTICHE CRICKET =====
+    function cricketStats(who) {
+      const log = cricket.log.filter(d => d.who === who), rounds = [], got = {}, closedAt = {};
+      log.forEach((d, i) => {
+        const r = Math.floor(i / 3);
+        rounds[r] = (rounds[r] || 0) + d.marks;
+        if (d.marks) { got[d.number] = (got[d.number] || 0) + d.marks; if (got[d.number] >= 3 && !closedAt[d.number]) closedAt[d.number] = r + 1; }
+      });
+      const n = log.length, sum = a => a.reduce((t, d) => t + d.marks, 0), pct = k => n ? Math.round(k / n * 100) : 0;
+      const mpr = a => a.length ? parseFloat((sum(a) / a.length * 3).toFixed(2)) : 0;
+      const useful = log.filter(d => d.marks).length, triples = log.filter(d => d.marks && d.mult === 3).length;
+      return { name: playerDisplayName(who), points: who === 'user' ? cricket.userPts : cricket.botPts, darts: n, rounds: rounds.length, marks: sum(log),
+        mpr: mpr(log), first9: mpr(log.slice(0, 9)), usefulPct: pct(useful), triplePct: pct(triples), triples,
+        best: Math.max(0, ...rounds), five: rounds.filter(m => m >= 5).length, zero: rounds.filter(m => m === 0).length, closedAt };
+    }
+    function cricketStatsHtml() {
+      const p = [cricketStats('user')].concat(cricketHasOpponent() ? [cricketStats('bot')] : []);
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const head = l => `<tr><th>${l}</th>${p.map((x, i) => `<th style="color:${i ? '#fca5a5' : '#6ee7b7'};">${esc(x.name)}</th>`).join('')}</tr>`;
+      const row = ([l, f]) => `<tr><td>${l}</td>${p.map(x => `<td>${f(x)}</td>`).join('')}</tr>`;
+      const rows = [['Punti', x => x.points], ['Segni per giro (MPR)', x => x.mpr.toFixed(2)], ['MPR prime 9 frecce', x => x.first9.toFixed(2)],
+        ['Frecce utili', x => x.usefulPct + '%'], ['Tripli utili', x => `${x.triples} (${x.triplePct}%)`], ['Giro migliore', x => x.best + ' segni'],
+        ['Giri da 5+ segni', x => `${x.five} su ${x.rounds}`], ['Giri a vuoto', x => `${x.zero} su ${x.rounds}`], ['Frecce tirate', x => x.darts]];
+      if (!isHumanOpponent() && botLevel > 0) rows.push(['Forma del Bot', x => x === p[1] ? `${x01BotForm > 0 ? '+' : ''}${Math.round(x01BotForm * 100)}%` : '']);
+      return `<table class="x01-compare">${head('')}${rows.map(row).join('')}${head('Chiuso al giro')}${CRICKET_NUMBERS.map(n => row([n === 25 ? 'Bull' : n, x => x.closedAt[n] || '—'])).join('')}</table>`;
+    }
+    function cricketReport(result) {
+      const line = x => `${x.name}: MPR ${x.mpr.toFixed(2)} (prime 9: ${x.first9.toFixed(2)}) · frecce utili ${x.usefulPct}% · tripli ${x.triples} · giro migliore ${x.best} segni · giri 5+ ${x.five}/${x.rounds} · a vuoto ${x.zero}/${x.rounds}`;
+      const p = [cricketStats('user')].concat(cricketHasOpponent() ? [cricketStats('bot')] : []);
+      return `TM app — Report di ${playerProfile.name}\nPartita: CRICKET${cricketHasOpponent() ? ' VS ' + opponentDisplayName().toUpperCase() : ''}\nRisultato: ${result}\n${p.map(line).join('\n')}`;
+    }
+    function cricketMetrics(w) {
+      const u = cricketStats('user'), o = cricketHasOpponent() ? cricketStats('bot') : null;
+      return { cricketWin: w === 'user', userPts: cricket.userPts, botPts: cricket.botPts, mpr: u.darts ? u.mpr : null, opponentMpr: o && o.darts ? o.mpr : null, cricketStats: u, opponentStats: o };
+    }
+    function cricketHasOpponent() { return isHumanOpponent() || botLevel > 0; }
+    function cricketMpr(who) { const c = cricketStats(who); return c.darts ? c.mpr.toFixed(2) : '—'; }
     function cricketEndIfWon() {
       const w = cricketWinner(cricket);
       if (!w) return false;
@@ -5654,13 +6338,14 @@
         id: Date.now(), date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
         timestamp: Date.now(), mode: 'cricket_bot',
         title: isHumanOpponent()?`🏏 CRICKET VS ${opponentDisplayName().toUpperCase()}`:`🏏 CRICKET VS BOT LIV.${botLevel}`,
-        summary: `${playerDisplayName(w)} vince ${cricket.userPts}-${cricket.botPts} pt · MPR ${cricket.userDarts ? (cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2) : '—'}`,
-        metrics: { cricketWin: w === 'user', userPts: cricket.userPts, botPts: cricket.botPts,
-                   mpr: cricket.userDarts ? parseFloat((cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2)) : null }
+        summary: `${playerDisplayName(w)} vince ${cricket.userPts}-${cricket.botPts} pt · ` + (cricketHasOpponent()
+          ? `${playerDisplayName('user')}: MPR ${cricketMpr('user')} · ${opponentDisplayName()}: MPR ${cricketMpr('bot')}` : `MPR ${cricketMpr('user')}`),
+        metrics: cricketMetrics(w)
       });
+      lastReportText = cricketReport(`${playerDisplayName(w)} vince ${cricket.userPts}-${cricket.botPts}`);
       renderCricket();
       if (activeRoutine && activeRoutine.stepIndex === activeRoutine.steps.length - 1) {
-        const mpr = cricket.userDarts ? parseFloat((cricket.userMarksTotal / (cricket.userDarts / 3)).toFixed(2)) : null;
+        const mpr = cricket.userDarts ? parseFloat(cricketStats('user').mpr) : null;
         activeRoutine.results.push({ stepLabel: 'STEP 3/3 · CRICKET', modeTitle: 'CRICKET VS BOT',
           metrics: { mpr }, summaryLine: `Cricket ${w === 'user' ? 'vinto' : 'perso'} ${cricket.userPts}-${cricket.botPts} pt · MPR ${mpr ?? '—'}` });
         const rPower = activeRoutine.results[0]?.metrics || {};
@@ -5690,10 +6375,10 @@
     window.recordCricket = function(number, mult) {
       if (!cricket || cricket.over || (cricket.turn !== 'user' && !isHumanOpponent())) return;
       const who=cricket.turn;
-      cricket.history.push(JSON.stringify(cricket));
+      cricket.history.push(JSON.stringify({ ...cricket, history: [] }));
       const marks=who==='user'?cricket.userMarks:cricket.botMarks;
       const wasClosed = number ? marks[number] >= 3 : true;
-      cricketApply(cricket, who, number, mult);
+      cricket.log.push({ who, number: number || null, mult, marks: cricketApply(cricket, who, number, mult) });
       if (number && !wasClosed && marks[number] >= 3) showX01Celebration(`🔒 ${number === 25 ? 'BULL' : number} CHIUSO!`, 800);
       if(who==='user')cricket.userDarts++;else cricket.botDarts=(cricket.botDarts||0)+1;
       cricket.dartInVisit++;
@@ -5715,23 +6400,24 @@
       if (need.length && (cricket.botPts >= cricket.userPts || !scoring.length)) target = need[0];
       else if (scoring.length) target = scoring[0];
       else target = need[0] || 20;
-      const skill = { 5: 0.38, 6: 0.46, 7: 0.54, 8: 0.62, 9: 0.70, 10: 0.78 }[botLevel] || 0.46;
-      const r = Math.random();
-      if (r > skill + 0.25) return { number: null, mult: 0 };
-      if (r > skill) return { number: target, mult: 1 };
-      const m = Math.random();
-      return { number: target, mult: m < 0.45 ? 3 : m < 0.65 ? 2 : 1 };
+      // Stesso tiro simulato dell'X01: conta il settore colpito davvero, anche se non era quello mirato
+      const d = botDart(target === 25 ? 'Bull' : `T${target}`, botSpread());
+      const bull = d.label === 'Bull' || d.label === 'DBull', n = bull ? 25 : parseInt(d.label.slice(1), 10);
+      const alive = CRICKET_NUMBERS.includes(n) && (cricket.botMarks[n] < 3 || cricket.userMarks[n] < 3);
+      if (!alive) return { label: d.label, number: null, mult: 0 };
+      return { label: d.label, number: n, mult: bull ? (d.label === 'DBull' ? 2 : 1) : { S: 1, D: 2, T: 3 }[d.label[0]] };
     }
     function cricketBotVisit() {
       let thrown = 0;
       const step = () => {
         if (!cricket || cricket.over) return;
         const d = cricketBotDart();
-        cricketApply(cricket, 'bot', d.number, d.mult);
+        cricket.log.push({ who: 'bot', number: d.number, mult: d.mult, marks: cricketApply(cricket, 'bot', d.number, d.mult) });
+        cricket.botDarts = (cricket.botDarts || 0) + 1;
         thrown++;
-        document.getElementById('cricketStatus').textContent =
-          `🤖 Bot: ${d.number ? (d.mult === 3 ? 'T' : d.mult === 2 ? 'D' : 'S') + (d.number === 25 ? 'Bull' : d.number) : 'Fuori'} (freccia ${thrown} di 3)`;
         renderCricketBoardOnly();
+        document.getElementById('cricketStatus').textContent =
+          `🤖 Bot: ${d.label}${d.number || d.label === 'Fuori' ? '' : ' (non vale)'} · freccia ${thrown} di 3`;
         if (cricketEndIfWon()) return;
         if (thrown < 3) { cricketTimers.push(setTimeout(step, 650)); }
         else { cricket.turn = 'user'; cricket.dartInVisit = 0; cricketTimers.push(setTimeout(renderCricket, 500)); }
@@ -6000,7 +6686,7 @@
       const el = document.getElementById('vsStrategyProgress');
       if (!el) return;
       const keys = Object.keys(VS_STRATEGIES);
-      const sessions = archiveSessions.filter(x => x.mode === 'valutazione_scambio' && x.metrics && x.metrics.strategy);
+      const sessions = validSessions().filter(x => x.mode === 'valutazione_scambio' && x.metrics && x.metrics.strategy);
       const lines = keys.map(k => {
         const avgs = sessions.filter(x => x.metrics.strategy === k).map(x => x.metrics.avg3).filter(v => typeof v === 'number').sort((a, b) => a - b);
         const mean = avgs.length ? (avgs.reduce((a, b) => a + b, 0) / avgs.length).toFixed(1) : '—';
@@ -6009,19 +6695,23 @@
         const v100 = mine.reduce((a, x) => a + (x.metrics.vsVisits100 || 0), 0);
         const vTot = mine.reduce((a, x) => a + (x.metrics.vsVisitsTotal || 0), 0);
         const range = avgs.length > 1 ? (avgs[avgs.length - 1] - avgs[0]).toFixed(1) : '—';
-        return `${VS_STRATEGIES[k].label}: <strong>${avgs.length}/10 prove</strong> · media ${mean} · mediana ${median} · visite 100+ ${vTot ? Math.round(v100 / vTot * 100) + '%' : '—'} · costanza ±${range}`;
+        return `${VS_STRATEGIES[k].label}: <strong>${avgs.length}/10 prove</strong> · media ${mean} · mediana ${median} · visite 100+ ${vTot ? Math.round(v100 / vTot * 100) + '%' : '—'} · distanza tra migliore e peggiore ${range}`;
       });
       const countFor = (k) => sessions.filter(x => x.metrics.strategy === k).length;
       let verdict;
       if (keys.every(k => countFor(k) >= 5)) {
         const ranked = keys.map(k => {
-          const avgs = sessions.filter(x => x.metrics.strategy === k).map(x => x.metrics.avg3);
-          return { k, mean: avgs.reduce((a, b) => a + b, 0) / avgs.length };
+          const a = sessions.filter(x => x.metrics.strategy === k).map(x => x.metrics.avg3), mean = a.reduce((t, v) => t + v, 0) / a.length;
+          return { k, mean, se2: a.reduce((t, v) => t + (v - mean) ** 2, 0) / (a.length - 1) / a.length };
         }).sort((a, b) => b.mean - a.mean);
-        const complete = keys.every(k => countFor(k) >= 10);
-        verdict = `<br><strong style="color:var(--green);">${complete ? '🏆 Verdetto definitivo' : '📊 Confronto provvisorio'}: migliore ${VS_STRATEGIES[ranked[0].k].label} (${ranked[0].mean.toFixed(1)} Avg)</strong>`;
+        // Una strategia e' "migliore" solo se il distacco supera l'oscillazione normale delle prove
+        const same = ranked.filter(r => ranked[0].mean - r.mean < 2 * Math.sqrt(ranked[0].se2 + r.se2)), full = keys.every(k => countFor(k) >= 10);
+        const gap = ranked[0].mean - ranked[1].mean;
+        verdict = same.length === 1
+          ? `<br><strong style="color:var(--green);">🏆 ${full ? 'Verdetto' : 'Prima indicazione'}: rendi di più con ${VS_STRATEGIES[ranked[0].k].label} (${ranked[0].mean.toFixed(1)} Avg, +${gap.toFixed(1)} sulla seconda)</strong>`
+          : `<br><strong style="color:var(--amber);">⚖️ ${same.map(r => VS_STRATEGIES[r.k].label).join(' e ')}: rendimento equivalente.</strong> La differenza rientra nella normale oscillazione tra una prova e l'altra: scegli quella con cui ti trovi meglio.`;
       } else {
-        verdict = '<br>Verdetto dopo 10 prove per strategia (provvisorio a 5).';
+        verdict = '<br>Prima indicazione da 5 prove per strategia, verdetto da 10.';
       }
       const martelloSessions = sessions.filter(x => x.metrics.strategy === 'martello20' && x.metrics.seqSopraTotal !== undefined);
       let seqHtml = '';
@@ -6193,7 +6883,7 @@
           : `Hai mantenuto il focus sul settore senza dispersioni, chiudendo le 30 frecce con Average ${overallAvg3.toFixed(1)}.`;
       }
 
-      const prevSessions = archiveSessions.filter(s => s.mode === 'valutazione_scambio');
+      const prevSessions = validSessions().filter(s => s.mode === 'valutazione_scambio');
       let historyCompareHtml = '';
       if (prevSessions.length > 0) {
         const prevAvgs = prevSessions.map(s => inferSessionMetrics(s).avg3).filter(v => v !== null && !isNaN(v));
@@ -6266,41 +6956,49 @@
       const fuori = log.filter(t => t.outcome === 'fuori').length;
       const errorSectorPct = (fuori / total) * 100;
 
-      let tripleOpportunities = 0;
-      let tripleRepeats = 0;
-      for (let i = 0; i < log.length - 1; i++) {
-        if (log[i].outcome === 'triplo') {
-          tripleOpportunities++;
-          if (log[i + 1].outcome === 'triplo') tripleRepeats++;
-        }
+      // Solo frecce consecutive dello stesso giro: tra un giro e l'altro il tiro riparte da zero
+      let tripleOpportunities = 0, tripleRepeats = 0, missTransitions = 0, alternations = 0;
+      const vertical = o => o === 'sopra' || o === 'sotto';
+      for (let i = 1; i < log.length; i++) {
+        if (i % 3 === 0) continue;
+        const cur = log[i - 1].outcome, nxt = log[i].outcome;
+        if (cur === 'triplo') { tripleOpportunities++; if (nxt === 'triplo') tripleRepeats++; }
+        if (vertical(cur) && vertical(nxt)) { missTransitions++; if (cur !== nxt) alternations++; }
       }
-      const repeatPct = tripleOpportunities > 0 ? (tripleRepeats / tripleOpportunities) * 100 : 0;
-
-      let missTransitions = 0;
-      let alternations = 0;
-      for (let i = 0; i < log.length - 1; i++) {
-        const cur = log[i].outcome;
-        const nxt = log[i + 1].outcome;
-        if ((cur === 'sopra' || cur === 'sotto') && (nxt === 'sopra' || nxt === 'sotto')) {
-          missTransitions++;
-          if (cur !== nxt) alternations++;
-        }
-      }
-      const alternanzaPct = missTransitions > 0 ? (alternations / missTransitions) * 100 : 50;
+      const repeatPct = tripleOpportunities > 0 ? (tripleRepeats / tripleOpportunities) * 100 : null;
+      const alternanzaPct = missTransitions > 0 ? (alternations / missTransitions) * 100 : null;
+      const show = v => v === null ? '—' : v.toFixed(0) + '%';
 
       return {
         errorSectorPct,
         repeatPct,
         alternanzaPct,
+        tripleOpportunities, tripleRepeats, missTransitions, alternations, show,
         sectorPlain: `Errore Settore: ${errorSectorPct.toFixed(0)}%`,
-        repeatPlain: `Ripetizione Triplo: ${repeatPct.toFixed(0)}%`,
-        alternanzaPlain: `Parametro Alternanza: ${alternanzaPct.toFixed(0)}%`
+        repeatPlain: `Ripetizione Triplo: ${show(repeatPct)}`,
+        alternanzaPlain: `Alternanza: ${show(alternanzaPct)}`
       };
     }
 
     // =========================================================================
     // FINE SESSIONE & REPORT FINALE
     // =========================================================================
+    window.terminateGame = function() {
+      const over = (selectedMode === 'cricket_bot' && cricket && cricket.over) || (selectedMode === 'quiz_setup' && quiz && quiz.over);
+      const empty = selectedMode === 'cricket_bot' ? !cricket || !cricket.log.length
+        : selectedMode === 'quiz_setup' ? true : throwsLog.length === 0;
+      if ((over || empty) && !activeRoutine) { backToMenu(); return; } // gia' salvata, oppure niente da salvare
+      // Una partita X01 con almeno un leg concluso e' un dato valido anche se chiusa prima della fine
+      gameInterrupted = !(selectedMode === 'x01_bot' && x01UserLegsWon + x01BotLegsWon > 0);
+      finishGame();
+    };
+    // Sessioni utili per record, confronti e consigli: niente prove interrotte;
+    // i "Dati Prova" contano solo finche' non esiste una sessione vera
+    function validSessions() {
+      const ok = archiveSessions.filter(x => !x.interrupted && !(x.mode === 'valutazione_scambio' && x.metrics && x.metrics.vsVisitsTotal !== undefined && x.metrics.vsVisitsTotal < 10));
+      const real = ok.filter(x => !x.isDemo);
+      return real.length ? real : ok;
+    }
     window.finishGame = function() {
       stopP1000Timer();
       hideAllScreens();
@@ -6318,11 +7016,27 @@
       let summaryLine = '';
       let structuredMetrics = {};
 
+      document.getElementById('sumStatsStrip').classList.remove('hidden');
       document.getElementById('sumLbl1').textContent = 'Punteggio';
       document.getElementById('sumLbl2').textContent = 'Media';
       document.getElementById('sumLbl3').textContent = 'Precisione';
 
-      if (selectedMode === 'valutazione_scambio') {
+      if (LAB_MODES.includes(selectedMode)) {
+        const n = throwsLog.length || 1, pts = throwsLog.reduce((a, t) => a + t.pts, 0), count = o => throwsLog.filter(t => t.outcome === o).length, pct = v => Math.round(v / n * 100);
+        const avg = pts / n * 3, names = { prova_partenza: ['FASE 1 · I TUOI SETTORI', '🎯 I tuoi settori'], scambio_guidato: [`FASE 2 · SCAMBIO DAL ${labFirst}`, '🧠 La tua regola di scambio'], prova_regola: [`FASE 3 · REGOLA A CONFRONTO DAL ${labFirst}`, '⚔️ Regola a confronto'], gioco_libero: ['FASE 3 · GIOCO LIBERO', '🎲 Come giochi'] }[selectedMode];
+        modeTitle = names[0];
+        structuredMetrics = { baseLabel: names[1].slice(3), first: labFirst, avg3: parseFloat(avg.toFixed(1)), triplePct: pct(count('triplo')), darts: throwsLog.length,
+          avgIn: parseFloat((throwsLog.reduce((a, t) => a + (t.outcome === 'fuori' ? 0 : t.pts), 0) / n * 3).toFixed(1)) };
+        if (selectedMode === 'scambio_guidato') structuredMetrics.cells = labCells(throwsLog);
+        else if (selectedMode === 'gioco_libero') structuredMetrics.free = labFreeStats(throwsLog);
+        else structuredMetrics.blocks = labBlocks(throwsLog);
+        if (selectedMode === 'prova_regola') structuredMetrics.rule = labSignature();
+        sumPointsVal = pts; sumAvgVal = avg.toFixed(1); sumTriplesVal = `${pct(count('triplo'))}%`;
+        segments = [['Triplo', 'triplo', 'var(--green)'], ['Alto', 'alto', 'var(--blue)'], ['Basso', 'basso', 'var(--amber)'], ['Fuori', 'fuori', 'var(--red)']].map(([l, o, color]) => ({ label: `${l} (${count(o)})`, pct: pct(count(o)), color }));
+        adviceBox.innerHTML = `<div style="margin-bottom:6px;"><strong>${names[1]}, su tutte le prove</strong></div>${labResultsHtml(selectedMode, gameInterrupted ? [] : throwsLog)}`;
+        plainAdvice = adviceBox.innerText || '';
+        summaryLine = `Avg ${avg.toFixed(1)} · Tripli ${pct(count('triplo'))}%`;
+      } else if (selectedMode === 'valutazione_scambio') {
         const totalDarts = throwsLog.length || 1;
         const cTriplo = throwsLog.filter(t => t.outcome === 'triplo').length;
         const cSopra = throwsLog.filter(t => t.outcome === 'sopra').length;
@@ -6371,13 +7085,13 @@
 
         adviceBox.style.borderLeftColor = 'var(--green)';
         {
-          const mine = archiveSessions.filter(x => x.mode === 'valutazione_scambio' && x.metrics && x.metrics.strategy === vsStrategy);
+          const mine = validSessions().filter(x => x.mode === 'valutazione_scambio' && x.metrics && x.metrics.strategy === vsStrategy);
           adviceBox.innerHTML = `
             <div style="font-size:0.95rem; font-weight:900; color:var(--green); line-height:1.35;">
               ${VS_STRATEGIES[vsStrategy].label}: ${vsRes.overallAvg3.toFixed(1)} Avg
             </div>
             <div style="margin-top:6px; font-size:0.83rem; color:var(--text);">
-              Prova ${mine.length + 1}/10 di questa strategia.<br>
+              ${gameInterrupted ? 'Prova non conteggiata.' : `Prova ${mine.length + 1}/10 di questa strategia.`}<br>
               Visite 100+: <strong>${vsStats.visits100}/${vsStats.visitsTotal}</strong> · sotto 60: <strong>${vsStats.visitsUnder60}</strong> · Out: <strong>${vsStats.outCount}</strong><br>
               ${vsStrategy === 'scambia_non_triplo' ? `Scambi: <strong>${vsStats.switches}</strong> · punti freccia dopo scambio: <strong>${vsStats.afterSwitchCount ? (vsStats.afterSwitchPts / vsStats.afterSwitchCount).toFixed(1) : '—'}</strong> · dopo Triplo restando: <strong>${vsStats.afterTriploCount ? (vsStats.afterTriploPts / vsStats.afterTriploCount).toFixed(1) : '—'}</strong><br>` : ''}
               ${vsStrategy === 'rotazione' ? [20, 19, 18].map(n => { const sec = vsStats.sectors[n]; return `Settore ${n}: <strong>${sec.darts} fr.</strong> · media ${sec.darts ? (sec.pts / sec.darts).toFixed(1) : '—'} pt/fr. · tripli ${sec.darts ? Math.round(sec.triples / sec.darts * 100) : 0}%`; }).join('<br>') + '<br>' +
@@ -6405,10 +7119,10 @@
                   sottoTriplo: a.sottoTriplo + (x.metrics.seqSottoTriplo || 0)
                 }), { ...vsSeq });
                 return '<br>' + vsSequenceLine(tot, 'Triplo in sequenza (accumulato)');
-              })()}<br> ${mine.length + 1 >= 10 ? 'Serie completa: confronto definitivo nella sezione Valutazione.' : mine.length + 1 >= 5 ? 'Confronto provvisorio nella sezione Valutazione.' : 'Nessun verdetto finché non hai abbastanza prove.'}
+              })()}<br> ${gameInterrupted ? '' : mine.length + 1 >= 10 ? 'Serie completa: confronto definitivo nella sezione Valutazione.' : mine.length + 1 >= 5 ? 'Confronto provvisorio nella sezione Valutazione.' : 'Nessun verdetto finché non hai abbastanza prove.'}
             </div>`;
-          plainAdvice = `${VS_STRATEGIES[vsStrategy].label}: ${vsRes.overallAvg3.toFixed(1)} Avg (prova ${mine.length + 1}/10)`;
-          summaryLine = `${VS_STRATEGIES[vsStrategy].label} · Avg ${vsRes.overallAvg3.toFixed(1)} · Prova ${mine.length + 1}/10`;
+          plainAdvice = `${VS_STRATEGIES[vsStrategy].label}: ${vsRes.overallAvg3.toFixed(1)} Avg (${gameInterrupted ? 'prova interrotta' : `prova ${mine.length + 1}/10`})`;
+          summaryLine = `${VS_STRATEGIES[vsStrategy].label} · Avg ${vsRes.overallAvg3.toFixed(1)} · ${gameInterrupted ? 'Prova interrotta' : `Prova ${mine.length + 1}/10`}`;
         }
         if (false) {
         adviceBox.innerHTML = `
@@ -6438,20 +7152,22 @@
         modeTitle = `ALTO BASSO SUL SETTORE (${selectedSingleSector})`;
         const fissoSeq = computeVsSequences(throwsLog);
         const fissoSeqLine = vsSequenceLine(fissoSeq, '🔁 Sequenze');
-        const fissoArchive = archiveSessions.filter(x => x.mode === 'fisso' && x.metrics && x.metrics.seqSopraTotal !== undefined);
+        const sectorOf = x => x.metrics.sector ?? parseInt((x.title || '').match(/\((\d+)\)/)?.[1], 10);
+        const fissoArchive = validSessions().filter(x => x.mode === 'fisso' && x.metrics && x.metrics.seqSopraTotal !== undefined && sectorOf(x) === selectedSingleSector);
         const fissoSeqTot = fissoArchive.reduce((a, x) => ({
           sopraTotal: a.sopraTotal + (x.metrics.seqSopraTotal || 0),
           sopraTriplo: a.sopraTriplo + (x.metrics.seqSopraTriplo || 0),
           sottoTotal: a.sottoTotal + (x.metrics.seqSottoTotal || 0),
           sottoTriplo: a.sottoTriplo + (x.metrics.seqSottoTriplo || 0)
         }), { ...fissoSeq });
-        const fissoSeqTotLine = fissoArchive.length ? vsSequenceLine(fissoSeqTot, '📚 Sequenze totali') : '';
+        const fissoSeqTotLine = fissoArchive.length ? vsSequenceLine(fissoSeqTot, `📚 Sequenze totali sul ${selectedSingleSector}`) : '';
         structuredMetrics = {
           baseLabel: 'Alto basso sul settore',
           avg3: parseFloat(avg3),
           triplePct: pct(cTriplo),
-          alternanzaPct: Math.round(reports.alternanzaPct),
-          repeatPct: Math.round(reports.repeatPct),
+          alternanzaPct: reports.alternanzaPct === null ? null : Math.round(reports.alternanzaPct),
+          repeatPct: reports.repeatPct === null ? null : Math.round(reports.repeatPct),
+          sector: selectedSingleSector, darts: throwsLog.length,
           errorSectorPct: Math.round(reports.errorSectorPct),
           seqSopraTotal: fissoSeq.sopraTotal, seqSopraTriplo: fissoSeq.sopraTriplo,
           seqSottoTotal: fissoSeq.sottoTotal, seqSottoTriplo: fissoSeq.sottoTriplo
@@ -6471,13 +7187,13 @@
         adviceBox.innerHTML = `
           <strong>📊 Indicatori Tecnici Settore ${selectedSingleSector}:</strong><br/>
           • % Errore Settore: <strong>${reports.errorSectorPct.toFixed(0)}%</strong><br/>
-          • Ripetizione Triplo: <strong>${reports.repeatPct.toFixed(0)}%</strong><br/>
-          • Parametro Alternanza (Sopra/Sotto): <strong>${reports.alternanzaPct.toFixed(0)}%</strong>
+          • Ripetizione Triplo: <strong>${reports.show(reports.repeatPct)}</strong> (${reports.tripleRepeats}/${reports.tripleOpportunities})<br/>
+          • Alternanza Sopra/Sotto: <strong>${reports.show(reports.alternanzaPct)}</strong> (${reports.alternations}/${reports.missTransitions}) · 50% è il valore di un tiro casuale
           ${fissoSeqLine ? '<br/>• ' + fissoSeqLine : ''}
           ${fissoSeqTotLine ? '<br/>• ' + fissoSeqTotLine : ''}
         `;
         plainAdvice = `${reports.sectorPlain} | ${reports.repeatPlain} | ${reports.alternanzaPlain}`;
-        summaryLine = `${totalPts} pt · Avg ${avg3} · T${selectedSingleSector}: ${pct(cTriplo)}% · Alt: ${reports.alternanzaPct.toFixed(0)}%`;
+        summaryLine = `${totalPts} pt · Avg ${avg3} · T${selectedSingleSector}: ${pct(cTriplo)}% · Alt: ${reports.show(reports.alternanzaPct)}`;
       } else if (selectedMode === 'punti1000') {
         const totalDarts = throwsLog.length || 1;
         const st = compute1000PuntiStats(throwsLog);
@@ -6501,6 +7217,7 @@
           baseLabel: '1000 Punti',
           avg3: parseFloat((st.avgPerDart * 3).toFixed(1)),
           triplePct: pct(c20T),
+          darts: throwsLog.length,
           bestScore1000: st.bestStreakPts,
           bestStreak1000: st.bestStreakDarts
         };
@@ -6511,7 +7228,8 @@
           { label: `Fuori Settore (${cFuori})`, pct: pct(cFuori), color: 'var(--red)' }
         ];
 
-        const reached = st.bestStreakPts >= 1000 ? '🏆 OBIETTIVO 1000 PUNTI RAGGIUNTO!' : `Mancano ${1000 - st.bestStreakPts} pt al traguardo 1000.`;
+        const goalDone = [...GOALS_1000].reverse().find(g => st.bestStreakPts >= g);
+        const reached = goalDone === 1000 ? '🏆 OBIETTIVO 1000 PUNTI RAGGIUNTO!' : `${goalDone ? `🎯 Traguardo ${goalDone} raggiunto! ` : ''}Prossimo traguardo: ${next1000Goal(st.bestStreakPts)} (mancano ${next1000Goal(st.bestStreakPts) - st.bestStreakPts} pt).`;
         adviceBox.innerHTML = `
           <strong>${reached}</strong><br/>
           • <strong>Miglior punteggio:</strong> ${st.bestStreakPts} pt consecutivi<br/>
@@ -6532,20 +7250,20 @@
         sumPointsVal = totalPts;
         sumAvgVal = avg3;
         sumTriplesVal = `${pct(cTriplo)}%`;
-        structuredMetrics = { baseLabel: 'Scambio obbligatorio', avg3: parseFloat(avg3), triplePct: pct(cTriplo) };
+        structuredMetrics = { baseLabel: 'Scambio obbligatorio', avg3: parseFloat(avg3), triplePct: pct(cTriplo), darts: throwsLog.length };
         segments = [
           { label: `Tripli (${cTriplo})`, pct: pct(cTriplo), color: 'var(--green)' },
           { label: `Singoli (${cSingolo})`, pct: pct(cSingolo), color: 'var(--blue)' },
           { label: `Settore errato (${cFuori})`, pct: pct(cFuori), color: 'var(--red)' }
         ];
-        adviceBox.innerHTML = `Ottimo lavoro nello <strong>Scambio obbligatorio</strong> (20 → 19 → 18)! Average complessiva: <strong>${avg3}</strong> (${cTriplo} tripli, ${cSingolo} singoli, ${cFuori} errori).`;
+        adviceBox.innerHTML = `<strong>Scambio obbligatorio</strong> (20 → 19 → 18). Average complessiva: <strong>${avg3}</strong> (${cTriplo} tripli, ${cSingolo} singoli, ${cFuori} errori).`;
         plainAdvice = `Scambio obbligatorio completato con Avg ${avg3}`;
         summaryLine = `${totalPts} pt · Avg ${avg3} · Tripli ${pct(cTriplo)}%`;
       } else if (selectedMode === 'doppia') {
         const completedRounds = Math.max(1, Math.floor(throwsLog.length / 3));
         const totalPts = throwsLog.reduce((a, t) => a + (t.pts || 0), 0);
         const avgRound = (totalPts / completedRounds).toFixed(2);
-        const bonus5Count = throwsLog.filter(t => t.caseNumber === 1).length;
+        const bonus5Count = throwsLog.filter(t => t.caseNumber === 6).length; // fuori + doppia + doppia
         const firstDarts = throwsLog.filter(t => t.dartInVolee === 0);
         const firstFuoriCount = firstDarts.filter(t => t.outcome === 'fuori').length;
         const firstFuoriPct = firstDarts.length > 0 ? Math.round((firstFuoriCount / firstDarts.length) * 100) : 0;
@@ -6560,7 +7278,7 @@
         sumPointsVal = totalPts;
         sumAvgVal = avgRound;
         sumTriplesVal = bonus5Count;
-        structuredMetrics = { baseLabel: 'Doppia prima fuori', doublePct: seqDoublePct, avg3: parseFloat(avgRound) };
+        structuredMetrics = { baseLabel: 'Doppia prima fuori', doublePct: seqDoublePct, ptsPerRound: parseFloat(avgRound), target: selectedDouble, doubleHits: seqDoubleHits, doubleAttempts: seqDarts.length };
         segments = [
           { label: `1ª Freccia Fuori Corretta (${firstFuoriCount}/${firstDarts.length})`, pct: firstFuoriPct, color: 'var(--blue)' },
           { label: `2ª–3ª Freccia in Doppia (${seqDoubleHits}/${seqDarts.length})`, pct: seqDoublePct, color: 'var(--green)' }
@@ -6577,8 +7295,11 @@
         sumPointsVal = hits;
         sumAvgVal = `${dblPct}%`;
         sumTriplesVal = `${hits}/${totalDarts}`;
-        structuredMetrics = { baseLabel: labels[selectedMode], doublePct: dblPct };
-        segments = [{ label: `Doppie Prese (${hits})`, pct: dblPct, color: 'var(--green)' }];
+        const near = throwsLog.filter(t => t.outcome === 'inside').length, far = throwsLog.filter(t => t.outcome === 'miss').length;
+        structuredMetrics = { baseLabel: labels[selectedMode], doublePct: dblPct, target: selectedDouble, doubleHits: hits, doubleAttempts: throwsLog.length, nearMiss: near };
+        segments = [{ label: `Doppie Prese (${hits})`, pct: dblPct, color: 'var(--green)' },
+          { label: `Sfiorate (${near})`, pct: Math.round(near / totalDarts * 100), color: 'var(--amber)' },
+          { label: `Mancate (${far})`, pct: Math.round(far / totalDarts * 100), color: 'var(--red)' }];
         adviceBox.innerHTML = `Percentuale di chiusura su <strong>${selectedDouble}</strong>: <strong>${dblPct}%</strong> (${hits} su ${totalDarts} frecce).`;
         plainAdvice = `${labels[selectedMode]} (${selectedDouble}): ${dblPct}%`;
         summaryLine = `${selectedDouble}: ${dblPct}% (${hits}/${totalDarts})`;
@@ -6595,7 +7316,7 @@
         sumPointsVal = finalScore;
         sumAvgVal = `${hitPct}%`;
         sumTriplesVal = `${hits}/${throwsLog.length}`;
-        structuredMetrics = { baseLabel: '+ 10 - 1', doublePct: hitPct };
+        structuredMetrics = { baseLabel: '+ 10 - 1', doublePct: hitPct, doubleHits: hits, doubleAttempts: throwsLog.length };
         segments = [{ label: `Centri (+10) (${hits}/${throwsLog.length})`, pct: hitPct, color: 'var(--green)' }];
         adviceBox.innerHTML = `Punteggio finale <strong>+ 10 - 1</strong> (partenza da <strong>${p10m1StartScore}</strong>): <strong>${finalScore} punti</strong> (variazione ${deltaPts >= 0 ? '+' : ''}${deltaPts} pt · ${hits} centri su ${throwsLog.length} tentativi).`;
         plainAdvice = `+10 -1 (start ${p10m1StartScore}): Finale ${finalScore} pt (${hitPct}%)`;
@@ -6614,7 +7335,7 @@
         sumPointsVal = bullCignoScore;
         sumAvgVal = `${bullPct}%`;
         sumTriplesVal = doubleBullHits;
-        structuredMetrics = { baseLabel: 'Bull Cigno', doublePct: bullPct, avg3: parseFloat((bullCignoScore / Math.max(1, totalVolees)).toFixed(1)) };
+        structuredMetrics = { baseLabel: 'Bull Cigno', bullPct, ptsPerRound: parseFloat((bullCignoScore / Math.max(1, totalVolees)).toFixed(1)) };
         segments = [
           { label: `Bull centrati (${bullHits + doubleBullHits}/${bullDarts})`, pct: bullPct, color: 'var(--green)' },
           { label: `Double Bull (${doubleBullHits})`, pct: bullDarts > 0 ? Math.round((doubleBullHits / bullDarts) * 100) : 0, color: 'var(--amber)' }
@@ -6659,7 +7380,7 @@
         sumPointsVal = d420Score;
         sumAvgVal = `${hits420.length}/21`;
         sumTriplesVal = `${firstPct}%`;
-        structuredMetrics = { baseLabel: '420 Doubles Ladder', doublePct: Math.round((hits420.length / 21) * 100) };
+        structuredMetrics = { baseLabel: '420 Doubles Ladder', closedPct: Math.round((hits420.length / 21) * 100), doubleHits: hits420.length, doubleAttempts: throwsLog.length, doublePct: Math.round(hits420.length / Math.max(1, throwsLog.length) * 100) };
         segments = [
           { label: `Doppie colpite (${hits420.length}/21)`, pct: Math.round((hits420.length / 21) * 100), color: 'var(--green)' },
           { label: `Doppie chiave (${keyHit}/6)`, pct: Math.round((keyHit / 6) * 100), color: 'var(--amber)' }
@@ -6719,7 +7440,7 @@
         sumPointsVal = routeScore;
         sumAvgVal = `${closedPct}%`;
         sumTriplesVal = `${knownPct}%`;
-        structuredMetrics = { baseLabel: 'Route Trainer', doublePct: closedPct };
+        structuredMetrics = { baseLabel: 'Route Trainer', closedPct };
         segments = [
           { label: `Chiusure (${closed}/${total})`, pct: closedPct, color: 'var(--green)' },
           { label: `Route dichiarate senza aiuto (${known}/${total})`, pct: knownPct, color: 'var(--blue)' }
@@ -6749,7 +7470,7 @@
           baseLabel: 'Partita X01',
           avg3: parseFloat(uAvg),
           first9: parseFloat(uF9),
-          doublePct: uDbl,
+          doublePct: uDbl, doubleHits: x01DoubleHits, doubleAttempts: x01DoubleAttempts, darts: x01UserDarts,
           matchDetail: {
             startScore: x01StartScore, bestOf: x01BestOfLegs, botLevel, opponentType, opponentName: opponentDisplayName(),
             legsWon: x01UserLegsWon, legsLost: x01BotLegsWon,
@@ -6759,25 +7480,68 @@
                            score: t.score, opponentRemBefore: t.opponentRemBefore, dblDarts: t.dblDarts || 0, doubleTarget: t.doubleTarget || null, doubleSequence: t.doubleSequence || null, checkout: !!t.checkout, bust: !!t.bust }))
           }
         };
-        segments = [{ label: `Precisione Chiusura (${x01DoubleHits}/${x01DoubleAttempts})`, pct: uDbl, color: 'var(--green)' }];
-        adviceBox.innerHTML = `
-          <strong>${winnerLine}</strong><br/>
-          • Average: <strong>${uAvg}</strong> · First 9 Darts: <strong>${uF9}</strong> · % Doppia: <strong>${uDbl}%</strong>
-        `;
-        plainAdvice = `${winnerLine} | Avg ${uAvg} | First 9 ${uF9} | Doppia ${uDbl}%`;
-        summaryLine = `${winnerLine} · Avg ${uAvg} · F9 ${uF9} · Dbl ${uDbl}%`;
+        const me = x01PlayerStats('user'), opp = x01PlayerStats('bot');
+        if (!isHumanOpponent() && botLevel === 0) {
+          segments = [{ label: `Precisione Chiusura (${x01DoubleHits}/${x01DoubleAttempts})`, pct: uDbl, color: 'var(--green)' }];
+          adviceBox.innerHTML = `
+            <strong>${winnerLine}</strong><br/>
+            • Average: <strong>${uAvg}</strong> · First 9 Darts: <strong>${uF9}</strong> · % Doppia: <strong>${uDbl}%</strong>
+          `;
+          plainAdvice = `${winnerLine} | Avg ${uAvg} | First 9 ${uF9} | Doppia ${uDbl}%`;
+          summaryLine = `${winnerLine} · Avg ${uAvg} · F9 ${uF9} · Dbl ${uDbl}%`;
+        } else {
+          document.getElementById('sumStatsStrip').classList.add('hidden');
+          if (!isHumanOpponent()) opp.form = Math.round(x01BotForm * 100);
+          structuredMetrics.opponentStats = opp;
+          segments = [me, opp].map((p, i) => ({
+            label: `Doppie ${p.name} (${p.doubleHits}/${p.doubleAttempts})`, pct: p.doublePct, color: i ? 'var(--red)' : 'var(--green)' }));
+          adviceBox.innerHTML = `<strong>${winnerLine}</strong>${x01CompareHtml(me, opp)}`;
+          summaryLine = `${winnerLine} · ${x01StatsLine(me)} · ${x01StatsLine(opp)}`;
+          plainAdvice = `${x01StatsLine(me)}\n${x01StatsLine(opp)}`;
+        }
+      } else if (selectedMode === 'cricket_bot') {
+        const result = `Interrotta sul ${cricket.userPts}-${cricket.botPts}`, st = cricketMetrics(null);
+        modeTitle = `🏏 CRICKET${cricketHasOpponent() ? ' VS ' + opponentDisplayName().toUpperCase() : ''}`;
+        document.getElementById('sumStatsStrip').classList.add('hidden');
+        structuredMetrics = Object.assign(st, { cricketWin: null, interrupted: true });
+        if (cricket.userDarts < 15) structuredMetrics.mpr = null; // troppo poche frecce per valutare
+        adviceBox.innerHTML = `<strong>${result}</strong>${cricketStatsHtml()}`;
+        summaryLine = `${result} · MPR ${cricketMpr('user')}`;
+        plainAdvice = cricketReport(result).split('\n').slice(3).join('\n');
       } else {
         const totalDarts = throwsLog.length || 1;
         const totalPts = throwsLog.reduce((a, t) => a + (t.pts || (t.success ? 1 : 0)), 0);
         const pct = Math.min(100, Math.round((totalPts / totalDarts) * 100));
         sumPointsVal = selectedMode === 'bobs27' ? bobs27Score : (selectedMode === 'catch40' ? catch40Score : (selectedMode === 'jdc' ? jdcScore : totalPts));
         sumAvgVal = (sumPointsVal / totalDarts).toFixed(2);
-        sumTriplesVal = `${pct}%`;
-        structuredMetrics = { baseLabel: modeTitle, avg3: parseFloat(((sumPointsVal / totalDarts) * 3).toFixed(1)), doublePct: pct };
-        segments = [{ label: 'Rendimento Esercizio', pct, color: 'var(--amber)' }];
+        const hitsOf = f => throwsLog.filter(f).length, share = (a, b) => Math.round(a / Math.max(1, b) * 100);
+        const doublesHit = throwsLog.reduce((a, t) => a + (t.hits || 0), 0);
+        structuredMetrics = Object.assign({ baseLabel: modeTitle, score: sumPointsVal }, {
+          darts100: () => ({ darts: totalDarts, sector: darts100Target, ...(darts100Target === 'BULL' ? {} : { avg3: parseFloat((totalPts * darts100Target / totalDarts * 3).toFixed(1)), triplePct: share(hitsOf(t => t.pts === 3), totalDarts) }), hitPct: share(hitsOf(t => t.pts > 0), totalDarts) }),
+          bobs27: () => ({ doubleHits: doublesHit, doubleAttempts: throwsLog.length * 3, doublePct: share(doublesHit, throwsLog.length * 3) }),
+          catch40: () => ({ closedPct: share(hitsOf(t => t.pts > 0), totalDarts) }),
+          checkout121: () => ({ closedPct: share(checkoutHitsCount, totalDarts) }),
+          checkout170: () => ({ closedPct: share(checkoutHitsCount, totalDarts) }),
+          jdc: () => ({ hitPct: share(hitsOf(t => t.pts > 0), totalDarts) }),
+          atc: () => ({ darts: totalDarts, hitPct: share(hitsOf(t => t.pts > 0), totalDarts) })
+        }[selectedMode]?.() || {});
+        const realPct = structuredMetrics.doublePct ?? structuredMetrics.closedPct ?? structuredMetrics.hitPct ?? pct;
+        sumTriplesVal = `${realPct}%`;
+        segments = [{ label: 'Precisione', pct: realPct, color: 'var(--amber)' }];
         adviceBox.innerHTML = `Esercizio <strong>${modeTitle}</strong> completato con punteggio <strong>${sumPointsVal}</strong>.`;
         plainAdvice = `${modeTitle}: ${sumPointsVal} pt`;
         summaryLine = `${sumPointsVal} pt (${totalDarts} registrazioni)`;
+      }
+
+      // Lettura del risultato: prima di archiviare, cosi' lo storico non contiene la prova appena fatta
+      const box = html => { adviceBox.innerHTML += `<div style="margin-top:10px; padding-top:9px; border-top:1px solid rgba(255,255,255,0.18); line-height:1.5;">${html}</div>`; };
+      if (gameInterrupted) box('⏸️ <strong>Prova interrotta.</strong> Resta in archivio, ma non entra in record, confronti e consigli.');
+      else {
+        const reading = exerciseReading();
+        if (reading) {
+          box(`<strong>🧠 Lettura del risultato</strong><br/>${reading.lines.join('<br/>')}<br/><strong>➡️ Prossimo: ${reading.next}</strong>`);
+          plainAdvice += '\n' + reading.lines.map(l => l.replace(/<[^>]+>/g, '')).join('\n') + `\nProssimo: ${reading.next}`;
+        }
       }
 
       document.getElementById('sumModeTitle').textContent = modeTitle;
@@ -6795,6 +7559,7 @@
 
       const nextStepBtn = document.getElementById('nextRoutineStepBtn');
       if (activeRoutine) {
+        if (gameInterrupted) activeRoutine.interrupted = true;
         activeRoutine.results.push({
           stepLabel: activeRoutine.steps[activeRoutine.stepIndex].label,
           modeTitle,
@@ -6826,6 +7591,7 @@
           `;
 
           saveSessionToArchive({
+            interrupted: activeRoutine.interrupted || undefined,
             id: Date.now() + 1,
             date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
             timestamp: Date.now(),
@@ -6891,11 +7657,14 @@
     // ARCHIVIO STORICO
     // =========================================================================
     function saveSessionToArchive(entry) {
+      if (gameInterrupted) entry.interrupted = true;
       archiveSessions.unshift(entry);
-      if (archiveSessions.length > 120) archiveSessions.pop();
+      if (archiveSessions.length > 1000) archiveSessions.pop();
+      let archiveNote = archiveSessions.length >= 950 ? `Archivio quasi pieno (${archiveSessions.length}/1000): esporta un backup prima che le sessioni più vecchie vengano eliminate.` : '';
       try {
         localStorage.setItem('tm_darts_archive', JSON.stringify(archiveSessions));
-      } catch (e) {}
+      } catch (e) { archiveNote = 'Questa sessione non è stata salvata: la memoria del browser è piena o bloccata. Esporta un backup.'; }
+      if (archiveNote) { const t = document.getElementById('summaryToast'); t.textContent = '⚠️ ' + archiveNote; t.classList.remove('hidden'); }
       applyPlayerToUI();
     }
 
@@ -6916,9 +7685,10 @@
       listEl.innerHTML = archiveSessions.map(s => `
         <div class="compare-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
-            <div style="font-size:0.7rem; color:var(--muted);">${s.date}</div>
+            <div style="font-size:0.7rem; color:var(--muted);">${s.date}${s.interrupted ? ' · ⏸️ interrotta, esclusa dai confronti' : ''}</div>
             <div style="font-size:0.86rem; font-weight:800;">${s.title}</div>
             <div style="font-size:0.78rem; color:var(--green);">${s.summary}</div>
+            ${x01ArchivedOpponentLine(s) ? `<div style="font-size:0.78rem; color:#fca5a5;">${x01ArchivedOpponentLine(s)}</div>` : ''}
           </div>
           <button type="button" class="pill-btn" style="flex:0; padding:6px 9px; color:#fca5a5;" onclick="deleteArchiveItem(${s.id})">✕</button>
         </div>
@@ -6952,7 +7722,11 @@
     // MOTORE DI ANALISI INCROCIATA & CONFRONTO ESERCIZI / SESSIONI
     // =========================================================================
     const EXERCISE_CATALOG = [
-      { key: 'valutazione_scambio', label: 'Valutazione dello Scambio (30 fr.)' },
+      { key: 'prova_partenza', label: 'Scambio · Fase 1 Settori' },
+      { key: 'scambio_guidato', label: 'Scambio · Fase 2 Guidato' },
+      { key: 'prova_regola', label: 'Scambio · Fase 3 Regola' },
+      { key: 'gioco_libero', label: 'Scambio · Fase 3 Libero' },
+      { key: 'valutazione_scambio', label: 'Strategie singole (30 fr.)' },
       { key: 'fisso', label: 'Alto basso sul settore' },
       { key: 'scambio', label: 'Scambio obbligatorio' },
       { key: 'punti1000', label: '1000 Punti' },
@@ -6970,54 +7744,174 @@
       { key: 'route_trainer', label: 'Route Trainer Checkout' }
     ];
 
-    // ===== ALLENATORE A REGOLE =====
-    function coachIndices() {
-      const recent = archiveSessions.slice(0, 40);
-      const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
-      const power = avg(recent.filter(x => ['valutazione_scambio','fisso','scambio','darts100','power_bottone_bull'].includes(x.mode) && x.metrics?.avg3).map(x => Math.min(x.metrics.avg3, 100)));
-      const closing = avg(recent.filter(x => ['doppia','doppia_ritmo','doppia_pausa','catch40','route_trainer','doubles420','bull_cigno'].includes(x.mode) && (x.metrics?.doublePct ?? x.metrics?.closedPct) != null).map(x => x.metrics.doublePct ?? x.metrics.closedPct));
-      const match = avg(recent.filter(x => (x.mode === 'x01_bot' && x.metrics?.avg3) || (x.mode === 'cricket_bot' && x.metrics?.mpr)).map(x => x.mode === 'cricket_bot' ? Math.min(x.metrics.mpr * 25, 100) : Math.min(x.metrics.avg3, 100)));
-      return { power, closing, match };
+    // ===== ALLENATORE =====
+    // Scala comune: a parita' di mano, quanto valgono punteggio, doppie e Cricket in "media partita" 501.
+    // Calcolata simulando il tiro sul bersaglio: [media partita, media Power (Fuori = 0), % per freccia in doppia]
+    const LEVEL_SCALE = [[25.3,29.5,6.5],[29.5,34.7,8.6],[33.5,39.1,10.1],[38.7,45.9,12.8],[43.4,50.9,15.1],[48.2,57.1,17.9],[54.7,65.1,20.9],[58.7,69.8,23],[62.7,74.9,25.1],[66.9,81,27.8],[71.9,86.8,30.7],[77.3,93.8,33.8],[82.5,101.6,38.5],[89.6,109.8,43.1],[97.4,118.6,49.5],[105.9,129.3,57.3],[117.3,141.7,68.3]];
+    const LEVEL_MPR = [[30,0,1.4],[40,0,2],[50,0,2.55],[60,0,3.13],[70,0,3.7],[80,0,4.33],[90,0,4.91],[100,0,5.47]];
+    function levelFrom(value, col, table) {
+      const t = table || LEVEL_SCALE;
+      if (value <= t[0][col]) return Math.max(0, t[0][0] * value / t[0][col]);
+      const i = Math.min(t.length - 1, Math.max(1, t.findIndex(r => r[col] >= value) === -1 ? t.length - 1 : t.findIndex(r => r[col] >= value)));
+      const a = t[i - 1], b = t[i];
+      return Math.min(120, a[0] + (value - a[col]) * (b[0] - a[0]) / (b[col] - a[col]));
     }
+    // Differenza tra due percentuali in "deviazioni": sotto 2 puo' essere solo caso
+    function twoRatesZ(a, n, b, m) {
+      if (!n || !m) return 0;
+      const p = (a + b) / (n + m), se = Math.sqrt(p * (1 - p) * (1 / n + 1 / m));
+      return se ? (a / n - b / m) / se : 0;
+    }
+    // Media Power riportata al 20, cosi' settori e strategie diverse sono confrontabili
+    function powerOn20(x) {
+      const m = x.metrics || {};
+      if (typeof m.avg3 !== 'number') return null;
+      if (x.mode === 'valutazione_scambio') return { v: m.avg3 * (m.strategy === 'rotazione' ? 20 / 19 : 1), n: 30 };
+      if (x.mode === 'scambio') return { v: m.avg3 * 20 / 19, n: m.darts || 45 };
+      if (LAB_MODES.includes(x.mode) && typeof m.avgIn === 'number') return { v: m.avgIn * 1.05, n: m.darts };
+      if (x.mode === 'fisso') return { v: m.avg3 * 20 / (m.sector || parseInt((x.title || '').match(/\((\d+)\)/)?.[1], 10) || 20), n: m.darts || 45 };
+      if (x.mode === 'punti1000') return { v: m.avg3, n: m.darts || 30 };
+      if (x.mode === 'darts100' && m.darts && m.sector) return { v: m.avg3 * 20 / m.sector, n: m.darts };
+      return null;
+    }
+    function doublesOf(x) {
+      const m = x.metrics || {};
+      if (typeof m.doubleAttempts === 'number') return { h: m.doubleHits || 0, n: m.doubleAttempts };
+      const v = x.mode === 'x01_bot' && m.matchDetail && m.matchDetail.visits;
+      if (v) return { h: v.filter(t => t.checkout).length, n: v.reduce((a, t) => a + (t.dblDarts || 0), 0) };
+      const n = { doppia: 30, doppia_ritmo: 45, doppia_pausa: 45, piu_dieci_meno_uno: 15 }[x.mode]; // sessioni vecchie: impostazione base
+      return n && typeof m.doublePct === 'number' ? { h: m.doublePct * n / 100, n } : null;
+    }
+    // Per ogni area: livello stimato, margine d'errore e quantita' di frecce usate (ultime sessioni)
+    function coachIndices() {
+      const all = validSessions(), out = { power: null, closing: null, match: null };
+      const pw = all.map(powerOn20).filter(Boolean).slice(0, 12), n1 = pw.reduce((a, x) => a + x.n, 0);
+      if (n1) {
+        const v = pw.reduce((a, x) => a + x.v * x.n, 0) / n1;
+        out.power = { level: levelFrom(v, 1), se: 60 / Math.sqrt(n1) * 0.83, n: n1, need: 30, text: `media ${v.toFixed(1)} in ${n1} frecce di Power` };
+      }
+      const db = all.map(doublesOf).filter(x => x && x.n).slice(0, 20), n2 = db.reduce((a, x) => a + x.n, 0);
+      if (n2) {
+        const p = db.reduce((a, x) => a + x.h, 0) / n2 * 100, se = Math.sqrt(Math.max(4, p) * (100 - p) / n2);
+        out.closing = { level: levelFrom(p, 2), se: Math.max(2, (levelFrom(p + se, 2) - levelFrom(Math.max(0, p - se), 2)) / 2), n: n2, need: 60, text: `${p.toFixed(0)}% di doppie su ${n2} frecce in doppia` };
+      }
+      const mt = all.filter(x => ['x01_bot', 'cricket_bot'].includes(x.mode)).map(x => {
+        const m = x.metrics || {};
+        if (x.mode === 'cricket_bot') return m.mpr ? { l: levelFrom(m.mpr, 2, LEVEL_MPR), n: m.cricketStats ? m.cricketStats.darts : 24 } : null;
+        return m.avg3 ? { l: m.avg3, n: m.darts || (m.matchDetail && m.matchDetail.visits ? m.matchDetail.visits.length * 3 : 45) } : null;
+      }).filter(Boolean).slice(0, 10), n3 = mt.reduce((a, x) => a + x.n, 0);
+      if (n3) {
+        const l = mt.reduce((a, x) => a + x.l * x.n, 0) / n3;
+        out.match = { level: l, se: 26 / Math.sqrt(n3 / 3), n: n3, need: 90, text: `livello ${l.toFixed(0)} in ${mt.length} ${mt.length === 1 ? 'partita' : 'partite'}` };
+      }
+      return out;
+    }
+    const COACH_AREAS = {
+      power: { name: 'Power', title: '🔁 Alto basso sul settore', action: "coachGo('custom', 'fisso', null)", measure: 'il punteggio' },
+      closing: { name: 'Chiusure', title: '🎯 Doppia a ritmo', action: "coachGo('custom', 'doppia_ritmo', null)", measure: 'le doppie' },
+      match: { name: 'Partita', title: '🤖 501 contro il Bot', action: "coachGo('bot', 'x01_bot', null)", measure: 'la partita' }
+    };
     function coachRecommendation() {
-      const vs = archiveSessions.filter(x => x.mode === 'valutazione_scambio' && x.metrics?.strategy);
-      const counts = { martello20: 0, scambia_non_triplo: 0, rotazione: 0 };
-      vs.forEach(x => { if (counts[x.metrics.strategy] !== undefined) counts[x.metrics.strategy]++; });
-      const seq = vs.filter(x => x.metrics.strategy === 'martello20').reduce((a, x) => ({
-        sopraT: a.sopraT + (x.metrics.seqSopraTotal || 0), sopraTr: a.sopraTr + (x.metrics.seqSopraTriplo || 0),
-        sottoT: a.sottoT + (x.metrics.seqSottoTotal || 0), sottoTr: a.sottoTr + (x.metrics.seqSottoTriplo || 0)
-      }), { sopraT: 0, sopraTr: 0, sottoT: 0, sottoTr: 0 });
-      if (seq.sopraT >= 10 && seq.sottoT >= 10) {
-        const pSopra = seq.sopraTr / seq.sopraT * 100, pSotto = seq.sottoTr / seq.sottoT * 100;
-        if (Math.abs(pSotto - pSopra) >= 15) {
-          const weak = pSopra < pSotto ? 'Sopra' : 'Sotto';
-          return { title: '🔨 Martello 20 — correzione verticale',
-                   why: `Triplo dopo ${weak} al ${Math.round(Math.min(pSopra, pSotto))}% contro ${Math.round(Math.max(pSopra, pSotto))}% dopo l'altro: la sequenza debole va allenata restando sul 20.`,
-                   action: "coachGo('valutazione', 'valutazione_scambio', 'martello20')" };
+      const idx = coachIndices(), keys = Object.keys(COACH_AREAS);
+      // 1. Area senza dati sufficienti: prima si misura, poi si consiglia
+      const missing = keys.filter(k => !idx[k] || idx[k].n < idx[k].need).sort((a, b) => (idx[a] ? idx[a].n / idx[a].need : 0) - (idx[b] ? idx[b].n / idx[b].need : 0));
+      const known = keys.filter(k => !missing.includes(k)).sort((a, b) => idx[a].level - idx[b].level);
+      if (known.length >= 2) {
+        const low = known[0], rest = known.slice(1);
+        const mean = rest.reduce((a, k) => a + idx[k].level, 0) / rest.length;
+        const se = Math.sqrt(idx[low].se ** 2 + rest.reduce((a, k) => a + idx[k].se ** 2, 0) / rest.length ** 2), gap = mean - idx[low].level;
+        // 2. Area debole: distacco utile per l'allenamento e superiore all'incertezza dei dati
+        if (gap >= 6) {
+          const a = COACH_AREAS[low], sure = gap >= 2.2 * se;
+          const others = rest.map(k => `${COACH_AREAS[k].name}: ${idx[k].text} (circa ${Math.round(idx[k].level)})`).join('. ');
+          return { title: a.title, action: a.action, why: `${sure ? 'Area più debole' : 'Possibile area debole, da confermare'}: ${a.name}. ${idx[low].text[0].toUpperCase() + idx[low].text.slice(1)}, cioè un livello da circa ${Math.round(idx[low].level)} di media. ${others}.${sure ? '' : ' I tiri registrati sono ancora pochi per esserne certi: qualche altra prova dirà se è un difetto o solo una giornata storta.'}` };
         }
       }
-      const incomplete = Object.entries(counts).filter(([, c]) => c < 10).sort((a, b) => a[1] - b[1]);
-      if (incomplete.length && vs.length > 0) {
-        const [strat, c] = incomplete[0];
-        return { title: `${VS_STRATEGIES[strat].label} — completa le prove`,
-                 why: `Hai ${c}/10 prove di questa strategia: senza 10 prove per strategia il verdetto su cosa ti rende di più non è affidabile.`,
-                 action: `coachGo('valutazione', 'valutazione_scambio', '${strat}')` };
+      if (missing.length) {
+        const a = COACH_AREAS[missing[0]], have = idx[missing[0]];
+        return { title: a.title, action: a.action, why: `Mi servono più dati per valutare ${a.measure}: ${have ? `hai ${have.n} frecce, ne servono almeno ${have.need}` : 'non ho ancora nessuna prova'}. Con pochi tiri un consiglio sarebbe tirato a caso.` };
       }
-      const idx = coachIndices();
-      if (idx.closing !== null && idx.closing < 30) {
-        return { title: '🧭 Route Trainer Checkout',
-                 why: `Indice Chiusure a ${Math.round(idx.closing)}/100: è l'area più debole, le chiusure decidono i leg.`,
-                 action: "coachGo('custom', 'route_trainer', null)" };
+      // 3. Difetto verticale sul 20, solo se confermato da abbastanza sequenze
+      const seq = validSessions().filter(x => (x.mode === 'valutazione_scambio' && x.metrics?.strategy === 'martello20') || (x.mode === 'fisso' && (x.metrics?.sector === 20)))
+        .reduce((a, x) => ({ uT: a.uT + (x.metrics.seqSopraTotal || 0), uH: a.uH + (x.metrics.seqSopraTriplo || 0), dT: a.dT + (x.metrics.seqSottoTotal || 0), dH: a.dH + (x.metrics.seqSottoTriplo || 0) }), { uT: 0, uH: 0, dT: 0, dH: 0 });
+      const z = twoRatesZ(seq.uH, seq.uT, seq.dH, seq.dT);
+      if (seq.uT >= 30 && seq.dT >= 30 && Math.abs(z) >= 2.5) {
+        const weak = z < 0 ? 'Sopra' : 'Sotto', pU = Math.round(seq.uH / seq.uT * 100), pD = Math.round(seq.dH / seq.dT * 100);
+        return { title: '🔨 Alto basso sul 20 — correzione verticale', why: `Dopo una freccia ${weak} trovi il triplo meno spesso: ${pU}% dopo Sopra (${seq.uT} casi), ${pD}% dopo Sotto (${seq.dT} casi).`, action: "coachGo('custom', 'fisso', null)" };
       }
-      if (idx.match !== null && idx.power !== null && idx.match < idx.power - 10) {
-        return { title: '🏏 Cricket vs Bot',
-                 why: `Indice Partita ${Math.round(idx.match)}/100 sotto Power ${Math.round(idx.power)}/100: trasferisci il punteggio in partita.`,
-                 action: "coachGo('bot', 'cricket_bot', null)" };
+      if (labPhase1Left()) {
+        return { title: '🎯 Scambio, Fase 1: conosci i tuoi settori', why: 'Le tue tre aree sono in equilibrio: è il momento di capire su quale settore rendi di più.', action: "coachGo('valutazione', 'prova_partenza', null)" };
       }
-      return { title: '🏋️ Sessione completa — Routine Strategie',
-               why: 'Nessun segnale debole evidente: una sessione bilanciata mantiene tutte le aree e accumula dati confrontabili.',
-               action: "coachGo('routine', null, null)" };
+      const start = labBestStart().start, lab = labAllCells([]);
+      if (labCases(start).some(k => labVerdict(k, lab[k]).code === 'more')) {
+        return { title: '🔄 Scambio, Fase 2: quando scambiare', why: `Le tue tre aree sono in equilibrio e conosci i tuoi settori: ora scopri quando ti conviene lasciare il ${start}.`, action: "coachGo('valutazione', 'scambio_guidato', null)" };
+      }
+      return { title: '🏋️ Sessione completa', why: `Le tre aree sono in equilibrio: ${keys.map(k => `${COACH_AREAS[k].name} circa ${Math.round(idx[k].level)}`).join(', ')}. Una sessione bilanciata le mantiene tutte.`, action: "coachGo('routine', null, null)" };
     }
+
+    // ===== LETTURA DEL RISULTATO A FINE ESERCIZIO =====
+    // Dice solo cio' che i numeri permettono: tendenze confermate, confronto con lo storico, prossimo esercizio
+    function exerciseReading() {
+      const log = throwsLog, n = log.length, c = o => log.filter(t => t.outcome === o).length, pct = (a, b) => Math.round(a / Math.max(1, b) * 100);
+      const out = [], EX = { fisso: 'Alto basso sul settore', p1000: '1000 Punti', scambio: 'Scambio obbligatorio', vs: 'Valutazione dello Scambio', ritmo: 'Doppia a ritmo', pausa: 'Doppia con pausa', dpf: 'Doppia prima fuori', route: 'Route Trainer', piu: '+ 10 - 1' };
+      let next = '';
+      const history = (key, value, same, unit) => {
+        const old = validSessions().filter(x => x.mode === selectedMode && typeof (x.metrics || {})[key] === 'number' && (!same || same(x.metrics))).slice(0, 10).map(x => x.metrics[key]);
+        if (old.length < 5) return;
+        const m = old.reduce((a, b) => a + b, 0) / old.length, sd = Math.sqrt(old.reduce((a, b) => a + (b - m) ** 2, 0) / (old.length - 1)), d = value - m;
+        out.push(Math.abs(d) <= Math.max(1.5 * sd, 1) ? `In linea con le tue ultime ${old.length} prove (media ${m.toFixed(1)}${unit}).` : `${d > 0 ? '📈 Meglio' : '📉 Sotto'} le tue ultime ${old.length} prove: ${d > 0 ? '+' : ''}${d.toFixed(1)}${unit} sulla media di ${m.toFixed(1)}${unit}.`);
+      };
+      const powerLevel = (avg, sector) => out.push(`Un Power da ${avg.toFixed(1)} vale circa ${Math.round(levelFrom(avg * 20 / sector, 1))} di media in partita.`);
+      const doubleLevel = (h, a) => out.push(h === 0 ? `Nessuna doppia in ${a} frecce.` : h / Math.max(1, a) > 0.65 ? `${pct(h, a)}% in doppia (${h}/${a}): un risultato da professionista.` : `${pct(h, a)}% in doppia (${h}/${a}) è il livello di chi gioca intorno a ${Math.round(levelFrom(h / Math.max(1, a) * 100, 2))} di media.`);
+      const avg3 = log.reduce((a, t) => a + (t.pts || 0), 0) / Math.max(1, n) * 3;
+      if (selectedMode === 'fisso') {
+        const up = c('sopra'), down = c('sotto'), side = pct(c('fuori'), n), v = up + down, z = v ? (up - v * 0.55) / Math.sqrt(v * 0.2475) : 0; // 55%: lo spicchio alto e' piu' grande
+        powerLevel(avg3, selectedSingleSector); history('avg3', avg3, m => m.sector === selectedSingleSector, '');
+        if (side >= 40) { out.push(`⚠️ ${side}% di frecce fuori settore: prima dell'altezza va sistemata la direzione.`); next = EX.p1000; }
+        else if (v >= 15 && Math.abs(z) >= 2) { out.push(`⚠️ Tendi a tirare ${z > 0 ? 'alto' : 'basso'}: ${up} sopra e ${down} sotto il triplo.`); next = EX.fisso; }
+        else { out.push(v >= 15 ? `✅ Errori verticali equilibrati (${up} sopra, ${down} sotto) e ${100 - side}% nel settore.` : `✅ ${100 - side}% di frecce nel settore.`); next = EX.scambio; }
+      } else if (selectedMode === 'scambio') {
+        const side = pct(c('fuori'), n), tri = pct(c('triplo'), n);
+        if (n > c('fuori')) powerLevel(avg3, 19);
+        history('avg3', avg3, null, '');
+        if (side >= 40) { out.push(`⚠️ ${side}% di settori sbagliati: cambiando bersaglio perdi la direzione.`); next = EX.p1000; }
+        else if (tri < 10) { out.push(`⚠️ Direzione buona (${100 - side}% nel settore) ma solo ${tri}% di tripli: lavora sull'altezza.`); next = EX.fisso; }
+        else { out.push(`✅ ${100 - side}% nel settore e ${tri}% di tripli cambiando bersaglio.`); next = EX.vs; }
+      } else if (selectedMode === 'punti1000') {
+        const st = compute1000PuntiStats(log), inside = pct(n - c('fuori'), n);
+        history('bestScore1000', st.bestStreakPts, null, ' pt');
+        if (inside >= 80) { out.push(`✅ ${inside}% di frecce nel 20: direzione solida.`); next = EX.fisso; }
+        else { out.push(`⚠️ ${inside}% di frecce nel 20: una su ${Math.max(1, Math.round(100 / Math.max(1, 100 - inside)))} esce e azzera la serie.`); next = EX.p1000; }
+      } else if (selectedMode === 'doppia') {
+        const first = log.filter(t => t.dartInVolee === 0), seq = log.filter(t => t.dartInVolee > 0), h = seq.filter(t => t.outcome === 'dentro_doppia').length;
+        const ok = pct(first.filter(t => t.outcome === 'fuori').length, first.length), ins = seq.filter(t => t.outcome === 'settore_singolo').length, wrong = seq.filter(t => t.outcome === 'settore_errato').length;
+        doubleLevel(h, seq.length); history('doublePct', pct(h, seq.length), m => m.target === selectedDouble, '%');
+        out.push(ok >= 70 ? `✅ Prima freccia fuori corretta ${ok}% delle volte.` : `⚠️ Prima freccia fuori solo ${ok}% delle volte: è il riferimento su cui si regola tutto il giro.`);
+        if (ins + wrong) out.push(`Errori sulla 2ª e 3ª: ${ins} nel singolo, ${wrong} nel settore sbagliato${wrong > ins ? ': prevale l’errore di direzione' : ''}.`);
+        next = ok < 70 ? EX.dpf : EX.ritmo;
+      } else if (selectedMode === 'doppia_ritmo' || selectedMode === 'doppia_pausa') {
+        const h = c('hit'), near = c('inside'), far = c('miss'), other = selectedMode === 'doppia_ritmo' ? 'doppia_pausa' : 'doppia_ritmo';
+        doubleLevel(h, n); history('doublePct', pct(h, n), m => m.target === selectedDouble, '%');
+        if (near + far) out.push(near >= far ? `Degli errori, ${near} su ${near + far} sono sfiorate: la mira c'è, serve costanza.` : `⚠️ ${far} errori su ${near + far} sono lontani dalla doppia: lavora sulla direzione prima che sul ritmo.`);
+        const agg = m => validSessions().filter(x => x.mode === m && x.metrics && x.metrics.target === selectedDouble && x.metrics.doubleAttempts).reduce((a, x) => ({ h: a.h + x.metrics.doubleHits, n: a.n + x.metrics.doubleAttempts }), { h: 0, n: 0 });
+        const mine = agg(selectedMode), oth = agg(other); mine.h += h; mine.n += n;
+        if (oth.n >= 45 && mine.n >= 45) {
+          const z = twoRatesZ(mine.h, mine.n, oth.h, oth.n), a = selectedMode === 'doppia_ritmo' ? 'a ritmo' : 'con pausa', b = selectedMode === 'doppia_ritmo' ? 'con pausa' : 'a ritmo';
+          out.push(Math.abs(z) >= 2 ? `Su ${selectedDouble} rendi meglio <strong>${z > 0 ? a : b}</strong>: ${a} ${pct(mine.h, mine.n)}%, ${b} ${pct(oth.h, oth.n)}%.` : `A ritmo o con pausa, su ${selectedDouble} per ora non cambia: ${a} ${pct(mine.h, mine.n)}%, ${b} ${pct(oth.h, oth.n)}%.`);
+          next = pct(h, n) >= 25 ? EX.route : EX.dpf;
+        } else next = other === 'doppia_pausa' ? `${EX.pausa} sulla stessa doppia, per confrontarle` : `${EX.ritmo} sulla stessa doppia, per confrontarle`;
+      } else if (selectedMode === 'piu_dieci_meno_uno') {
+        const h = c('hit'); doubleLevel(h, n); history('doublePct', pct(h, n), null, '%'); next = pct(h, n) >= 25 ? EX.route : EX.ritmo;
+      } else if (selectedMode === 'power_bottone_bull') {
+        const wasted = c('out'), back = c('double_bull'), miss = c('fuori');
+        history('avg3', pbbScore / 4, null, '');
+        out.push(miss ? `⚠️ ${miss} ${miss === 1 ? 'uscita' : 'uscite'} dal 20 e ${wasted + back} frecce spese per rientrare: ogni uscita costa molto più dei punti persi.` : '✅ Nessuna uscita dal 20.');
+        next = miss >= 2 ? EX.p1000 : EX.fisso;
+      } else return null;
+      if (n < 30 && selectedMode !== 'power_bottone_bull') out.push(`Sono solo ${n} frecce: prendi queste indicazioni come provvisorie.`);
+      return { lines: out, next };
+    }
+
     window.coachGo = function(cat, mode, strategy) {
       selectCategory(cat);
       if (strategy) vsStrategy = strategy;
@@ -7033,7 +7927,7 @@
         { key: 'martello20', label: '🔨 Martello', color: '#10b981' },
         { key: 'scambia_non_triplo', label: '🔄 Scambia', color: '#f59e0b' },
         { key: 'rotazione', label: '🎡 Rotazione', color: '#3b82f6' }
-      ].map(sr => ({ ...sr, values: archiveSessions
+      ].map(sr => ({ ...sr, values: validSessions()
         .filter(x => x.mode === 'valutazione_scambio' && x.metrics?.strategy === sr.key && x.metrics?.avg3)
         .slice(0, 10).reverse().map(x => x.metrics.avg3) }));
       if (!series.some(sr => sr.values.length >= 2)) {
@@ -7121,9 +8015,9 @@
     function renderMatchAnalysis() {
       const el = document.getElementById('matchAnalysisCard');
       if (!el) return;
-      const matches = archiveSessions.filter(s => s.mode === 'x01_bot' && s.metrics && s.metrics.matchDetail)
+      const matches = validSessions().filter(s => s.mode === 'x01_bot' && s.metrics && s.metrics.matchDetail)
         .map(s => s.metrics.matchDetail);
-      const cricket = archiveSessions.filter(s => s.mode === 'cricket_bot');
+      const cricket = validSessions().filter(s => s.mode === 'cricket_bot');
       if (!matches.length) {
         el.innerHTML = `<div class="label">📊 Analisi Partita</div>
           <div style="font-size:0.82rem; color:var(--muted); line-height:1.55;">Nessuna partita con dettaglio registrata ancora. Gioca una partita Vs Bot: da ora i dati si raccolgono da soli, senza tocchi in più, usando la domanda sulle frecce in doppia che già conosci. I dati vecchi in archivio restano intatti.</div>`;
@@ -7131,7 +8025,7 @@
       }
       const a = computeMatchAnalysis(matches);
       const f = v => v === null || v === undefined ? '—' : (Math.round(v * 10) / 10);
-      const last10 = archiveSessions.filter(s => s.mode === 'x01_bot').slice(0, 10).reverse();
+      const last10 = validSessions().filter(s => s.mode === 'x01_bot').slice(0, 10).reverse();
       const last10Line = last10.map(s => `${s.metrics.avg3 ?? '—'} (${s.metrics.matchDetail ? s.metrics.matchDetail.legsWon + '-' + s.metrics.matchDetail.legsLost : '?'})`).join(' · ');
       el.innerHTML = `
         <div class="label">📊 Analisi Partita (${a.matches} partite · ${a.legs} leg)</div>
@@ -7153,14 +8047,16 @@
       const el = document.getElementById('coachCard');
       if (!el) return;
       const idx = coachIndices();
-      const bar = (label, v, color) => `
-        <div style="margin-bottom:6px;">
-          <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800;"><span>${label}</span><span>${v === null ? '—' : Math.round(v) + '/100'}</span></div>
-          <div style="height:9px; background:rgba(255,255,255,0.10); border-radius:99px; overflow:hidden;"><div style="height:100%; width:${v === null ? 0 : Math.round(v)}%; background:${color}; border-radius:99px;"></div></div>
+      const bar = (label, x, color) => `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800;"><span>${label}</span><span>${!x ? 'nessun dato' : x.n < x.need ? 'dati insufficienti' : 'circa ' + Math.round(x.level) + ' di media'}</span></div>
+          <div style="height:9px; background:rgba(255,255,255,0.10); border-radius:99px; overflow:hidden;"><div style="height:100%; width:${!x || x.n < x.need ? 0 : Math.min(100, Math.round(x.level))}%; background:${color}; border-radius:99px;"></div></div>
+          ${x ? `<div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">${x.text}</div>` : ''}
         </div>`;
       const rec = coachRecommendation();
       el.innerHTML = `
-        <div class="label">🧠 Allenatore — indici per area</div>
+        <div class="label">🧠 Allenatore — le tue tre aree a confronto</div>
+        <div style="font-size:0.74rem; color:var(--muted); margin-bottom:8px;">Ogni area è riportata alla stessa misura: la media in partita a cui corrisponde. È una stima.</div>
         ${bar('⚡ Power', idx.power, '#10b981')}
         ${bar('🎯 Chiusure', idx.closing, '#f59e0b')}
         ${bar('🏆 Partita', idx.match, '#3b82f6')}
@@ -7185,7 +8081,7 @@
         return;
       }
 
-      const vsSessions = archiveSessions.filter(s => s.mode === 'valutazione_scambio');
+      const vsSessions = validSessions().filter(s => s.mode === 'valutazione_scambio');
       let vsHtml = '';
       if (vsSessions.length > 0) {
         const vsAvgs = vsSessions.map(s => inferSessionMetrics(s).avg3).filter(v => typeof v === 'number');
@@ -7203,13 +8099,13 @@
               <span>Media storica 30 frecce:</span><strong style="color:var(--green);">${meanVs} Avg</strong>
             </div>
             <div style="display:flex; justify-content:space-between;">
-              <span>Miglior prova &amp; strategia:</span><strong style="color:var(--amber);">${(bm.avg3 || 0).toFixed(1)} Avg (${(bm.verdictCode || 'MARTELLO').replace('_', ' ')})</strong>
+              <span>Miglior prova &amp; strategia:</span><strong style="color:var(--amber);">${(bm.avg3 || 0).toFixed(1)} Avg${bm.strategy && VS_STRATEGIES[bm.strategy] ? ' (' + VS_STRATEGIES[bm.strategy].label + ')' : ''}</strong>
             </div>
           </div>
         `;
       }
 
-      const routines = archiveSessions.filter(s => s.mode === 'routine_3step');
+      const routines = validSessions().filter(s => s.mode === 'routine_3step');
       let routineHtml = '';
       if (routines.length > 0) {
         const bestR = routines.reduce((b, c) => ((c.metrics?.irsScore || 0) > (b.metrics?.irsScore || 0) ? c : b), routines[0]);
@@ -7252,15 +8148,14 @@
       const resEl = document.getElementById('directCompareResult');
       if (!resEl) return;
 
+      const UNITS = { avg3: 'punti ogni 3 frecce', doublePct: '% di doppie', closedPct: '% di chiusure', bullPct: '% sul Bull', score: 'punti finali' };
+      const unitOf = k => ({ scambio_guidato: 'avg3', prova_partenza: 'avg3', prova_regola: 'avg3', gioco_libero: 'avg3', valutazione_scambio: 'avg3', fisso: 'avg3', scambio: 'avg3', punti1000: 'avg3', power_bottone_bull: 'avg3', doppia: 'doublePct', doppia_ritmo: 'doublePct', doppia_pausa: 'doublePct',
+        piu_dieci_meno_uno: 'doublePct', bobs27: 'doublePct', doubles420: 'closedPct', catch40: 'closedPct', route_trainer: 'closedPct', bull_cigno: 'bullPct' })[k] || 'score';
       const summarizeMode = (k) => {
-        const list = archiveSessions.filter(s => s.mode === k);
-        if (list.length === 0) return { count: 0, metric: null };
-        const vals = list.map(s => {
-          const m = inferSessionMetrics(s);
-          return typeof m.avg3 === 'number' ? m.avg3 : (typeof m.doublePct === 'number' ? m.doublePct : null);
-        }).filter(v => v !== null);
-        const avg = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-        return { count: list.length, metric: avg };
+        const unit = unitOf(k), list = validSessions().filter(s => s.mode === k);
+        const legacy = { bull_cigno: 'doublePct', route_trainer: 'doublePct', doubles420: 'doublePct' }[k]; // nome usato nelle versioni precedenti
+        const vals = list.map(s => (s.metrics || {})[unit] ?? (s.metrics || {})[legacy]).filter(v => typeof v === 'number');
+        return { count: list.length, unit, metric: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null };
       };
 
       const stA = summarizeMode(keyA);
@@ -7273,16 +8168,17 @@
           <div>
             <div style="color:var(--green); font-weight:800;">${labelA}</div>
             <div>Sessioni: <strong>${stA.count}</strong></div>
-            <div>Indice medio: <strong>${stA.metric !== null ? stA.metric.toFixed(1) : 'N/D'}</strong></div>
+            <div><strong>${stA.metric !== null ? stA.metric.toFixed(1) : 'N/D'}</strong> ${UNITS[stA.unit]}</div>
           </div>
           <div>
             <div style="color:var(--amber); font-weight:800;">${labelB}</div>
             <div>Sessioni: <strong>${stB.count}</strong></div>
-            <div>Indice medio: <strong>${stB.metric !== null ? stB.metric.toFixed(1) : 'N/D'}</strong></div>
+            <div><strong>${stB.metric !== null ? stB.metric.toFixed(1) : 'N/D'}</strong> ${UNITS[stB.unit]}</div>
           </div>
         </div>
         <div style="color:var(--muted); font-size:0.76rem;">
-          ${stA.metric !== null && stB.metric !== null
+          ${stA.metric !== null && stB.metric !== null && stA.unit !== stB.unit ? 'Questi due esercizi misurano cose diverse: i valori non si possono confrontare tra loro.'
+            : stA.metric !== null && stB.metric !== null
             ? (stA.metric >= stB.metric
               ? `✅ <strong>${labelA}</strong> registra un rendimento medio superiore (+${(stA.metric - stB.metric).toFixed(1)}).`
               : `✅ <strong>${labelB}</strong> registra un rendimento medio superiore (+${(stB.metric - stA.metric).toFixed(1)}).`)
