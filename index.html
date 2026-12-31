@@ -1971,8 +1971,8 @@
         <div id="cignoCard" class="card hidden" style="margin-bottom: 12px;">
           <div class="label">Obiettivo punti</div>
           <div class="pill-row" id="cignoGoalRow">
-            <button type="button" class="pill-btn" onclick="selectCignoGoal(5)">5</button>
-            <button type="button" class="pill-btn active" onclick="selectCignoGoal(10)">10</button>
+            <button type="button" class="pill-btn active" onclick="selectCignoGoal(5)">5</button>
+            <button type="button" class="pill-btn" onclick="selectCignoGoal(10)">10</button>
             <button type="button" class="pill-btn" onclick="selectCignoGoal(15)">15</button>
             <button type="button" class="pill-btn" onclick="selectCignoGoal(20)">20</button>
           </div>
@@ -2821,7 +2821,7 @@
     let vsStrategy = 'martello20';
     let scambioAlertTimeout = null;
     // Bull Cigno
-    let bullCignoGoal = 10;
+    let bullCignoGoal = 5;
     let bullCignoScore = 0;
     let bullCignoPhase = 'bull'; // 'bull' | 'double' | 'choice' (dopo 3 doppie mancate)
     let bullCignoDouble = null;
@@ -3599,7 +3599,7 @@
             <option value="101-130">101–130</option>
             <option value="131-170">131–170</option>`;
         } else if (dMode === 'bull_cigno') {
-          dParam.innerHTML = [5, 10, 15, 20].map(g => `<option value="${g}" ${g === 10 ? 'selected' : ''}>Obiettivo ${g} punti</option>`).join('');
+          dParam.innerHTML = [5, 10, 15, 20].map(g => `<option value="${g}" ${g === 5 ? 'selected' : ''}>Obiettivo ${g} punti</option>`).join('');
         } else if (dMode === 'piu_dieci_meno_uno') {
           dParam.innerHTML = `<option value="15" selected>15 tentativi</option><option value="20">20 tentativi</option>`;
         } else {
@@ -3656,7 +3656,7 @@
         } else if (step.mode === 'route_trainer') {
           routeBand = step.param || 'mista';
         } else if (step.mode === 'bull_cigno') {
-          bullCignoGoal = parseInt(step.param, 10) || 10;
+          bullCignoGoal = parseInt(step.param, 10) || 5;
         }
       } else if (step.type === 'match') {
         x01StartScore = step.score;
